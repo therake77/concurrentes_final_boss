@@ -24,7 +24,10 @@ case "${1:-build}" in
   test)
     javac --release 17 -encoding UTF-8 -cp "$OUT" -d "$TOUT" $(test_sources)
     status=0
-    java -cp "$OUT$SEP$TOUT" mainserver.camaras.CamarasTests || status=1
+    for suite in mainserver.AllTests mainserver.nodo.NodoTests mainserver.pasarela.PasarelaTests mainserver.camaras.CamarasTests; do
+      echo "== $suite"
+      java -cp "$OUT$SEP$TOUT" "$suite" || status=1
+    done
     exit $status
     ;;
   run)
