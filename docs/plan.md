@@ -49,17 +49,17 @@ el responsable se atrasa. Las decisiones pendientes las cierra el equipo, no el 
 | Integrante | Responsable de | Lenguajes | Revisa a |
 | --- | --- | --- | --- |
 | Aaron | `MainServer`: núcleo (hecho: C4), máquina de estados y su kit (§4 + P-6), módulo de cámaras (hecho: lectura MJPEG, C2), filtro temporal y modo sin filtro, monitor de video (D-29), puente de cámara web (P-19). Emulador de cámaras y barrido de c (D-31). Integración de punta a punta (Fase 2) | Java | Jarem |
-| Jarem | Algoritmo DAG (P-2) y algoritmo extra (P-3) detrás de `ConsensusEngine`. Banco de pruebas de consenso (D-20: cargas 1k–1M, throughput parcial y proyección). Consola y agentes de despliegue (D-17). Diagramas de protocolo de los 5 algoritmos | Java | Aaron |
-| Jose | Subsistema de IA: `AIController` (cable §2 y §3, despacho, créditos, modelos versionados, D-9) y `AIWorker` (hecho: red y gradientes, C3; falta red de sockets, roles y embeddings). Entrenamiento distribuido de la red de embeddings y comparación secuencial frente a distribuido (D-32). Benchmark de inferencia contra workers | Go, C++ | Amir |
-| Amir | Detector en Rust (inferencia, multiescala, NMS, FFI por JNI, §5) y su entrenamiento. Formato de pesos (§6). Clientes Android y web con el criterio D-30 (vigilante con clic, registros, alta). Exactitud contra n | Rust, Java (Android), JavaScript | Jose |
+| Jarem | Algoritmo DAG (P-2) y algoritmo extra (P-3) detrás de `ConsensusEngine`. Banco de pruebas de consenso (D-20: cargas 1k–1M, throughput parcial y proyección). Consola y agentes de despliegue (D-17). Cliente web con el criterio D-30 (vigilante con clic, por la pasarela). Diagramas de protocolo de los 5 algoritmos | Java, JavaScript | Aaron |
+| Jose | Subsistema de IA: `AIController` (cable §2 y §3, despacho, créditos, modelos versionados, D-9) y `AIWorker` (hecho: red y gradientes, C3; falta red de sockets, roles y embeddings). Entrenamiento distribuido de la red de embeddings y comparación secuencial frente a distribuido (D-32). Benchmark de inferencia contra workers. Video vertical (D-27) | Go, C++ | Amir |
+| Amir | Detector en Rust (inferencia, multiescala, NMS, FFI por JNI, §5) y su entrenamiento. Formato de pesos (§6). Cliente Android con el criterio D-30 (vigilante con clic, registros, alta). Exactitud contra n | Rust, Java (Android) | Jose |
 
 Compartido:
 
 - Reunión para cerrar P-2, P-3, P-6 y P-19 y congelar `interfaces.md` §2, §3, §4, §5 y §6: todos, antes de seguir
   con lo que dependa de ellos.
 - Fronteras entre responsables: §2 (`MainServer` ↔ `AIController`) Aaron y Jose; §5 (FFI del detector) Aaron y
-  Amir; protocolo de clientes Aaron y Amir; §3 (`AIController` ↔ `AIWorker`) Jose.
-- Informe y presentación: cada uno su parte; Aaron integra. Video vertical (D-27): por definir.
+  Amir; protocolo de clientes Aaron, Amir (Android) y Jarem (web); §3 (`AIController` ↔ `AIWorker`) Jose.
+- Informe y presentación: cada uno su parte; Aaron integra. Video vertical (D-27): Jose.
 - Pruebas en Windows: cada uno en su módulo; falta definir de quién es la PC con Windows (`pendientes.md`).
 
 ## Fase 2: integración
