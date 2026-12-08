@@ -8,7 +8,8 @@ Antes de tocar código, lee en este orden:
 
 1. `docs/arquitectura.md`: entidades, subsistemas, fronteras y qué se consensúa.
 2. `docs/decisiones.md`: qué se decidió y por qué (con las alternativas descartadas).
-3. `docs/interfaces.md`: contratos entre módulos y lenguajes (borrador; ver su estado).
+3. `docs/interfaces.md` y `docs/maquina-estados.md`: contratos entre módulos y lenguajes, y reglas del log
+   (congelados, v1).
 4. `docs/pendientes.md`: lo que aún NO está decidido. Si tu tarea depende de algo de ahí, detente y avisa.
 5. `docs/glosario.md`: vocabulario. Usa estos nombres en código, mensajes y documentos.
 6. `docs/plan.md`: fases, dependencias y orden de trabajo.
@@ -52,6 +53,7 @@ aicontroller-go/   AIController: plano de control del subsistema de IA (Go, solo
 aiworker-cpp/      AIWorker: inferencia de embeddings y cálculo de gradientes (C++, sin bibliotecas)
 cliente-android/   cliente vigilante, de registros y de alta de personas (Java, SDK de Android)
 cliente-web/       cliente vigilante web (JavaScript del navegador, servido por la pasarela)
+camara-web-cpp/    cámara web de una laptop servida como MJPEG o JPEG por HTTP (C++, APIs del SO)
 consola/           herramienta de despliegue: agentes y consola central (no es parte del sistema)
 bench/             generador de carga y mediciones
 config/            configuración por red (lan, wifi)
@@ -66,7 +68,7 @@ curso, `open-ai-cubes` (parcial) y `pc4-cocurrentes` (Dog Messenger) (D-25).
 
 | Origen | Qué se toma | Dónde va |
 | --- | --- | --- |
-| `pc4-cocurrentes` (Dog Messenger) `LP1-java/.../dog/` | `wire`, `config`, `consensus`, `raft`, `vr`, `tendermint`, `node` (WAL, red de pares, almacén de trozos, puerto de clientes), pasarela web, SDK de cliente | `mainserver-java/`, `cliente-android/`, `cliente-web/` |
+| `pc4-cocurrentes` (Dog Messenger) `LP1-java/.../dog/` | `wire`, `config`, `consensus`, `vr`, `tendermint`, `node` (WAL, red de pares, almacén de trozos, puerto de clientes), pasarela web, SDK de cliente | `mainserver-java/`, `cliente-android/`, `cliente-web/` |
 | `pc4-cocurrentes` `despliegue/` | `arrancar.sh`, `PruebaRed.java`, `abrir-puertos.ps1`, `HumoUnaPc.java` | `despliegue/` |
 | `pc4-cocurrentes` `bench/` | banco de pruebas | `bench/` |
 | `open-ai-cubes` `src/cc4p1/nn`, `train` | framework de redes (referencia para portar a C++ y Rust; golden tests) | referencia; `aiworker-cpp/`, `detector-rust/` |
