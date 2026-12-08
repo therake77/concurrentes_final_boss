@@ -70,7 +70,7 @@ se conserva), a diferencia de un almacén clave-valor donde las escrituras se pi
 ## Operación y entrega
 
 - Fecha de entrega y de exposición.
-- Cronograma y reparto por persona. Hay 5 lenguajes y 4 integrantes: definir quién lleva C++.
+- Cronograma con fechas. El reparto por persona está en `plan.md` (7 dic); C++ lo lleva Jose.
 - Cuál es la máquina Windows; todos los toolchains en ambos SO (JDK, Go, Rust, compilador de C++, Node, SDK de
   Android) instalados antes de quedarse sin internet; APK compilado.
 - Router propio para la demo; tabla de IPs y reservas DHCP.

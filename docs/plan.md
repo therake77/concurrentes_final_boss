@@ -36,8 +36,31 @@ contra un **simulador** del módulo vecino, construido a partir de `interfaces.m
 | Cliente web | Vigilante por la pasarela | Ídem | Criterio D-30 (tabla en vivo, clic abre el frame ampliado con la caja, failover) |
 | Consola y agentes | D-17 | Procesos ficticios | "Matar líder" en un clic; CSV de tiempos |
 | Banco de pruebas | Generador de carga, recolección de métricas (D-20) | Clúster Java en una PC | Corre 1k–1M con corte de 10 min; en las cargas cortadas reporta throughput parcial y proyección del tiempo para la carga completa (D-20) |
+| Emulador de cámaras | Secuencias grabadas, varias PCs con `bench/camara-sim`, script del barrido de c y recolección de métricas (D-31) | `MainServer` con detector y `AIController` simulados | Corre c = 3…48 y entrega la tabla con el punto de saturación |
 
 Los dos algoritmos nuevos son lo más pesado: empezar en la fase 1, no al final.
+
+## Reparto (7 dic)
+
+Cada integrante es responsable de sus módulos de punta a punta: código, pruebas, compilación en Linux y Windows,
+sus mediciones y su sección del informe. El revisor lee los cambios antes de unirlos a `main` y es el reemplazo si
+el responsable se atrasa. Las decisiones pendientes las cierra el equipo, no el responsable solo.
+
+| Integrante | Responsable de | Lenguajes | Revisa a |
+| --- | --- | --- | --- |
+| Aaron | `MainServer`: núcleo (hecho: C4), máquina de estados y su kit (§4 + P-6), módulo de cámaras (hecho: lectura MJPEG, C2), filtro temporal y modo sin filtro, monitor de video (D-29), puente de cámara web (P-19). Emulador de cámaras y barrido de c (D-31). Integración de punta a punta (Fase 2) | Java | Jarem |
+| Jarem | Algoritmo DAG (P-2) y algoritmo extra (P-3) detrás de `ConsensusEngine`. Banco de pruebas de consenso (D-20: cargas 1k–1M, throughput parcial y proyección). Consola y agentes de despliegue (D-17). Diagramas de protocolo de los 5 algoritmos | Java | Aaron |
+| Jose | Subsistema de IA: `AIController` (cable §2 y §3, despacho, créditos, modelos versionados, D-9) y `AIWorker` (hecho: red y gradientes, C3; falta red de sockets, roles y embeddings). Entrenamiento distribuido de la red de embeddings y comparación secuencial frente a distribuido (D-32). Benchmark de inferencia contra workers | Go, C++ | Amir |
+| Amir | Detector en Rust (inferencia, multiescala, NMS, FFI por JNI, §5) y su entrenamiento. Formato de pesos (§6). Clientes Android y web con el criterio D-30 (vigilante con clic, registros, alta). Exactitud contra n | Rust, Java (Android), JavaScript | Jose |
+
+Compartido:
+
+- Reunión para cerrar P-2, P-3, P-6 y P-19 y congelar `interfaces.md` §2, §3, §4, §5 y §6: todos, antes de seguir
+  con lo que dependa de ellos.
+- Fronteras entre responsables: §2 (`MainServer` ↔ `AIController`) Aaron y Jose; §5 (FFI del detector) Aaron y
+  Amir; protocolo de clientes Aaron y Amir; §3 (`AIController` ↔ `AIWorker`) Jose.
+- Informe y presentación: cada uno su parte; Aaron integra. Video vertical (D-27): por definir.
+- Pruebas en Windows: cada uno en su módulo; falta definir de quién es la PC con Windows (`pendientes.md`).
 
 ## Fase 2: integración
 
@@ -54,9 +77,12 @@ Los dos algoritmos nuevos son lo más pesado: empezar en la fase 1, no al final.
 1. Benchmark de consenso (D-20) en LAN por cable sin cámaras, en WiFi y con cámaras, y con cámaras en modo de prueba sin
    filtro (D-15).
 2. Benchmark de inferencia: modos secuencial, paralelo, tensor y datos contra número de workers.
-3. Exactitud contra n (tamaño de la galería).
-4. Informe, presentación, diagramas de arquitectura y de protocolo de cada algoritmo. El video vertical se trabaja aparte (D-27).
-5. Zip según `AGENTS.md`.
+3. Escalabilidad en c cámaras con el emulador (D-31): barrido de c hasta saturar, con y sin filtro, con 2 y 4
+   workers; falla de una instancia al c más alto.
+4. Entrenamiento secuencial frente a distribuido según el despliegue (D-32), en LAN y en WiFi.
+5. Exactitud contra n (tamaño de la galería).
+6. Informe, presentación, diagramas de arquitectura y de protocolo de cada algoritmo. El video vertical se trabaja aparte (D-27).
+7. Zip según `AGENTS.md`.
 
 ## Lista de la demostración
 
@@ -70,5 +96,6 @@ Los dos algoritmos nuevos son lo más pesado: empezar en la fase 1, no al final.
 - [ ] Matar un worker y un controller: el reconocimiento sigue
 - [ ] Alta de una persona del público desde el celular y reconocimiento en las cámaras
 - [ ] Cambiar de algoritmo entre corridas (Raft, VR, Tendermint, DAG, extra)
-- [ ] Mostrar la tabla comparativa y los gráficos
+- [ ] Mostrar la tabla comparativa y los gráficos, incluidos el barrido de c cámaras (D-31) y el entrenamiento
+      secuencial frente a distribuido (D-32)
 - [ ] Mostrar el sistema en LAN y en WiFi, en Linux y Windows

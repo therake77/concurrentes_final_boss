@@ -287,3 +287,43 @@ Android y web, igual a la tabla de la pág. 3 del enunciado:
    de la captura.
 2. **Al hacer clic** en una fila se abre el frame completo ampliado con la caja del rostro marcada.
 3. Si la instancia conectada deja de responder, el cliente sigue con otra sin perder ni repetir filas.
+
+## D-31. Emulación de n cámaras y benchmark de escalabilidad en c (7 dic)
+
+Responde al requisito "Escalabilidad, para un número 'c' de cámaras". No hay c cámaras físicas, así que se emulan.
+
+- **Emulador:** `bench/camara-sim` (ya existe). Con `--camaras k` levanta k cámaras MJPEG en puertos consecutivos y
+  sirve en bucle una secuencia de JPEG a los fps fijados. Varias PCs pueden correr un emulador cada una para
+  sumar c = Σk.
+- **Secuencias:** grabadas con la cámara web (D-28) a personas del equipo con su consentimiento (D-21), con 1 a 3
+  rostros por frame y tramos sin nadie. Una secuencia por cámara emulada (se rotan) para que los frames no sean
+  idénticos. No se usan fotos de CelebA en las secuencias (licencia, P-11).
+- **Dónde corre:** el emulador en una PC distinta de las instancias medidas, o se anota que comparten CPU.
+  El módulo de cámaras no distingue una cámara emulada de una real: es la misma URL (D-28).
+- **Barrido:** c = 3, 6, 12, 24, 48 y luego duplicando hasta que el sistema se sature. Las cámaras se reparten
+  entre las 4 instancias por D-12. Cada punto se corre con el filtro activo y en el modo sin filtro (D-15), y con
+  2 y 4 `AIWorker`.
+- **Métricas por punto:** frames procesados por segundo por cámara frente al muestreo objetivo (D-14), frames
+  descartados por la cola, latencia frame → commit (p50 y p99), detecciones por segundo al log, CPU y RAM por
+  instancia y por worker. **Punto de saturación:** primer c en el que los frames procesados por cámara caen por
+  debajo del 90 % del muestreo objetivo o la p99 supera 2 s.
+- **Fallas a escala:** con el c más alto sin saturar, matar una instancia y medir el tiempo hasta que sus cámaras
+  vuelven a procesar frames en otra.
+
+## D-32. Comparación del entrenamiento: secuencial frente a distribuido, según el despliegue (7 dic)
+
+Responde a "secuencial y también en paralelo distribuido… para optimizar el proceso de entrenamiento".
+
+| Configuración | Workers | PCs |
+| --- | --- | --- |
+| Secuencial | 1 worker, 1 hilo | 1 |
+| Paralelo en una PC | 1 worker con todos los hilos; luego 2 y 4 workers | 1 |
+| Distribuido | 1 worker por PC | 2 y 4 |
+| Distribuido completo | todos los workers del despliegue base (§10 de `arquitectura.md`) | 4 |
+
+- Mismo modelo, mismos pesos iniciales, mismo dataset y mismo tamaño de lote global en todas las filas.
+- Métricas: tiempo por época, aceleración y eficiencia frente al secuencial, bytes de gradientes por paso,
+  tiempo de espera de la barrera por paso, y exactitud de verificación al final (debe ser equivalente; si no lo
+  es, se explica).
+- Se repite en LAN por cable y en WiFi (D-18: no se mezclan redes en una tabla).
+- La misma tabla de despliegues se usa para la inferencia (D-20: frames por segundo contra número de workers).
