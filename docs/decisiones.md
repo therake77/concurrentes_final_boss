@@ -7,7 +7,7 @@ un id estable (D-n) para citarla desde el código y otros documentos. Las decisi
 ## D-1. Dos subsistemas que interactúan y no se tocan
 
 `Sistema = ConsensusSubsystem ↔ AISubsystem`. Sin estado compartido, sin archivos compartidos, una sola interfaz
-de mensajes (`interfaces.md` §2). Clientes y cámaras solo hablan con `ConsensusSubsystem`.
+de mensajes (`interfaces.md` §3). Clientes y cámaras solo hablan con `ConsensusSubsystem`.
 
 - Por qué: cada subsistema se prueba por separado (el de IA con un cliente falso que envía recortes; el de
   consenso con un subsistema de IA simulado). Las caídas de uno no corrompen al otro.
@@ -22,7 +22,7 @@ estados y "Trabajador").
   enunciado pide Raft en el testeo "para garantizar si un nodo falla, los demás continúen", y con D-2 las propias
   réplicas se reparten las cámaras por consenso (D-12).
 - El enunciado presenta el servidor de testeo como entidad aparte y la figura lo dibuja del lado de los clientes
-  del módulo de consenso; esta fusión es una interpretación nuestra (`pendientes.md` P-4).
+  del módulo de consenso; esta fusión la **confirmó el profesor** el 7 dic: el servidor de testeo y el nodo de consenso son lo mismo.
 
 ## D-3. Lo único que se consensúa es el orden del log
 
@@ -51,18 +51,24 @@ asignación de cámaras, versión de modelo vigente, catálogo y galería de per
 
 ## D-5. Algoritmos de consenso
 
-El enunciado exige Raft para el testeo, un algoritmo de cada grupo (CFT: Multi-Paxos, Zab o VR; BFT: PBFT,
-HotStuff o Tendermint; DAG: Hashgraph, Narwhal o Bullshark) y, por ser más de 3 integrantes, otro algoritmo de
-la lista. Narwhal solo es una capa de difusión de datos: necesita un ordenador encima (Bullshark), por eso se
-propone el par.
+Decisión del equipo (7 dic): **4 algoritmos, uno por integrante**: uno de cada grupo (CFT, BFT, DAG) y uno
+más de la lista. **Raft queda fuera** del alcance y de la comparación; su código (heredado de Dog) puede quedar
+en el repositorio, pero no se mantiene ni se mide. Riesgo: el enunciado dice "Uso del algoritmo Raft" en el
+servidor de testeo; conviene confirmarlo con el profesor (`pendientes.md`).
+
+Narwhal es una capa de difusión: cada nodo publica por ronda un vértice con sus transacciones que referencia al
+menos 2f+1 vértices de la ronda anterior, y así se forma un DAG. Para ordenar el DAG se usa la regla
+determinista de Bullshark (versión parcialmente síncrona): cada dos rondas hay un ancla de un líder rotativo;
+se confirma con f+1 referencias de la ronda siguiente y entonces se ordena su historia causal. No se implementa
+la moneda aleatoria de Tusk (necesitaría firmas umbral). El diseño detallado y sus mensajes (`0xD0–0xDF`) van
+en `narwhal.md`; los de HotStuff (`0xE0–0xEF`), en `hotstuff.md`. Los dos los escribe Jarem.
 
 | Familia | Algoritmo | Estado |
 | --- | --- | --- |
-| Obligatorio | Raft | Reutilizado de Dog (Java) |
 | CFT | Viewstamped Replication | Reutilizado de Dog (Java); aprobado por el profesor para Dog |
 | BFT | Tendermint | Reutilizado de Dog (Java); aprobado por el profesor para Dog |
-| DAG | `PENDIENTE` (P-2). Propuesta: Narwhal con ordenamiento tipo Bullshark simplificado | Nuevo, en Java |
-| Extra (grupo de 4) | `PENDIENTE` (P-3). Propuesta: HotStuff, reutiliza piezas de Tendermint | Nuevo, en Java |
+| DAG | Narwhal, con el ordenamiento determinista de Bullshark | Nuevo, en Java |
+| Extra (grupo de 4) | HotStuff básico (tres fases con certificados de quórum, líder rotativo por vista); reutiliza rondas, quórums y plazos de Tendermint | Nuevo, en Java |
 
 Todos detrás de `ConsensusEngine` (`start`, `propose`, `onCommit` en orden y sin huecos, `state`, `close`). El
 algoritmo se elige al arrancar con `--algorithm` y es el mismo en todas las instancias de una corrida.
@@ -75,8 +81,8 @@ algoritmo se elige al arrancar con `--algorithm` y es el mismo en todas las inst
 - Se escribe una vez en Rust como `cdylib` y Java lo carga en proceso por **JNI** (funciona desde Java 8). Las
   funciones `Java_…` y los tipos de JNI se declaran a mano en Rust, sin crates.
 - **Java decodifica el JPEG** (`javax.imageio`) y pasa píxeles en gris: Rust no necesita decodificador.
-- El detector es un artefacto estático: `MainServer` lo obtiene del `AIController` al arrancar (`GET_MODEL`) y
-  lo usa localmente.
+- El detector vigente lo fija el log (`MODEL_ACTIVE` de tipo 1, D-37): todas las instancias usan el mismo.
+  `MainServer` lo descarga del `AIController` por su SHA-256 (`GET_MODEL`) y lo usa localmente.
 - Riesgos aceptados: un fallo nativo tumba el proceso entero (consenso incluido); compilar `.so` y `.dll`.
   Mitigación: Rust seguro, sin `unsafe` fuera de la frontera FFI, y pruebas contra el golden de Java.
 - Descartados: detector en el subsistema de IA (latencia y tráfico); dos procesos por PC unidos por loopback
@@ -107,8 +113,8 @@ regresión de cajas. Sin OpenCV.
 - Estado duradero (disco): modelos versionados, trabajos de entrenamiento con checkpoint por época, dataset.
 - Todo lo duradero es **inmutable y direccionado por SHA-256**: replicar entre los dos controllers es "pedir al
   otro los blobs que faltan". Sin consenso.
-- Lo único mutable, la versión vigente, se ordena sin coordinar: el id de un trabajo de entrenamiento es el
-  índice en el log de la entrada que lo pidió; duplicados se descartan; rige el id mayor.
+- La versión vigente de cada modelo no la decide el controller: la fija el log con `MODEL_ACTIVE` (D-11). El id
+  de un trabajo de entrenamiento es el índice en el log de su `TRAIN_REQUEST`; los duplicados se descartan.
 - Dos controllers activos a la vez; los workers se registran en ambos; `MainServer` conoce los dos y reintenta
   en el otro si uno no responde.
 - Asíncrono: recibe, despacha a un worker con crédito libre y se libera; reenvía la respuesta al llegar.
@@ -126,7 +132,10 @@ regresión de cajas. Sin OpenCV.
 - Dar de alta a alguien no requiere reentrenar.
 - Frente al enunciado: "entrenar con un grupo n de personas" es el entrenamiento distribuido de la red; "incluir
   más personas nuevas" es el alta. La n evaluada es el tamaño de la galería; medir exactitud contra n.
-- Ubicación de la galería: `PENDIENTE` (P-6); recomendado en el log (`PERSON_ADD` con prototipo).
+- Galería en el log (P-6, 7 dic): `PERSON_ADD` lleva el prototipo y `MODEL_ACTIVE` la galería completa; cada
+  `MainServer` compara los embeddings con su copia. El `AIController` solo devuelve vectores. Descartado: la
+  galería en el controller, porque quedaría fuera del consenso (los dos controllers se replican sin él) y
+  rompería el cambio atómico de D-11.
 
 ## D-11. Cambio de versión del modelo: atómico, en el log
 
@@ -175,8 +184,8 @@ finitas como en `TestGradAccum`.
   el requisito "evaluar enfoque cámaras que constantemente estén identificando objetos, para evaluar desempeño del
   algoritmo de consenso": con el filtro normal la carga sobre el log es casi nula. Solo para mediciones; la demo y
   el uso normal van con el filtro activo. La idempotencia no cambia: cada `DETECTION` sigue llevando su clave.
-- Cada `DETECTION` lleva una clave de idempotencia (instancia + secuencia creciente); la máquina de estados
-  ignora repetidos, como `senderId + seq` en Dog.
+- Cada `DETECTION` lleva una clave de idempotencia (`origen = ms<id>-<arranqueMs>` + `seq` creciente, así un
+  reinicio nunca repite una clave); la máquina de estados ignora repetidos (`maquina-estados.md` §1).
 
 ## D-16. Clientes
 
@@ -267,11 +276,18 @@ El video vertical de aproximadamente un minuto es un entregable aparte; no tiene
 
 ## D-28. Cámaras: las del profesor y las cámaras web de las laptops (7 dic)
 
-- El profesor trae sus cámaras IP para la demostración.
+- El profesor trae sus cámaras IP para la demostración. **Sirven JPEG por HTTP** (cada petición devuelve una
+  imagen).
 - Además, el sistema debe poder usar las cámaras web de las laptops del equipo. Cuenta para el mínimo de 3 cámaras
   y para las pruebas sin las cámaras del profesor.
-- Para `MainServer` toda cámara es una URL de video. Cómo se expone una cámara web como URL y qué protocolo usan
-  las cámaras del profesor sigue abierto (`pendientes.md` P-19).
+- Para `MainServer` toda cámara es una URL. El lector mira el `Content-Type` de la respuesta:
+  `multipart/x-mixed-replace` se lee como MJPEG continuo; `image/jpeg` se trata como instantánea y se vuelve a
+  pedir a la frecuencia de muestreo (D-14). Los mismos plazos, reintentos y vigilante de D-26.
+- Cámaras web de las laptops: programa propio `camara-web-cpp/` (C++, sin bibliotecas) que captura con la API
+  del sistema operativo y sirve `/video` (MJPEG) y `/shot.jpg` por un socket. En Linux usa V4L2 pidiendo el
+  formato MJPEG de la cámara (sin recomprimir). En Windows, Media Foundation para capturar y WIC para comprimir
+  a JPEG; es la segunda prioridad: si se atrasa, las cámaras web se conectan a laptops con Linux. Ambas son APIs
+  del sistema, no bibliotecas externas. Responsable: Aaron.
 
 ## D-29. Monitor de video obligatorio (7 dic)
 
@@ -327,3 +343,69 @@ Responde a "secuencial y también en paralelo distribuido… para optimizar el p
   es, se explica).
 - Se repite en LAN por cable y en WiFi (D-18: no se mezclan redes en una tabla).
 - La misma tabla de despliegues se usa para la inferencia (D-20: frames por segundo contra número de workers).
+
+## D-33. Datasets y preparación (P-11, 7 dic)
+
+**Red de embeddings: CelebA (versión alineada, con identidades).**
+- Entrenamiento: 1 000 identidades con al menos 20 fotos, 20 fotos de cada una (20 000 muestras), más los
+  integrantes del equipo con 20 fotos cada uno tomadas con la cámara web y pasadas por el detector (D-10).
+- Validación y umbral: 200 identidades distintas, 10 fotos cada una; 3 000 pares de la misma persona y 3 000 de
+  personas distintas.
+- Recorte: cuadrado central de 128×128 de la imagen alineada (columnas 25 a 152, filas 50 a 177), reducido a
+  64×64 en gris. Aumentos al entrenar: espejo horizontal, desplazamiento de ±4 px, brillo ±15 %.
+
+**Detector: WIDER FACE (train).**
+- Positivos: caras de al menos 24 px de alto sin desenfoque fuerte, oclusión fuerte ni marca de inválida;
+  recorte cuadrado de 1,2 veces la caja, reducido a 24×24 en gris. Hasta 30 000.
+- Negativos: ventanas al azar de las mismas imágenes con superposición (IoU) < 0,3 con toda cara, 3 por
+  positivo; más fondos de nuestras cámaras sin personas, y una ronda de minería de falsos positivos.
+
+**Preparación:** un script con uv fuera del repositorio (como D-23) lee los archivos descargados, recorta y
+escribe los datasets en formato CUBS (`interfaces.md` §7.5). El controller los importa y los guarda por SHA-256.
+La validación en PyTorch (D-23) usa los mismos archivos.
+
+**Licencias:** CelebA es solo para investigación no comercial y no se redistribuye: cada integrante lo descarga;
+no entra al repositorio ni al zip. Lo mismo con WIDER FACE.
+
+## D-34. Sin snapshots (P-13, 7 dic)
+
+El log no tiene snapshots: un nodo que reinicia reaplica desde la entrada 1 y uno atrasado recibe todo por la
+red. Se documenta como límite y se mide el tiempo de reaplicación a 1M. Cada corrida del benchmark usa su propia
+carpeta de datos.
+
+## D-35. Valores operativos (P-15, 7 dic)
+
+Se aceptan los valores de partida de la tabla de P-15 (ahora en `arquitectura.md` §11). Los que dependen de los
+modelos se corroboran con PyTorch (D-23) sobre los datasets de D-33: arquitecturas, umbral de similitud,
+puntuación mínima del detector y superposición del NMS. Los que dependen del video (muestreo, filtro temporal,
+confirmación) se ajustan en la Fase 2 con las cámaras.
+
+## D-36. Monitores (P-16, 7 dic)
+
+Cada `MainServer` abre una ventana Swing (incluida en el JDK) con dos pestañas:
+
+- **Log:** las entradas a medida que se aplican (índice, tipo, resumen y resultado) y el estado del nodo (rol,
+  líder, índice confirmado, `hashHistorial`). Es el "monitor de los workers n" donde se ven los registros
+  manuales.
+- **Video (obligatorio, D-29):** los frames de cada cámara asignada con las cajas y los nombres.
+
+El monitor lee copias (frames ya procesados, entradas ya aplicadas) y nunca frena el pipeline. Con
+`--sin-ventana`, el monitor del log se imprime en la consola (para PCs sin entorno gráfico). Es local: no hay
+monitor remoto.
+
+## D-37. Contratos congelados (7 dic)
+
+Se congela `interfaces.md` v1 (cliente, `MainServer` ↔ `AIController`, `AIController` ↔ `AIWorker`, FFI del
+detector, pesos CUBW v2, muestras CUBS, `AIController` ↔ `AIController`, agente ↔ consola) y
+`maquina-estados.md` v1. Puntos de fondo que fijan:
+
+- Los modelos se identifican por SHA-256; la "versión" es la numeración que lleva el log. El detector también se
+  activa por el log (`MODEL_ACTIVE` de tipo 1).
+- Nueva entrada `TRAIN_REQUEST`: su índice es el `jobId` (D-9).
+- `ENROLL` y `MODEL_ACTIVATE` hacen en el nodo el trabajo de alta y de cambio de modelo (D-11) y luego proponen la
+  entrada.
+- `SUBSCRIBE` con índice reemplaza la suscripción automática provisional del núcleo: el cliente no pierde ni
+  repite filas al cambiar de instancia (D-30).
+- El entrenamiento es síncrono: el controller promedia los gradientes y aplica SGD; los workers reciben los pesos
+  completos en cada paso.
+- El entrenamiento lo hace el controller `A`; `B` lo adopta desde el último checkpoint si `A` calla 20 s.

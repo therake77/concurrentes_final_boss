@@ -10,7 +10,7 @@ Usa estos términos (y los identificadores en `código`) en el código, los mens
 | Instancia | Un `MainServer` identificado por `idInstancia` (1..N) |
 | N | Número máximo de instancias, fijo por configuración; base de la asignación de cámaras |
 | Nodo de consenso | La parte de `MainServer` que ejecuta el algoritmo de consenso, el WAL y la máquina de estados |
-| Motor de consenso | Implementación de `ConsensusEngine`: Raft, VR, Tendermint, DAG, extra |
+| Motor de consenso | Implementación de `ConsensusEngine`: VR, Tendermint, Narwhal, HotStuff |
 | Log / registro | Secuencia ordenada de entradas confirmadas por consenso |
 | Entrada | Elemento del log (`DETECTION`, `PERSON_ADD`, …) |
 | Máquina de estados | Código determinista que aplica las entradas en orden y produce el estado |
