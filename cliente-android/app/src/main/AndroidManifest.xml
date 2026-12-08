@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Sin permiso CAMERA: las fotos las toma la app de cámara del sistema. -->
+
+    <application
+        android:name="vigia.app.AplicacionVigia"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="Vigía"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name="vigia.app.PrincipalActivity"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Para que la cámara escriba la foto en la carpeta privada de la app (sin AndroidX no hay FileProvider). -->
+        <provider
+            android:name="vigia.app.ProveedorFotos"
+            android:authorities="${applicationId}.fotos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>
