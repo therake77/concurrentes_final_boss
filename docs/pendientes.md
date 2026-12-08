@@ -9,6 +9,10 @@ P-9 transacción (D-20), P-10 arquitecturas (D-23), P-12 umbral (D-23), P-14 fal
 (D-26), P-17 consola fuera del zip (D-17), P-18 bizantino no se requiere (D-22), A-1 video aparte (D-27),
 A-5 código de clase (D-25). Se descartó Tailscale (D-18).
 
+Resueltos el 7 dic: lenguajes repartidos por el sistema (D-4), monitor de video obligatorio (D-29, parte de P-16),
+cámaras del profesor y cámaras web (D-28), criterio del cliente vigilante (D-30), throughput parcial y proyección
+(D-20), modo de prueba sin filtro (D-15).
+
 ## Decisiones técnicas abiertas
 
 | Id | Tema | Opciones / propuesta | Bloquea a |
@@ -20,7 +24,8 @@ A-5 código de clase (D-25). Se descartó Tailscale (D-18).
 | P-11 | Dataset de caras | Cuál dataset público (licencia, descarga previa), cuántas identidades y fotos; negativos para el detector (fondos de las propias cámaras + minería de falsos positivos) | Entrenamiento |
 | P-13 | Log sin snapshots | Ver explicación abajo. Propuesta: (a) sin snapshots, documentado | Benchmark de 1M |
 | P-15 | Valores operativos | Ver tabla abajo | Ajuste fino |
-| P-16 | Monitores | Qué muestra el monitor de cada `MainServer` ("workers n") y el de video con cajas; local o remoto | Demo |
+| P-16 | Monitores | El de video es obligatorio (D-29). Falta: qué muestra el monitor del log de cada `MainServer` ("workers n"), y si los monitores son locales o remotos | Demo |
+| P-19 | Fuentes de video | (a) Qué protocolo y formato sirven las cámaras del profesor: si es MJPEG o JPEG por HTTP, el lector actual sirve; si es RTSP/H.264, no se puede decodificar sin bibliotecas y hay que confirmar si permiten MJPEG. (b) Cómo se expone la cámara web de una laptop como URL: programa propio que captura con la API del SO (V4L2 en Linux, Media Foundation en Windows) y sirve MJPEG por un socket, o una herramienta externa fuera del sistema | Módulo de cámaras con cámaras reales; demo |
 
 ### P-13. Log sin snapshots
 
@@ -43,6 +48,7 @@ se conserva), a diferencia de un almacén clave-valor donde las escrituras se pi
 | --- | --- | --- |
 | Muestreo | 3 frames/s por cámara | Una persona caminando está 1–3 s en cuadro; con menos de 2 se la puede perder. Costo = cámaras × fps × tiempo del detector |
 | Filtro temporal T | 15 s | Una detección por (cámara, persona); el reloj se reinicia mientras siga a la vista: se vuelve a registrar solo si desaparece más de T |
+| Modo de prueba sin filtro | Desactivado | D-15: activarlo solo para medir el consenso con cámaras |
 | Confirmación | 2 de los últimos 3 frames | Evita falsos positivos de un solo frame |
 | Desconocidos | Mismo filtro, agrupando por superposición de cajas en frames seguidos | No tienen id |
 | Detector | Puntuación 0,5–0,8; NMS con superposición 0,3 | Calibrar con video real |
@@ -78,5 +84,6 @@ se conserva), a diferencia de un almacén clave-valor donde las escrituras se pi
 >
 > 1. ¿Qué algoritmos nos asigna para el grupo DAG y para el algoritmo adicional por ser 4 integrantes?
 >    Proponemos Narwhal/Bullshark y HotStuff.
-> 2. ¿El servidor de testeo puede ser el mismo nodo de consenso (cada nodo atiende cámaras y replica el registro),
+> 2. ¿Qué modelo y protocolo de video tienen sus cámaras IP (MJPEG por HTTP, JPEG por HTTP o RTSP)? (P-19)
+> 3. ¿El servidor de testeo puede ser el mismo nodo de consenso (cada nodo atiende cámaras y replica el registro),
 >    o debe ser un cliente del módulo de consenso?

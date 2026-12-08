@@ -22,7 +22,7 @@ Sistema = ConsensusSubsystem ◄──interfaz única──► AISubsystem
 
 | Entidad | Qué es | Habla con |
 | --- | --- | --- |
-| Cámara IP | Celular con app de cámara IP que sirve MJPEG por HTTP en la red local, a 640×480 o menos | `MainServer` (que se conecta a ella) |
+| Cámara IP | Cámaras IP del profesor, cámara web de una laptop o celular con app de cámara IP, expuestas como una URL de video en la red local, a 640×480 o menos (D-28; protocolo en P-19) | `MainServer` (que se conecta a ella) |
 | Cliente vigilante | Solo lee: tabla de detecciones (rostros, nombres, frame, fecha y hora, cámara), continua | `MainServer` |
 | Cliente de registros | Escribe registros uno por uno a mano (`MANUAL_ENTRY`); en modo masivo es el generador de carga del benchmark | `MainServer` |
 | Cliente de alta | Da de alta una persona: nombre + 5 a 10 fotos (cámara del celular o archivos) | `MainServer` |
@@ -46,7 +46,7 @@ Cada instancia es **un proceso Java** que carga el detector en Rust como bibliot
 | Almacén por quórum | Fotos, frames y fotos de alta, por SHA-256, replicados en 3 de 4; sin orden ni consenso | Dog |
 | Módulo de cámaras | Atiende las cámaras que la máquina de estados le asigna (§5): lee MJPEG, muestrea, decodifica (`javax.imageio`), detecta, filtra, pide embeddings, compara con la galería, sube el frame y propone `DETECTION` | nuevo |
 | Detector (Rust, FFI) | CNN cara/no cara totalmente convolucional, multiescala, NMS; recibe píxeles en gris, devuelve cajas y recortes normalizados | nuevo |
-| Monitor | Ventana o consola que muestra el log aplicándose en vivo (los "monitores de los workers n") y, opcionalmente, el video con cajas | nuevo |
+| Monitor | Ventana o consola que muestra el log aplicándose en vivo (los "monitores de los workers n") y el video de cada cámara con las cajas y los nombres (obligatorio, D-29) | nuevo |
 
 ### 2.3 AISubsystem
 
@@ -113,7 +113,8 @@ dueño(c) = la primera instancia viva en la secuencia  c mod N, (c+1) mod N, (c+
 3. Envía los recortes al `AIController` (`EMBED`). Recibe un embedding por recorte.
 4. Compara cada embedding con la galería por similitud coseno; si la mejor supera el umbral, es esa persona;
    si no, desconocido.
-5. Filtro temporal: un evento por (cámara, persona) y silencio durante T segundos mientras siga a la vista.
+5. Filtro temporal: un evento por (cámara, persona) y silencio durante T segundos mientras siga a la vista. En el
+   modo de prueba sin filtro (D-15) se omite este paso.
 6. Sube el JPEG del frame al almacén por quórum y obtiene su hash.
 7. Propone `DETECTION` a su motor de consenso. Al confirmarse, los clientes la reciben como evento y piden el
    frame por hash; la miniatura de cada cara se recorta en el cliente con las coordenadas.

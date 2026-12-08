@@ -43,9 +43,9 @@ asignación de cámaras, versión de modelo vigente, catálogo y galería de per
 | Cliente Android | Java (SDK de Android) |
 
 - Objetivo: no escribir el mismo módulo en varios lenguajes.
-- Supuesto del equipo (6 dic): basta con que los lenguajes estén repartidos por el sistema; no se exige que estén
-  en los nodos de consenso. Si alguna vez se exigiera, los nodos Go, JS y Rust de Dog Messenger ya implementan
-  Raft, VR y Tendermint y siguen en su repositorio.
+- Confirmado el 7 dic: es válido repartir los lenguajes a lo largo del sistema. No hace falta implementar un mismo
+  nodo (por ejemplo, el de consenso) en varios lenguajes. Se descarta el plan B de usar los nodos Go, JS y Rust de
+  Dog Messenger.
 - El entrenamiento no está obligado a ser Java: el enunciado dice que "puede estar en el lenguaje de
   programación que decida".
 
@@ -170,6 +170,11 @@ finitas como en `TestGradAccum`.
 ## D-15. Filtro temporal e idempotencia
 
 - Un evento por (cámara, persona); silencio durante T segundos mientras siga a la vista (T configurable).
+- **Modo de prueba sin filtro** (7 dic): una opción de configuración desactiva el filtro temporal y la confirmación
+  por varios frames, de modo que cada rostro detectado en cada frame muestreado produce una `DETECTION`. Sirve para
+  el requisito "evaluar enfoque cámaras que constantemente estén identificando objetos, para evaluar desempeño del
+  algoritmo de consenso": con el filtro normal la carga sobre el log es casi nula. Solo para mediciones; la demo y
+  el uso normal van con el filtro activo. La idempotencia no cambia: cada `DETECTION` sigue llevando su clave.
 - Cada `DETECTION` lleva una clave de idempotencia (instancia + secuencia creciente); la máquina de estados
   ignora repetidos, como `senderId + seq` en Dog.
 
@@ -207,9 +212,13 @@ prueban en ambos SO. Relojes sincronizados con NTP local (PC1) o a mano, documen
   por el consenso). No pasa por la IA, para aislar el consenso. El recorrido de punta a punta (frame → detección →
   embedding → commit) se mide aparte.
 - Cargas 1 000, 10 000, 100 000, 1 000 000; se corta lo que pase de 10 minutos y se documenta.
+- Carga cortada (7 dic): se reporta el **throughput parcial** (transacciones confirmadas ÷ tiempo transcurrido
+  hasta el corte) y la **proyección del tiempo para la carga completa** (carga total ÷ throughput parcial). En la
+  tabla, la proyección se marca como estimada, no medida.
 - Métricas: throughput, latencia p50 y p99, mensajes y bytes por commit, CPU y RAM, tiempo de recuperación tras
   matar al líder o a un nodo, líneas de código por algoritmo respecto de Raft.
-- Escenarios: LAN por cable sin cámaras (aísla el consenso), WiFi, y con cámaras activas.
+- Escenarios: LAN por cable sin cámaras (aísla el consenso), WiFi, con cámaras activas y con cámaras activas en el
+  modo de prueba sin filtro (D-15).
 - Inferencia: frames por segundo y latencia contra número de workers, modos secuencial, paralelo, tensor y datos.
 
 ## D-21. Datos personales
@@ -255,3 +264,26 @@ El módulo corre en el mismo proceso que el nodo. Tres casos:
 ## D-27. Video vertical
 
 El video vertical de aproximadamente un minuto es un entregable aparte; no tiene que ver con el repositorio.
+
+## D-28. Cámaras: las del profesor y las cámaras web de las laptops (7 dic)
+
+- El profesor trae sus cámaras IP para la demostración.
+- Además, el sistema debe poder usar las cámaras web de las laptops del equipo. Cuenta para el mínimo de 3 cámaras
+  y para las pruebas sin las cámaras del profesor.
+- Para `MainServer` toda cámara es una URL de video. Cómo se expone una cámara web como URL y qué protocolo usan
+  las cámaras del profesor sigue abierto (`pendientes.md` P-19).
+
+## D-29. Monitor de video obligatorio (7 dic)
+
+El monitor de video (frames de cada cámara con las cajas y los nombres reconocidos, como en las figuras de las
+págs. 3 y 4 del enunciado) es **obligatorio**: es parte del servidor de testeo, no un extra. Entra en la lista de
+la demostración. Lo que muestra el monitor del log y si los monitores son locales o remotos sigue en P-16.
+
+## D-30. Criterio de aceptación del cliente vigilante (7 dic)
+
+Android y web, igual a la tabla de la pág. 3 del enunciado:
+
+1. Una fila por detección confirmada, en vivo: miniatura del rostro, nombre (o "desconocido"), cámara, fecha y hora
+   de la captura.
+2. **Al hacer clic** en una fila se abre el frame completo ampliado con la caja del rostro marcada.
+3. Si la instancia conectada deja de responder, el cliente sigue con otra sin perder ni repetir filas.
