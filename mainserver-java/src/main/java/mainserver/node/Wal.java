@@ -23,7 +23,7 @@ import java.util.zip.CRC32;
  * agrupada desde <b>un solo hilo escritor</b>. Qué registros existen lo fija cada algoritmo.
  */
 public final class Wal implements AutoCloseable {
-    public static final int KIT = 0, RAFT = 1, VR = 2, TENDERMINT = 3;
+    public static final int KIT = 0, RAFT = 1, VR = 2, TENDERMINT = 3, NARWHAL = 4, HOTSTUFF = 5;  // RAFT: reservado (D-5)
     public static final int FORMAT_VERSION = 1;
     public static final int MAX_RECORD = 2097152;
     static final byte[] MAGIC = {'D', 'O', 'G', 'W'};
@@ -291,6 +291,8 @@ public final class Wal implements AutoCloseable {
             case RAFT: return "raft";
             case VR: return "vr";
             case TENDERMINT: return "tendermint";
+            case NARWHAL: return "narwhal";
+            case HOTSTUFF: return "hotstuff";
             default: return "desconocido (" + alg + ")";
         }
     }

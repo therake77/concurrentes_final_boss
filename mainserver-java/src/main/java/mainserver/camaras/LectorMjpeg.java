@@ -12,8 +12,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
- * Cliente MJPEG escrito a mano sobre {@link Socket}: pide la ruta por HTTP/1.0 (sin chunked) y entrega los JPEG
- * del flujo {@code multipart/x-mixed-replace} uno por uno.
+ * Cliente HTTP de cámaras escrito a mano sobre {@link Socket}: pide la ruta por HTTP/1.0 (sin chunked) y entrega los
+ * JPEG del flujo {@code multipart/x-mixed-replace} uno por uno. Si la respuesta es {@code image/jpeg}, es una
+ * <b>instantánea</b> (D-28: cámaras que sirven JPEG por HTTP): entrega esa única imagen y {@link #esInstantanea()}
+ * avisa a quien lee que debe volver a pedirla a la frecuencia de muestreo.
  *
  * <p>Separa las partes por {@code Content-Length}. Si una parte no lo trae, o la respuesta no declara frontera,
  * busca los marcadores JPEG SOI ({@code FF D8}) y EOI ({@code FF D9}). Limitación conocida de ese modo: un JPEG con
@@ -35,6 +37,9 @@ public final class LectorMjpeg implements AutoCloseable {
   private final Socket socket = new Socket();
   private InputStream in;
   private String frontera;  // sin guiones iniciales; null si no hay
+  private boolean instantanea;
+  private boolean instantaneaEntregada;
+  private int largoCuerpo = -1;  // Content-Length de la respuesta, si lo trae
 
   public LectorMjpeg(UrlCamara url, int timeoutConexionMs, int timeoutLecturaMs, int maxBytesFrame) {
     this.url = url;
@@ -80,12 +85,23 @@ public final class LectorMjpeg implements AutoCloseable {
       String valor = linea.substring(dp + 1).trim();
       if (nombre.equals("content-type")) {
         tipo = valor;
+      } else if (nombre.equals("content-length")) {
+        try {
+          largoCuerpo = Integer.parseInt(valor);
+        } catch (NumberFormatException e) {
+          largoCuerpo = -1;  // se ignora; una instantánea sin largo se lee buscando SOI y EOI
+        }
       } else if (nombre.equals("transfer-encoding") && !valor.equalsIgnoreCase("identity")) {
         throw new IOException("Transfer-Encoding no soportado: " + valor);
       }
     }
     if (tipo != null && tipo.toLowerCase(Locale.ROOT).startsWith("multipart/")) {
       frontera = extraerFrontera(tipo);
+    } else if (tipo != null && tipo.toLowerCase(Locale.ROOT).startsWith("image/jpeg")) {
+      instantanea = true;
+      if (largoCuerpo == 0 || largoCuerpo > maxBytesFrame) {
+        throw new IOException("Content-Length fuera de rango: " + largoCuerpo);
+      }
     } else if (tipo != null && !tipo.toLowerCase(Locale.ROOT).startsWith("image/jpeg")
         && !tipo.toLowerCase(Locale.ROOT).startsWith("application/octet-stream")) {
       throw new IOException("Content-Type no es MJPEG: " + recortar(tipo));
@@ -96,6 +112,13 @@ public final class LectorMjpeg implements AutoCloseable {
   public byte[] siguienteJpeg() throws IOException {
     if (in == null) {
       throw new IllegalStateException("falta conectar()");
+    }
+    if (instantanea) {
+      if (instantaneaEntregada) {
+        throw new EOFException("la instantánea ya se leyó; hay que volver a pedirla");
+      }
+      instantaneaEntregada = true;
+      return leerInstantanea();
     }
     if (frontera == null) {
       return escanearJpeg();
@@ -147,6 +170,25 @@ public final class LectorMjpeg implements AutoCloseable {
     }
     if (largo < 2 || (jpeg[0] & 0xFF) != 0xFF || (jpeg[1] & 0xFF) != 0xD8) {
       throw new IOException("la parte no es un JPEG");
+    }
+    return jpeg;
+  }
+
+  /** {@code true} si la respuesta es una sola imagen {@code image/jpeg} (válido después de {@link #conectar()}). */
+  public boolean esInstantanea() {
+    return instantanea;
+  }
+
+  private byte[] leerInstantanea() throws IOException {
+    if (largoCuerpo < 0) {
+      return escanearJpeg();
+    }
+    byte[] jpeg = in.readNBytes(largoCuerpo);
+    if (jpeg.length != largoCuerpo) {
+      throw new EOFException("imagen truncada");
+    }
+    if (largoCuerpo < 2 || (jpeg[0] & 0xFF) != 0xFF || (jpeg[1] & 0xFF) != 0xD8) {
+      throw new IOException("la respuesta no es un JPEG");
     }
     return jpeg;
   }

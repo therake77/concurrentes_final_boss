@@ -113,6 +113,20 @@ public final class CamarasTests {
       }
     });
 
+    test("cámara de JPEG por HTTP (D-28): una petición por período, sin reconexiones", () -> {
+      AtomicInteger recibidos = new AtomicInteger();
+      try (ServidorFalso s = new ServidorFalso(ServidorFalso.Modo.INSTANTANEA, 20, 0, "f");
+           ModuloCamaras m = new ModuloCamaras(rapidos(5), (cam, hora, img, jpeg) -> recibidos.incrementAndGet())) {
+        m.agregar(3, s.url());
+        Thread.sleep(2100);
+        EstadoCamara e = m.estados().get(0);
+        eq(EstadoCamara.Conexion.EN_LINEA, e.conexion());
+        check(s.conexiones.get() >= 8 && s.conexiones.get() <= 13, "peticiones " + s.conexiones.get());
+        check(recibidos.get() >= 8, "recibidos " + recibidos.get());
+        eq(0L, e.reconexiones());
+      }
+    });
+
     test("la cámara corta la conexión: reconecta", () -> {
       AtomicInteger recibidos = new AtomicInteger();
       try (ServidorFalso s = new ServidorFalso(ServidorFalso.Modo.CORTAR, 20, 4, "f");

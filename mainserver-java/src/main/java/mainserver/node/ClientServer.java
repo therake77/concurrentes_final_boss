@@ -13,12 +13,9 @@ import mainserver.wire.Sobre;
 import mainserver.wire.WireWriter;
 
 /**
- * Puerto de clientes (adaptado de Dog): {@code SUBMIT}, {@code HISTORY_REQ}, {@code REDIRECT}, {@code EVENT} y las
- * tramas generales.
- *
- * <p>PROVISIONAL: el protocolo cliente↔{@code MainServer} (rango {@code 0x10–0x3F}) no está definido en
- * interfaces.md. Se conservan los mensajes y formatos de Dog sin {@code LOGIN} ni {@code PAIR_WAIT}; toda conexión
- * queda suscrita a los {@code EVENT} (ver {@link Applier}).
+ * Puerto de clientes (interfaces.md §2): {@code CLIENT_HELLO}, {@code SUBMIT} (con {@code REDIRECT}),
+ * {@code HISTORY_REQ}, {@code SUBSCRIBE} y {@code EVENT}, {@code CATALOG_REQ} y las tramas generales.
+ * {@code ENROLL} y {@code MODEL_ACTIVATE} responden {@code ERROR 23} hasta integrar el {@code AIController}.
  *
  * <p><b>Hilos:</b> {@code clientes-accept} y un lector por conexión; las respuestas salen por la cola de escritura de
  * la conexión ({@link Conn}).
@@ -57,7 +54,6 @@ final class ClientServer {
     }
 
     private void serve(Conn c) {
-        node.applier.suscribir(c);
         try {
             while (true) {
                 Frame f = c.read();
@@ -68,6 +64,20 @@ final class ClientServer {
                         break;
                     case MessageType.HISTORY_REQ:
                         history(c, f.payload);
+                        break;
+                    case MessageType.CLIENT_HELLO:
+                        hello(c, f.payload);
+                        break;
+                    case MessageType.SUBSCRIBE:
+                        subscribe(c, f.payload);
+                        break;
+                    case MessageType.CATALOG_REQ:
+                        catalog(c, f.payload);
+                        break;
+                    case MessageType.ENROLL:
+                    case MessageType.MODEL_ACTIVATE:
+                        // PENDIENTE de integración (Aaron): necesitan el AIController (interfaces.md §2.5 y §2.6).
+                        sinIa(c, f.payload);
                         break;
                     default:
                         // Tipos desconocidos, de otros rangos o en dirección nodo→cliente: se ignoran.
@@ -104,6 +114,10 @@ final class ClientServer {
             c.send(MessageType.ERROR, Node.error(1, reqId, "sobre mal formado"));
             return;
         }
+        if (!MensajesCliente.permitidaAClientes(s)) {
+            c.send(MessageType.ERROR, Node.error(12, reqId, Applier.errorText(12)));
+            return;
+        }
         // Siempre se propone y se responde al aplicar: un duplicado devuelve la respuesta de la original. La espera
         // se registra antes de proponer, así no hay carrera con la aplicación.
         Applier.Waiter w = node.applier.await(s.origen(), s.seq(), c, reqId);
@@ -133,6 +147,72 @@ final class ClientServer {
         } else {
             c.send(MessageType.REDIRECT, new WireWriter().u8(a.id).str(a.host).u16(a.clientPort).toBytes());
         }
+    }
+
+    // ------------------------------------------------------------------ CLIENT_HELLO, SUBSCRIBE, CATALOG_REQ
+
+    private void hello(Conn c, byte[] payload) {
+        long reqId;
+        try {
+            In in = new In(payload);
+            reqId = in.u64();
+            in.str();
+            in.u8();
+            in.end();
+        } catch (In.Malformed m) {
+            c.send(MessageType.ERROR, Node.error(1, 0, Applier.errorText(1)));
+            return;
+        }
+        int lider = node.engine().state().leaderId;
+        c.send(MessageType.CLIENT_WELCOME,
+                MensajesCliente.welcome(reqId, node.self, lider, node.sm.lastIndex(), node.cfg.nodes));
+    }
+
+    private void subscribe(Conn c, byte[] payload) {
+        long reqId, desde;
+        try {
+            In in = new In(payload);
+            reqId = in.u64();
+            desde = in.u64();
+            in.end();
+        } catch (In.Malformed m) {
+            c.send(MessageType.ERROR, Node.error(1, 0, Applier.errorText(1)));
+            return;
+        }
+        // SUBSCRIBE_OK va antes que los EVENT de recuperación: se arma con el índice que la suscripción va a usar,
+        // tomando el monitor para que nada se aplique en medio.
+        synchronized (node.sm) {
+            long ultimo = node.sm.lastIndex();
+            if (Long.compareUnsigned(desde, ultimo) < 0 && ultimo - desde > Applier.MAX_BRECHA) {
+                c.send(MessageType.ERROR, Node.error(13, reqId, Applier.errorText(13)));
+                return;
+            }
+            c.send(MessageType.SUBSCRIBE_OK, MensajesCliente.subscribeOk(reqId, ultimo));
+            node.applier.suscribir(c, desde);
+        }
+    }
+
+    private void catalog(Conn c, byte[] payload) {
+        long reqId;
+        try {
+            In in = new In(payload);
+            reqId = in.u64();
+            in.end();
+        } catch (In.Malformed m) {
+            c.send(MessageType.ERROR, Node.error(1, 0, Applier.errorText(1)));
+            return;
+        }
+        c.send(MessageType.CATALOG, MensajesCliente.catalog(reqId, node.sm.catalogo()));
+    }
+
+    private void sinIa(Conn c, byte[] payload) {
+        long reqId = 0;
+        try {
+            reqId = new In(payload).u64();
+        } catch (In.Malformed m) {
+            // sin reqId legible
+        }
+        c.send(MessageType.ERROR, Node.error(23, reqId, Applier.errorText(23)));
     }
 
     // ------------------------------------------------------------------ HISTORY_REQ

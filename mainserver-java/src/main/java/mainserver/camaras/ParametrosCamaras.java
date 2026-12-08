@@ -1,8 +1,8 @@
 package mainserver.camaras;
 
 /**
- * Valores operativos del módulo de cámaras. Los valores por defecto son las PROPUESTAS de pendientes.md P-15
- * (muestreo 3 fps, cola corta), no valores decididos; por eso todo es configurable.
+ * Valores operativos del módulo de cámaras. Los valores por defecto son los de arquitectura.md §11 (D-35)
+ * (muestreo 3 fps, cola corta); todo es configurable para ajustarlo con video real.
  *
  * @param fpsMuestreo          frames por segundo que pasan al pipeline (D-14: 2 a 5)
  * @param capacidadCola        frames en espera por cámara; al llenarse se descarta el más viejo

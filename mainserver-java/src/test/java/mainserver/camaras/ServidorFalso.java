@@ -18,7 +18,7 @@ import javax.imageio.ImageIO;
  * Cámara MJPEG falsa para pruebas, con modos de falla. Hilos: uno que acepta y uno por conexión (daemon).
  */
 final class ServidorFalso implements AutoCloseable {
-  enum Modo { NORMAL, SIN_LARGO, CORTAR, CONGELAR, HTTP_404 }
+  enum Modo { NORMAL, SIN_LARGO, CORTAR, CONGELAR, HTTP_404, INSTANTANEA }
 
   final ServerSocket servidor;
   final AtomicInteger conexiones = new AtomicInteger();
@@ -96,6 +96,13 @@ final class ServidorFalso implements AutoCloseable {
       OutputStream out = s.getOutputStream();
       if (modo == Modo.HTTP_404) {
         out.write("HTTP/1.0 404 Not Found\r\nContent-Length: 0\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1));
+        return;
+      }
+      if (modo == Modo.INSTANTANEA) {
+        out.write(("HTTP/1.0 200 OK\r\nContent-Type: image/jpeg\r\nContent-Length: " + jpeg.length + "\r\n\r\n")
+            .getBytes(StandardCharsets.ISO_8859_1));
+        out.write(jpeg);
+        out.flush();
         return;
       }
       out.write(("HTTP/1.0 200 OK\r\nContent-Type: multipart/x-mixed-replace; boundary=" + fronteraDeclarada

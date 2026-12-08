@@ -9,7 +9,7 @@ P-10 arquitecturas (D-23), P-12 umbral (D-23), P-14 fallas del módulo de cámar
 zip (D-17), P-18 bizantino no se requiere (D-22), A-1 video aparte (D-27), A-5 código de clase (D-25). Se
 descartó Tailscale (D-18).
 
-Resueltos el 7 dic: lenguajes repartidos por el sistema (D-4), P-2 Narwhal y P-3 HotStuff, sin Raft (D-5), P-4
+Resueltos el 7 dic: lenguajes repartidos por el sistema (D-4), P-2 Narwhal y P-3 HotStuff, sin Raft por pedido del profesor (D-5), P-4
 testeo dentro del nodo, confirmado por el profesor (D-2), P-6 galería en el log (D-10), P-11 datasets (D-33),
 P-13 sin snapshots (D-34), P-15 valores operativos (D-35, tabla en `arquitectura.md` §11), P-16 monitores (D-36,
 D-29), P-19 cámaras del profesor por JPEG y cámaras web (D-28), criterio del vigilante (D-30), throughput parcial
@@ -20,12 +20,6 @@ despliegue (D-32). Contratos congelados (D-37): `interfaces.md` v1 y `maquina-es
 
 Ninguna. Quedan por escribir, a cargo de su responsable, los documentos de diseño de los algoritmos nuevos:
 `narwhal.md` y `hotstuff.md` (Jarem), con sus mensajes en los rangos reservados.
-
-## Riesgo por confirmar
-
-| Id | Tema | Detalle |
-| --- | --- | --- |
-| R-1 | Raft fuera del alcance (D-5) | El enunciado dice "Uso del algoritmo Raft, para garantizar si un nodo falla, los demás continúen funcionando" en el servidor de testeo. Si el profesor lo exige, el motor Raft heredado de Dog ya funciona en `mainserver-java` y basta con incluirlo en las pruebas y la comparación |
 
 ## Ambigüedades del enunciado (se explican en el informe)
 
@@ -50,6 +44,4 @@ Ninguna. Quedan por escribir, a cargo de su responsable, los documentos de dise�
 
 > Profesor, para el final de CC4P1 queremos confirmar:
 >
-> 1. Implementamos 4 algoritmos (VR, Tendermint, Narwhal y HotStuff) y no Raft. ¿Es aceptable, o el servidor de
->    testeo debe usar Raft como dice el enunciado?
-> 2. ¿Cuál es la ruta HTTP de sus cámaras para pedir la imagen JPEG (por ejemplo `/shot.jpg`), y su resolución?
+> 1. ¿Cuál es la ruta HTTP de sus cámaras para pedir la imagen JPEG (por ejemplo `/shot.jpg`), y su resolución?

@@ -5,6 +5,7 @@ import mainserver.consensus.ConsensusEngine;
 import mainserver.consensus.PeerTransport;
 import mainserver.wire.Frame;
 import mainserver.wire.HelloType;
+import mainserver.wire.MessageType;
 import mainserver.wire.WireWriter;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -278,8 +279,8 @@ public final class PeerNetwork implements PeerTransport {
     // ------------------------------------------------------------------ entrega al motor
 
     private boolean isAlgorithmFrame(int type) {
-        int base = 0x40 + 0x10 * (node.algorithm - 1);
-        return type >= base && type <= base + 0x0F;
+        int base = MessageType.algorithmBase(node.algorithm);
+        return base >= 0 && type >= base && type <= base + 0x0F;
     }
 
     private void deliver(int peer, Frame f, Conn c) {

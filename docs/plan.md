@@ -7,7 +7,7 @@ contra un **simulador** del módulo vecino, construido a partir de `interfaces.m
 
 1. Hecho (7 dic): decisiones técnicas cerradas (`pendientes.md`), contratos congelados (`interfaces.md` v1 y
    `maquina-estados.md` v1, D-37), datasets descargados (D-33), responsables asignados (abajo).
-2. Enviar al profesor la consulta sobre Raft y la ruta de sus cámaras (`pendientes.md`).
+2. Preguntar al profesor la ruta HTTP y la resolución de sus cámaras (`pendientes.md`).
 3. Preparar los datasets en formato CUBS con el script de uv (D-33) y validar arquitecturas y umbrales en
    PyTorch (D-23, D-35), fuera del repo.
 4. Crear `config/` por entorno y los scripts de compilación de cada lenguaje en Linux y Windows.
@@ -43,9 +43,9 @@ el responsable se atrasa. Las decisiones pendientes las cierra el equipo, no el 
 
 | Integrante | Responsable de | Lenguajes | Revisa a |
 | --- | --- | --- | --- |
-| Aaron | `MainServer`: núcleo (hecho: C4), máquina de estados (`maquina-estados.md`, kit y `hashEstado`), protocolo de clientes (`interfaces.md` §2), módulo de cámaras (hecho: lectura MJPEG, C2; falta el modo JPEG por HTTP de D-28), filtro temporal y modo sin filtro, monitores (D-36), `camara-web-cpp` (D-28). Emulador de cámaras y barrido de c (D-31). Integración de punta a punta (Fase 2) | Java | Jarem |
+| Aaron | `MainServer`: núcleo (hecho), máquina de estados (hecha: pasa el kit de `maquina-estados.md`), protocolo de clientes (`interfaces.md` §2: hecho salvo `ENROLL` y `MODEL_ACTIVATE`, que responden `ERROR 23` hasta integrar el `AIController`), módulo de cámaras (hecho: MJPEG y JPEG por HTTP), asignación de cámaras (D-12) y propuesta de `INSTANCE_DOWN`/`INSTANCE_UP`, pipeline de detección (detector por JNI, `EMBED`, galería, `DETECTION`), filtro temporal y modo sin filtro, monitores (D-36), `camara-web-cpp` (D-28). Emulador de cámaras y barrido de c (D-31). Integración de punta a punta (Fase 2) | Java | Jarem |
 | Jarem | Narwhal y HotStuff detrás de `ConsensusEngine`, con `narwhal.md` y `hotstuff.md`. Banco de pruebas de consenso (D-20: cargas 1k–1M, throughput parcial y proyección). Consola y agentes de despliegue (D-17). Cliente web con el criterio D-30 (vigilante con clic, por la pasarela). Diagramas de protocolo de los 4 algoritmos | Java, JavaScript | Aaron |
-| Jose | Subsistema de IA: `AIController` (`interfaces.md` §3, §4 y §8, despacho, créditos, modelos versionados, D-9) y `AIWorker` (hecho: red y gradientes, C3; falta red de sockets, roles y embeddings). Dataset de embeddings (D-33), validación en PyTorch, entrenamiento distribuido de la red de embeddings y comparación secuencial frente a distribuido (D-32). Benchmark de inferencia contra workers. Video vertical (D-27) | Go, C++ | Amir |
+| Jose | Subsistema de IA: `AIController` (`interfaces.md` §3, §4 y §8, despacho, créditos, modelos versionados, D-9) y `AIWorker` (hecho: red, gradientes y lector CUBW v2; falta red de sockets, roles y embeddings). Dataset de embeddings (D-33), validación en PyTorch, entrenamiento distribuido de la red de embeddings y comparación secuencial frente a distribuido (D-32). Benchmark de inferencia contra workers. Video vertical (D-27) | Go, C++ | Amir |
 | Amir | Detector en Rust (inferencia, multiescala, NMS, FFI por JNI, `interfaces.md` §6), su dataset (D-33), su validación en PyTorch y su entrenamiento. Formato de pesos CUBW v2 y CUBS (§7). Cliente Android con el criterio D-30 (vigilante con clic, registros, alta). Exactitud contra n | Rust, Java (Android) | Jose |
 
 Compartido:

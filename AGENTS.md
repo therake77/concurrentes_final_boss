@@ -68,7 +68,7 @@ curso, `open-ai-cubes` (parcial) y `pc4-cocurrentes` (Dog Messenger) (D-25).
 
 | Origen | Qué se toma | Dónde va |
 | --- | --- | --- |
-| `pc4-cocurrentes` (Dog Messenger) `LP1-java/.../dog/` | `wire`, `config`, `consensus`, `raft`, `vr`, `tendermint`, `node` (WAL, red de pares, almacén de trozos, puerto de clientes), pasarela web, SDK de cliente | `mainserver-java/`, `cliente-android/`, `cliente-web/` |
+| `pc4-cocurrentes` (Dog Messenger) `LP1-java/.../dog/` | `wire`, `config`, `consensus`, `vr`, `tendermint`, `node` (WAL, red de pares, almacén de trozos, puerto de clientes), pasarela web, SDK de cliente | `mainserver-java/`, `cliente-android/`, `cliente-web/` |
 | `pc4-cocurrentes` `despliegue/` | `arrancar.sh`, `PruebaRed.java`, `abrir-puertos.ps1`, `HumoUnaPc.java` | `despliegue/` |
 | `pc4-cocurrentes` `bench/` | banco de pruebas | `bench/` |
 | `open-ai-cubes` `src/cc4p1/nn`, `train` | framework de redes (referencia para portar a C++ y Rust; golden tests) | referencia; `aiworker-cpp/`, `detector-rust/` |

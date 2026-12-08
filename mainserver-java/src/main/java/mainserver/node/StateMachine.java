@@ -6,9 +6,7 @@ import mainserver.wire.Sobre;
 /**
  * Máquina de estados de {@code MainServer}: aplica las entradas confirmadas en orden y de forma determinista.
  *
- * <p>Las reglas de cada entrada ({@code DETECTION}, {@code PERSON_ADD}, {@code MODEL_ACTIVE}, …) van en
- * {@code maquina-estados.md}, que todavía no existe (interfaces.md §4 es borrador, P-6 abierto). Por eso el núcleo
- * depende solo de esta interfaz y la implementación actual es {@link RegistroOpaco}.
+ * <p>Las reglas de cada entrada están en {@code maquina-estados.md}; la implementación es {@link MaquinaEstados}.
  *
  * <p><b>Concurrencia:</b> la aplica un solo hilo (el aplicador). Las implementaciones protegen su estado con el
  * monitor de la instancia ({@code synchronized}); el aplicador y el puerto de clientes toman ese mismo monitor para

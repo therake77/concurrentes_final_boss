@@ -22,8 +22,8 @@ import mainserver.wire.WireWriter;
  * máquina de estados tomado, igual que {@link #suscribir}, así un cliente que se suscribe no pierde ni repite
  * índices. {@code suscripciones} y {@code esperas} son colecciones concurrentes.
  *
- * <p>PROVISIONAL: el protocolo cliente↔{@code MainServer} no está en interfaces.md. Mientras tanto, toda conexión
- * del puerto de clientes queda suscrita a los {@code EVENT} desde que se conecta (en Dog hacía falta {@code LOGIN}).
+ * <p>Una conexión recibe {@code EVENT} solo después de {@code SUBSCRIBE} (interfaces.md §2.3): primero los índices que
+ * le faltan desde el que pidió y luego en vivo, sin huecos ni repeticiones.
  */
 public final class Applier implements CommitListener {
     private final Node node;
@@ -132,7 +132,8 @@ public final class Applier implements CommitListener {
         if (result == StateMachine.OK) {
             c.send(MessageType.SUBMIT_OK, new WireWriter().u64(reqId).u64(index).toBytes());
         } else {
-            c.send(MessageType.ERROR, Node.error(result, reqId, errorText(result)));
+            int code = result == StateMachine.INTERNAL ? 99 : result;
+            c.send(MessageType.ERROR, Node.error(code, reqId, errorText(code)));
         }
     }
 
@@ -140,19 +141,42 @@ public final class Applier implements CommitListener {
         switch (code) {
             case 1: return "petición mal formada";
             case 5: return "sin quórum";
-            case 10: return "trozo no encontrado";
+            case 10: return "blob no encontrado";
+            case 12: return "tipo de entrada no permitido a clientes";
+            case 13: return "brecha demasiado grande; usar HISTORY_REQ";
+            case 20: return "foto sin rostro";
+            case 21: return "foto con más de un rostro";
+            case 22: return "foto no encontrada o ilegible";
+            case 23: return "subsistema de IA no disponible";
+            case 30: return "tipo de entrada desconocido";
+            case 31: return "campo inválido";
+            case 32: return "ya existe";
+            case 33: return "no existe";
+            case 34: return "versión de modelo obsoleta";
+            case 35: return "galería desactualizada";
             default: return "interno";
         }
     }
 
     // ------------------------------------------------------------------ registro desde los hilos de clientes
 
-    /** Suscribe la conexión a los {@code EVENT} posteriores al último índice aplicado. Devuelve ese índice. */
-    long suscribir(Conn conn) {
+    static final long MAX_BRECHA = 10_000;
+
+    /**
+     * {@code SUBSCRIBE}: envía los {@code EVENT} de {@code desde + 1} hasta el último aplicado y deja la conexión
+     * suscrita a los siguientes, todo con el monitor de la máquina de estados tomado (no se pierde ni se repite un
+     * índice). Devuelve el último índice aplicado, o -1 si la brecha supera {@link #MAX_BRECHA}.
+     */
+    long suscribir(Conn conn, long desde) {
         synchronized (node.sm) {
-            long desde = node.sm.lastIndex();
-            suscripciones.add(new Suscripcion(conn, desde));
-            return desde;
+            long ultimo = node.sm.lastIndex();
+            if (Long.compareUnsigned(desde, ultimo) < 0 && ultimo - desde > MAX_BRECHA) return -1;
+            desuscribir(conn);
+            for (long i = desde + 1; Long.compareUnsigned(i, ultimo) <= 0 && i > 0; i++) {
+                conn.send(MessageType.EVENT, new WireWriter().u64(i).bytes(node.sm.clientView(i)).toBytes());
+            }
+            suscripciones.add(new Suscripcion(conn, Long.compareUnsigned(desde, ultimo) > 0 ? desde : ultimo));
+            return ultimo;
         }
     }
 

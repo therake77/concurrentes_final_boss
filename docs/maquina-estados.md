@@ -13,7 +13,8 @@ largo). Formatos de `interfaces.md` §1.
   - instancias: `ms<id>-<arranqueMs>`, `seq` desde 1 por arranque (un reinicio cambia el origen);
   - clientes: `<idCliente>-<arranqueMs>` (`interfaces.md` §2.1);
   - activación de modelos: `modelo-<primeros 16 hex del sha>`, `seq` = número de intento.
-- `origen` mide de 1 a 64 B. Se compara byte a byte en UTF-8, sin signo.
+- `origen` mide de 1 a 64 B; si no, el sobre cuenta como ilegible (`1 MAL_FORMADA`). Se compara byte a byte en
+  UTF-8, sin signo.
 
 ## 2. Entradas
 
@@ -30,8 +31,8 @@ lista las validaciones en el orden en que se comprueban; la primera que falla da
   validan versión ni frame.
 - Real: `idInstancia` de 1 a N (`31`); `cámara` en el catálogo (`33`); `1 ≤ versiónModelo ≤ vigente`
   (`31`; se acepta una versión anterior porque pudo estar en vuelo durante un cambio de modelo).
-- `n` de 1 a 32; `ancho` y `alto` > 0 (`31`); `personaId` 0 (desconocido) o registrado (`33`);
-  `similitud` en [-1, 1] y no NaN (`31`).
+- `n` de 1 a 32 (`31`). Luego, caja por caja: `ancho` y `alto` > 0 (`31`); `personaId` 0 (desconocido) o
+  registrado (`33`); `similitud` en [-1, 1] y no NaN (`31`).
 - Efecto: suma 1 al contador de detecciones.
 
 ### 2.2 `MANUAL_ENTRY` (2)
@@ -196,5 +197,11 @@ e5dd8bbb596c4e66cc008fa8975d813176420285c6db3bd65d5233e0f1dedb87
 
 Estado esperado al final: persona 1 "Ana" con el prototipo `e1` (el de la galería de la versión 2); sin
 cámaras; las 4 instancias vivas; detector versión 1 (`det`); embeddings versión 2 (`emb1`, `emb2`); trabajo
-14; 3 detecciones (índices 6, 17 y 24). El `hashEstado` esperado lo agrega al kit la implementación de
-referencia (Aaron) y lo confirma su revisor (Jarem) con un cálculo independiente; desde ahí es contrato.
+14; 3 detecciones (índices 6, 17 y 24).
+
+`hashEstado` final, calculado por la implementación de referencia (`mainserver-java`, 7 dic). Falta que el
+revisor (Jarem) lo confirme con un cálculo independiente:
+
+```
+7f63cecf4532b64f7c4bac4593c0f2317267e77a413afa5a2680753989210e60
+```

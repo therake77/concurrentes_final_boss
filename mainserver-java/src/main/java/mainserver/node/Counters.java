@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicLongArray;
 
 /**
  * Tramas nodo↔nodo enviadas y recibidas por tipo desde que arrancó el proceso (protocolo-cable.md §3.3): las de los
- * algoritmos ({@code 0x40–0x6F}), las de archivos entre nodos ({@code 0x74–0x77}) y las de saludo
+ * algoritmos ({@code 0x50–0x6F} y {@code 0xD0–0xEF}), las de archivos entre nodos ({@code 0x74–0x77}) y las de saludo
  * ({@code 0x80–0x81}). Las de los clientes no cuentan.
  */
 public final class Counters {
@@ -13,7 +13,8 @@ public final class Counters {
     private final AtomicLongArray received = new AtomicLongArray(256);
 
     static boolean counted(int type) {
-        return (type >= 0x40 && type <= 0x6F) || (type >= 0x74 && type <= 0x77) || type == 0x80 || type == 0x81;
+        return (type >= 0x50 && type <= 0x6F) || (type >= 0xD0 && type <= 0xEF) || (type >= 0x74 && type <= 0x77)
+                || type == 0x80 || type == 0x81;
     }
 
     public void sent(int type) {

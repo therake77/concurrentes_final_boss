@@ -72,13 +72,16 @@ void LectorBE::bytes(uint8_t* destino, std::size_t n) {
   i_ += n;
 }
 
-Modelo LectorCubw1::leer(const uint8_t* datos, std::size_t n, const Ops& ops) const {
-  LectorBE in(datos, n);
+namespace {
+
+int32_t leerVersion(LectorBE& in) {
   uint8_t magia[4];
   in.bytes(magia, 4);
   if (std::memcmp(magia, "CUBW", 4) != 0) throw std::invalid_argument("CUBW: magia incorrecta");
-  int32_t version = in.i32();
-  if (version != 1) throw std::invalid_argument("CUBW: versión incompatible " + std::to_string(version));
+  return in.i32();
+}
+
+Modelo leerCapas(LectorBE& in, const Ops& ops) {
   int32_t nCapas = in.i32();
   if (nCapas < 0 || nCapas > kMaxCapas) throw std::invalid_argument("CUBW: número de capas fuera de rango");
 
@@ -118,12 +121,54 @@ Modelo LectorCubw1::leer(const uint8_t* datos, std::size_t n, const Ops& ops) co
       throw std::invalid_argument("CUBW: tipo de capa desconocido " + std::to_string(tipo));
     }
   }
+  if (in.restantes() != 0) throw std::invalid_argument("CUBW: bytes sobrantes al final");
   return modelo;
 }
 
-std::vector<uint8_t> escribirCubw1(const Modelo& modelo) {
-  std::vector<uint8_t> out = {'C', 'U', 'B', 'W'};
-  pushI32(out, 1);
+}  // namespace
+
+Modelo LectorCubw1::leer(const uint8_t* datos, std::size_t n, const Ops& ops) const {
+  LectorBE in(datos, n);
+  int32_t version = leerVersion(in);
+  if (version != 1) throw std::invalid_argument("CUBW: versión incompatible " + std::to_string(version));
+  return leerCapas(in, ops);
+}
+
+Modelo LectorCubw2::leer(const uint8_t* datos, std::size_t n, const Ops& ops) const {
+  CabeceraCubw2 c;
+  return leer(datos, n, ops, c);
+}
+
+Modelo LectorCubw2::leer(const uint8_t* datos, std::size_t n, const Ops& ops, CabeceraCubw2& c) const {
+  LectorBE in(datos, n);
+  int32_t version = leerVersion(in);
+  if (version != 2) throw std::invalid_argument("CUBW: se esperaba la versión 2 y es " + std::to_string(version));
+  c.tipoModelo = in.i32();
+  if (c.tipoModelo != 1 && c.tipoModelo != 2) throw std::invalid_argument("CUBW: tipo de modelo desconocido");
+  c.canales = dim(in, "canales");
+  c.alto = dim(in, "alto");
+  c.ancho = dim(in, "ancho");
+  c.normalizacion = in.i32();
+  c.salidaNormalizada = in.i32();
+  c.capaSalida = in.i32();
+  if (c.normalizacion != 0 || (c.salidaNormalizada != 0 && c.salidaNormalizada != 1)) {
+    throw std::invalid_argument("CUBW: cabecera inválida");
+  }
+  if (c.tipoModelo == 1) {
+    c.caraMinPx = in.f32();
+    c.factorEscala = in.f32();
+    c.nmsIoU = in.f32();
+  }
+  Modelo m = leerCapas(in, ops);
+  if (c.capaSalida < 0 || static_cast<std::size_t>(c.capaSalida) >= m.capas().size()) {
+    throw std::invalid_argument("CUBW: capaSalida fuera de rango");
+  }
+  return m;
+}
+
+namespace {
+
+void escribirCapas(std::vector<uint8_t>& out, const Modelo& modelo) {
   pushI32(out, static_cast<int32_t>(modelo.capas().size()));
   for (const auto& capa : modelo.capas()) {
     Capa* c = capa.get();
@@ -153,6 +198,33 @@ std::vector<uint8_t> escribirCubw1(const Modelo& modelo) {
       pushI32(out, mp->paso());
     }
   }
+}
+
+}  // namespace
+
+std::vector<uint8_t> escribirCubw1(const Modelo& modelo) {
+  std::vector<uint8_t> out = {'C', 'U', 'B', 'W'};
+  pushI32(out, 1);
+  escribirCapas(out, modelo);
+  return out;
+}
+
+std::vector<uint8_t> escribirCubw2(const Modelo& modelo, const CabeceraCubw2& c) {
+  std::vector<uint8_t> out = {'C', 'U', 'B', 'W'};
+  pushI32(out, 2);
+  pushI32(out, c.tipoModelo);
+  pushI32(out, c.canales);
+  pushI32(out, c.alto);
+  pushI32(out, c.ancho);
+  pushI32(out, c.normalizacion);
+  pushI32(out, c.salidaNormalizada);
+  pushI32(out, c.capaSalida);
+  if (c.tipoModelo == 1) {
+    pushF32(out, c.caraMinPx);
+    pushF32(out, c.factorEscala);
+    pushF32(out, c.nmsIoU);
+  }
+  escribirCapas(out, modelo);
   return out;
 }
 

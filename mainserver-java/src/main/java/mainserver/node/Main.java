@@ -15,11 +15,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Nodo de consenso de MainServer (adaptado del nodo Java de Dog Messenger). Línea de comando común a los 4 lenguajes (protocolo-cable.md §9):
  *
  * <pre>
- *   mainserver.node.Main --config &lt;archivo&gt; --id &lt;n&gt; --algorithm raft|vr|tendermint --run &lt;corrida&gt; --data &lt;carpeta&gt;
+ *   mainserver.node.Main --config &lt;archivo&gt; --id &lt;n&gt; --algorithm vr|tendermint|narwhal|hotstuff --run &lt;corrida&gt; --data &lt;carpeta&gt;
  *   mainserver.node.Main --replay &lt;archivo.wal&gt;
  * </pre>
  *
- * <p>El núcleo no depende de ningún algoritmo: el motor se carga por nombre ({@code mainserver.raft.RaftEngine},
+ * <p>El núcleo no depende de ningún algoritmo: el motor se carga por nombre ({@code mainserver.vr.VrEngine},
  * {@code mainserver.vr.VrEngine}, {@code mainserver.tendermint.TendermintEngine}).
  */
 public final class Main {
@@ -45,8 +45,10 @@ public final class Main {
         Runtime.getRuntime().halt(1);
     }
 
-    static final String[] ALGORITHMS = {"raft", "vr", "tendermint"};
-    static final String[] ENGINES = {"mainserver.raft.RaftEngine", "mainserver.vr.VrEngine", "mainserver.tendermint.TendermintEngine"};
+    /** Por número de algoritmo (interfaces.md §1.2): 1 era Raft y queda reservado (D-5). */
+    static final String[] ALGORITHMS = {null, null, "vr", "tendermint", "narwhal", "hotstuff"};
+    static final String[] ENGINES = {null, null, "mainserver.vr.VrEngine", "mainserver.tendermint.TendermintEngine",
+        "mainserver.narwhal.NarwhalEngine", "mainserver.hotstuff.HotStuffEngine"};
 
     public static void main(String[] args) {
         try {
@@ -59,8 +61,9 @@ public final class Main {
     private static void run(String[] args) throws Exception {
         for (String a : args) {
             if (a.equals("--replay")) {
-                if (args.length != 2 || !args[0].equals("--replay")) abort("--replay va solo: --replay <archivo.wal>");
-                replay(Paths.get(args[1]));
+                if ((args.length != 2 && args.length != 3) || !args[0].equals("--replay"))
+                    abort("--replay va solo: --replay <archivo.wal> [instancias, 4 por omisión]");
+                replay(Paths.get(args[1]), args.length == 3 ? Integer.parseInt(args[2]) : 4);
                 return;
             }
         }
@@ -83,8 +86,8 @@ public final class Main {
         }
         if (id < 1 || id > 255) abort("--id debe ser un entero de 1 a 255: «" + opts.get("--id") + "»");
         int alg = -1;
-        for (int i = 0; i < ALGORITHMS.length; i++) if (ALGORITHMS[i].equals(opts.get("--algorithm"))) alg = i + 1;
-        if (alg < 0) abort("--algorithm debe ser raft, vr o tendermint: «" + opts.get("--algorithm") + "»");
+        for (int i = 0; i < ALGORITHMS.length; i++) if (opts.get("--algorithm").equals(ALGORITHMS[i])) alg = i;
+        if (alg < 0) abort("--algorithm debe ser vr, tendermint, narwhal o hotstuff: «" + opts.get("--algorithm") + "»");
         String run = opts.get("--run");
         // INTERPRETACIÓN #17: la corrida es un nombre de carpeta (wal.md §1): no puede ser vacía ni llevar separadores.
         if (run.isEmpty() || run.contains("/") || run.contains("\\") || run.equals(".") || run.equals(".."))
@@ -102,7 +105,7 @@ public final class Main {
         if (!isLocal(me.host)) abort("el host " + me.host + " del nodo " + id + " no es una dirección de esta máquina");
 
         Path data = Paths.get(opts.get("--data"));
-        String algName = ALGORITHMS[alg - 1];
+        String algName = ALGORITHMS[alg];
         Wal wal;
         try {
             wal = Wal.open(Wal.pathFor(data, run, id, algName), alg, id, run, Node::log);
@@ -113,17 +116,17 @@ public final class Main {
         Node node = new Node(id, alg, algName, run, cfg, wal, data);
         node.bind();
         try {
-            Class.forName(ENGINES[alg - 1]);
+            Class.forName(ENGINES[alg]);
         } catch (ClassNotFoundException e) {
             abort("el nodo Java todavía no implementa " + algName);
         }
-        node.start(ENGINES[alg - 1]);
+        node.start(ENGINES[alg]);
         // Los hilos del nodo son demonios: el principal se queda esperando.
         Thread.currentThread().join();
     }
 
     private static String usage() {
-        return " (uso: --config <archivo> --id <n> --algorithm raft|vr|tendermint --run <corrida> --data <carpeta>)";
+        return " (uso: --config <archivo> --id <n> --algorithm vr|tendermint|narwhal|hotstuff --run <corrida> --data <carpeta>)";
     }
 
     static boolean isLocal(String host) {
@@ -139,7 +142,7 @@ public final class Main {
     }
 
     /** {@code --replay}: aplica un WAL de kit a una máquina de estados vacía e imprime el hash del estado. */
-    static void replay(Path file) {
+    static void replay(Path file, int instancias) {
         Wal.Contents c;
         try {
             c = Wal.read(file);
@@ -155,7 +158,7 @@ public final class Main {
         // INTERPRETACIÓN #20: la cola dañada se descarta al leer, pero --replay no modifica el archivo.
         if (c.validEnd < c.fileSize)
             System.err.println("WAL: se descartan " + (c.fileSize - c.validEnd) + " bytes de cola dañada");
-        StateMachine sm = new RegistroOpaco();
+        StateMachine sm = new MaquinaEstados(instancias);
         long expected = 1;
         for (Wal.Record r : c.records) {
             if (r.type != 1) abort("registro de tipo desconocido en un WAL de kit: " + r.type);

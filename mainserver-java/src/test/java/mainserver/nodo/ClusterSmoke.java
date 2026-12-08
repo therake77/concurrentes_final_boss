@@ -15,6 +15,7 @@ import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import mainserver.node.Hashes;
+import mainserver.node.MaquinaEstados;
 import mainserver.wire.FileType;
 import mainserver.wire.Frame;
 import mainserver.wire.FrameCodec;
@@ -36,7 +37,7 @@ import mainserver.wire.WireWriter;
  *   <li>Se relanza y los 4 coinciden en el {@code hashHistorial} de {@code STATE_REQ}.</li>
  * </ol>
  *
- * <pre>./build.sh run mainserver.nodo.ClusterSmoke raft|vr|tendermint</pre>
+ * <pre>./build.sh run mainserver.nodo.ClusterSmoke vr|tendermint</pre>
  */
 public final class ClusterSmoke {
     private ClusterSmoke() {}
@@ -69,7 +70,7 @@ public final class ClusterSmoke {
     }
 
     public static void main(String[] args) throws Exception {
-        String alg = args.length > 0 ? args[0] : "raft";
+        String alg = args.length > 0 ? args[0] : "vr";
         Path dir = Files.createTempDirectory("mainserver-smoke-" + alg);
         String run = "smoke" + System.currentTimeMillis() % 100000;
         List<Node> nodes = new ArrayList<>();
@@ -81,8 +82,7 @@ public final class ClusterSmoke {
                     .append(n.consensusPort).append(':').append(n.filesPort).append('\n');
         }
         props.append("client.connect.timeout=1000\nclient.request.timeout=3000\n");
-        props.append("raft.heartbeat=50\nraft.election.min=300\nraft.election.max=500\nraft.response.timeout=300\n");
-        props.append("vr.heartbeat=50\nvr.viewchange.timeout=400\n");
+                props.append("vr.heartbeat=50\nvr.viewchange.timeout=400\n");
         props.append("tendermint.timeout.propose=300\ntendermint.timeout.propose.delta=100\n");
         props.append("tendermint.timeout.prevote=150\ntendermint.timeout.prevote.delta=50\n");
         props.append("tendermint.timeout.precommit=150\ntendermint.timeout.precommit.delta=50\n");
@@ -98,12 +98,18 @@ public final class ClusterSmoke {
             System.out.println("1) los 4 nodos están activos");
 
             eventos = new Suscriptor(nodes.get(N - 1).clientPort);
-            Proponente p = new Proponente(nodes, "smoke");
+            Proponente p = new Proponente(nodes, "smoke-" + System.currentTimeMillis());
             for (int i = 0; i < 5; i++) p.proponer(("entrada " + i).getBytes(StandardCharsets.UTF_8));
             Suscriptor ev = eventos;
             waitUntil(() -> ev.recibidos.get() >= 5, 10000, "el suscriptor recibe 5 EVENT");
             System.out.println("2) 5 entradas confirmadas; el nodo " + N + " envió " + eventos.recibidos.get()
                     + " EVENT a su cliente");
+            p.proponer(MaquinaEstados.CAMERA_ADD,
+                    new WireWriter().u16(1).str("http://127.0.0.1:8081/video").str("Puerta").toBytes());
+            String[] cat = new String[1];
+            waitUntil(() -> (cat[0] = catalogo(nodes.get(1).clientPort)).contains("Puerta"), 5000,
+                    "CATALOG del nodo 2 con la cámara");
+            System.out.println("   CAMERA_ADD confirmada; CATALOG del nodo 2: " + cat[0]);
 
             byte[] blob = new byte[200 * 1024];
             new Random(7).nextBytes(blob);
@@ -159,8 +165,13 @@ public final class ClusterSmoke {
             this.origen = origen;
         }
 
-        long proponer(byte[] cuerpo) throws Exception {
-            byte[] entrada = new Sobre(1, origen, ++seq, cuerpo).codificar();
+        long proponer(byte[] texto) throws Exception {
+            return proponer(MaquinaEstados.MANUAL_ENTRY,
+                    new WireWriter().str(new String(texto, StandardCharsets.UTF_8)).toBytes());
+        }
+
+        long proponer(int tipo, byte[] cuerpo) throws Exception {
+            byte[] entrada = new Sobre(tipo, origen, ++seq, cuerpo).codificar();
             Exception ultimo = null;
             for (int intento = 0; intento < 40; intento++) {
                 Node n = nodes.get(actual);
@@ -214,6 +225,7 @@ public final class ClusterSmoke {
         Suscriptor(int puerto) throws IOException {
             socket.connect(new InetSocketAddress("127.0.0.1", puerto), 1000);
             FrameCodec c = new FrameCodec(socket.getInputStream(), socket.getOutputStream());
+            c.write(MessageType.SUBSCRIBE, new WireWriter().u64(1).u64(0).toBytes());
             Thread t = new Thread(() -> {
                 try {
                     while (true) {
@@ -230,6 +242,29 @@ public final class ClusterSmoke {
         void cerrar() throws IOException {
             socket.close();
         }
+    }
+
+    /** Pide {@code CATALOG} y lo resume como texto. */
+    static String catalogo(int puerto) throws Exception {
+        return retry(() -> {
+            try (Socket s = new Socket()) {
+                s.connect(new InetSocketAddress("127.0.0.1", puerto), 1000);
+                s.setSoTimeout(5000);
+                FrameCodec c = new FrameCodec(s.getInputStream(), s.getOutputStream());
+                c.write(MessageType.CATALOG_REQ, new WireWriter().u64(9).toBytes());
+                Frame f = c.read();
+                if (f.type != MessageType.CATALOG) throw new IOException("CATALOG_REQ respondió el tipo " + f.type);
+                WireReader r = new WireReader(f.payload);
+                r.u64();
+                StringBuilder b = new StringBuilder("índice " + r.u64() + ", embeddings v" + r.u32() + ", detector v"
+                        + r.u32());
+                int np = r.u16();
+                for (int i = 0; i < np; i++) b.append(", persona ").append(r.u32()).append(' ').append(r.str());
+                int nc = r.u16();
+                for (int i = 0; i < nc; i++) b.append(", cámara ").append(r.u16()).append(' ').append(r.str()).append(' ').append(r.str());
+                return b.toString();
+            }
+        });
     }
 
     static int putBlob(int puerto, byte[] id, byte[] datos) throws IOException {

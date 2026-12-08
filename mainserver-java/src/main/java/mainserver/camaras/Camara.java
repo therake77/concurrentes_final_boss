@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Una cámara asignada a esta instancia: lee su MJPEG, muestrea y entrega frames decodificados al destino.
+ * Una cámara asignada a esta instancia: lee su MJPEG (o pide JPEG por HTTP, D-28), muestrea y entrega frames decodificados al destino.
  *
  * <p><b>Hilos</b> (daemon, por cámara):
  * <ul>
@@ -158,6 +158,7 @@ final class Camara {
     long proximoNs = System.nanoTime();
     while (vigenteLector(g)) {
       latidoLector = ahora();
+      long dormirMs = 0;  // solo con instantáneas: espera hasta la próxima petición
       try (LectorMjpeg lector = new LectorMjpeg(url, p.timeoutConexionMs(), p.timeoutLecturaMs(),
           p.maxBytesFrame())) {
         lectorActual = lector;
@@ -165,22 +166,31 @@ final class Camara {
           return;
         }
         lector.conectar();
-        while (vigenteLector(g)) {
+        if (lector.esInstantanea()) {
+          // Cámara de JPEG por HTTP (D-28): una imagen por petición; se pide una por período de muestreo.
           byte[] jpeg = lector.siguienteJpeg();
-          latidoLector = ahora();
-          leidos.incrementAndGet();
-          ultimoFrameMs = latidoLector;
-          if (fallosSeguidos > 0 || conexion != EstadoCamara.Conexion.EN_LINEA) {
-            fallosSeguidos = 0;
-            espera = p.esperaMinMs();
-            conexion = EstadoCamara.Conexion.EN_LINEA;
-          }
+          marcarFrame();
+          fallosSeguidos = 0;
+          espera = p.esperaMinMs();
+          aceptados.incrementAndGet();
+          cola.ofrecer(new ColaFrames.Frame(id, System.currentTimeMillis(), jpeg));
           long n = System.nanoTime();
-          if (n - proximoNs >= 0) {
-            // Muestreo: promedio de fpsMuestreo; tras una pausa larga no se recupera el atraso en ráfaga.
-            proximoNs = (n - proximoNs > periodoNs) ? n + periodoNs : proximoNs + periodoNs;
-            aceptados.incrementAndGet();
-            cola.ofrecer(new ColaFrames.Frame(id, System.currentTimeMillis(), jpeg));
+          proximoNs = (n - proximoNs > periodoNs) ? n + periodoNs : proximoNs + periodoNs;
+          dormirMs = Math.max(1, (proximoNs - System.nanoTime()) / 1_000_000L);
+        } else {
+          while (vigenteLector(g)) {
+            byte[] jpeg = lector.siguienteJpeg();
+            if (marcarFrame()) {
+              fallosSeguidos = 0;
+              espera = p.esperaMinMs();
+            }
+            long n = System.nanoTime();
+            if (n - proximoNs >= 0) {
+              // Muestreo: promedio de fpsMuestreo; tras una pausa larga no se recupera el atraso en ráfaga.
+              proximoNs = (n - proximoNs > periodoNs) ? n + periodoNs : proximoNs + periodoNs;
+              aceptados.incrementAndGet();
+              cola.ofrecer(new ColaFrames.Frame(id, System.currentTimeMillis(), jpeg));
+            }
           }
         }
       } catch (IOException | RuntimeException e) {
@@ -203,7 +213,26 @@ final class Camara {
       } finally {
         lectorActual = null;
       }
+      if (dormirMs > 0) {
+        try {
+          Thread.sleep(dormirMs);
+        } catch (InterruptedException e) {
+          return;
+        }
+      }
     }
+  }
+
+  /** Registra un JPEG recibido. Devuelve {@code true} si la cámara vuelve a estar en línea. */
+  private boolean marcarFrame() {
+    latidoLector = ahora();
+    leidos.incrementAndGet();
+    ultimoFrameMs = latidoLector;
+    if (conexion != EstadoCamara.Conexion.EN_LINEA) {
+      conexion = EstadoCamara.Conexion.EN_LINEA;
+      return true;
+    }
+    return false;
   }
 
   private void bucleProceso(int g) {

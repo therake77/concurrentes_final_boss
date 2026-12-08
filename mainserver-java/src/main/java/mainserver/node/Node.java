@@ -19,7 +19,7 @@ public final class Node {
     public final String run;
     public final ClusterConfig cfg;
     public final int[] ids;
-    public final StateMachine sm = new RegistroOpaco();
+    public final MaquinaEstados sm;
     public final Counters counters = new Counters();
     public final Applier applier;
     private final Wal wal;
@@ -40,6 +40,7 @@ public final class Node {
         this.wal = wal;
         this.dataDir = dataDir;
         this.ids = cfg.nodes.stream().mapToInt(n -> n.id).sorted().toArray();
+        this.sm = new MaquinaEstados(cfg.nodes.size());
         this.applier = new Applier(this);
     }
 

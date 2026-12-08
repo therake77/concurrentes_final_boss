@@ -19,7 +19,7 @@ detecciones. Corresponde al "nodo" de la figura de la página 4 del enunciado (m
 estados y "Trabajador").
 
 - Descartado: testeo como cliente del clúster (A) y testeo como proceso separado por PC. Ambos funcionan, pero el
-  enunciado pide Raft en el testeo "para garantizar si un nodo falla, los demás continúen", y con D-2 las propias
+  enunciado pide consenso en el testeo "para garantizar si un nodo falla, los demás continúen", y con D-2 las propias
   réplicas se reparten las cámaras por consenso (D-12).
 - El enunciado presenta el servidor de testeo como entidad aparte y la figura lo dibuja del lado de los clientes
   del módulo de consenso; esta fusión la **confirmó el profesor** el 7 dic: el servidor de testeo y el nodo de consenso son lo mismo.
@@ -52,9 +52,9 @@ asignación de cámaras, versión de modelo vigente, catálogo y galería de per
 ## D-5. Algoritmos de consenso
 
 Decisión del equipo (7 dic): **4 algoritmos, uno por integrante**: uno de cada grupo (CFT, BFT, DAG) y uno
-más de la lista. **Raft queda fuera** del alcance y de la comparación; su código (heredado de Dog) puede quedar
-en el repositorio, pero no se mantiene ni se mide. Riesgo: el enunciado dice "Uso del algoritmo Raft" en el
-servidor de testeo; conviene confirmarlo con el profesor (`pendientes.md`).
+más de la lista. **Raft queda fuera**: el profesor no lo quiere y corregirá el enunciado, que lo menciona por error en el
+servidor de testeo. Su código heredado de Dog se eliminó; el número de algoritmo 1 y el rango `0x40–0x4F` quedan
+reservados.
 
 Narwhal es una capa de difusión: cada nodo publica por ronda un vértice con sus transacciones que referencia al
 menos 2f+1 vértices de la ronda anterior, y así se forma un DAG. Para ordenar el DAG se usa la regla
@@ -225,7 +225,7 @@ prueban en ambos SO. Relojes sincronizados con NTP local (PC1) o a mano, documen
   hasta el corte) y la **proyección del tiempo para la carga completa** (carga total ÷ throughput parcial). En la
   tabla, la proyección se marca como estimada, no medida.
 - Métricas: throughput, latencia p50 y p99, mensajes y bytes por commit, CPU y RAM, tiempo de recuperación tras
-  matar al líder o a un nodo, líneas de código por algoritmo respecto de Raft.
+  matar al líder o a un nodo, líneas de código por algoritmo respecto de VR.
 - Escenarios: LAN por cable sin cámaras (aísla el consenso), WiFi, con cámaras activas y con cámaras activas en el
   modo de prueba sin filtro (D-15).
 - Inferencia: frames por segundo y latencia contra número de workers, modos secuencial, paralelo, tensor y datos.

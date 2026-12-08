@@ -295,6 +295,48 @@ void pruebaCubwIdaVuelta() {
   exigir(rechazado, "un CUBW truncado debe rechazarse");
 }
 
+// Ejemplo de interfaces.md §7.4: entrada 1×2×2, FLATTEN y LINEAR 4→2 (activación LINEAR), identidad en las dos
+// primeras entradas, capaSalida 1.
+const char* kCubw2Ejemplo = "4355425700000002000000020000000100000002000000020000000000000001000000010000000200000002000000000000000300000004000000023f80000000000000000000003f800000000000000000000000000000000000000000000000000000";
+
+std::vector<uint8_t> bytesDeHex(const std::string& h) {
+  std::vector<uint8_t> v;
+  for (std::size_t i = 0; i + 1 < h.size(); i += 2) v.push_back(static_cast<uint8_t>(std::stoi(h.substr(i, 2), nullptr, 16)));
+  return v;
+}
+
+void pruebaCubw2Ejemplo() {
+  Ops ops(1);
+  std::vector<uint8_t> bytes = bytesDeHex(kCubw2Ejemplo);
+  CabeceraCubw2 c;
+  Modelo m = LectorCubw2().leer(bytes.data(), bytes.size(), ops, c);
+  exigir(c.tipoModelo == 2 && c.canales == 1 && c.alto == 2 && c.ancho == 2, "cabecera: tipo y forma");
+  exigir(c.normalizacion == 0 && c.salidaNormalizada == 1 && c.capaSalida == 1, "cabecera: normalización y salida");
+  exigir(m.capas().size() == 2, "dos capas");
+  Matriz x(std::vector<real>{real(0.25), real(-0.5), real(3), real(7)}, 1, 4);
+  Matriz y = m.adelante(x);
+  exigir(y.size() == 2, "dos salidas");
+  cerca(y.d[0], 0.25, 1e-6, 1e-6, "salida 0");
+  cerca(y.d[1], -0.5, 1e-6, 1e-6, "salida 1");
+  exigir(escribirCubw2(m, c) == bytes, "reescribir da los mismos bytes");
+  bool rechazado = false;
+  try {
+    LectorCubw1().leer(bytes.data(), bytes.size(), ops);
+  } catch (const std::invalid_argument&) {
+    rechazado = true;
+  }
+  exigir(rechazado, "el lector v1 rechaza un v2");
+  CabeceraCubw2 det;
+  det.tipoModelo = 1;
+  det.alto = det.ancho = 24;
+  det.capaSalida = 1;
+  std::vector<uint8_t> d = escribirCubw2(m, det);
+  CabeceraCubw2 leida;
+  LectorCubw2().leer(d.data(), d.size(), ops, leida);
+  exigir(leida.tipoModelo == 1 && leida.caraMinPx == 40.0f && leida.factorEscala == 1.25f && leida.nmsIoU == 0.3f,
+         "cabecera del detector ida y vuelta");
+}
+
 void pruebaGoldenAdelante(const std::string& carpeta) {
   std::vector<uint8_t> pesos, golden;
   if (!leerArchivo(carpeta + "/pesos.bin", pesos) || !leerArchivo(carpeta + "/golden.bin", golden)) {
@@ -419,6 +461,7 @@ int main(int argc, char** argv) {
   correr("1 hilo y 4 hilos dan lo mismo", pruebaHilosIguales);
   correr("réplica comparte parámetros", pruebaReplicaComparteParametros);
   correr("CUBW ida y vuelta", pruebaCubwIdaVuelta);
+  correr("CUBW v2: ejemplo de interfaces.md §7.4", pruebaCubw2Ejemplo);
   pruebaGoldenAdelante(carpetaModelo);
   pruebaGoldenGradientes(gradGolden);
   std::printf("\n%d aprobadas, %d fallidas, %d omitidas\n", aprobadas, fallas, omitidas);
