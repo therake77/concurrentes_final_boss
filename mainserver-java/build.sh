@@ -24,7 +24,7 @@ case "${1:-build}" in
   test)
     javac --release 17 -encoding UTF-8 -cp "$OUT" -d "$TOUT" $(test_sources)
     status=0
-    for suite in mainserver.AllTests mainserver.nodo.NodoTests mainserver.pasarela.PasarelaTests mainserver.camaras.CamarasTests mainserver.detector.DetectorTests; do
+    for suite in mainserver.AllTests mainserver.nodo.NodoTests mainserver.pasarela.PasarelaTests mainserver.camaras.CamarasTests mainserver.detector.DetectorTests mainserver.ia.IaTests mainserver.reconocimiento.ReconocimientoTests; do
       echo "== $suite"
       java --enable-native-access=ALL-UNNAMED -cp "$OUT$SEP$TOUT" "$suite" || status=1
     done

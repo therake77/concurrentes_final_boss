@@ -15,9 +15,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Nodo de consenso de MainServer (adaptado del nodo Java de Dog Messenger). Línea de comando común a los 4 lenguajes (protocolo-cable.md §9):
  *
  * <pre>
- *   mainserver.node.Main --config &lt;archivo&gt; --id &lt;n&gt; --algorithm vr|tendermint|narwhal|hotstuff --run &lt;corrida&gt; --data &lt;carpeta&gt;
+ *   mainserver.node.Main --config &lt;archivo&gt; --id &lt;n&gt; --algorithm vr|tendermint|narwhal|hotstuff --run &lt;corrida&gt; --data &lt;carpeta&gt; [--sin-ventana]
  *   mainserver.node.Main --replay &lt;archivo.wal&gt;
  * </pre>
+ *
+ * <p>{@code --sin-ventana}: el monitor del log se imprime en la consola en lugar de abrir la ventana (D-36). Sin
+ * entorno gráfico pasa lo mismo aunque no se indique.
  *
  * <p>El núcleo no depende de ningún algoritmo: el motor se carga por nombre ({@code mainserver.vr.VrEngine},
  * {@code mainserver.vr.VrEngine}, {@code mainserver.tendermint.TendermintEngine}).
@@ -68,8 +71,13 @@ public final class Main {
             }
         }
         Map<String, String> opts = new HashMap<>();
+        boolean sinVentana = false;
         for (int i = 0; i < args.length; i++) {
             String k = args[i];
+            if (k.equals("--sin-ventana")) {
+                sinVentana = true;
+                continue;
+            }
             if (!k.equals("--config") && !k.equals("--id") && !k.equals("--algorithm") && !k.equals("--run")
                     && !k.equals("--data")) abort("argumento desconocido: " + k + usage());
             if (i + 1 >= args.length) abort("falta el valor de " + k + usage());
@@ -121,12 +129,14 @@ public final class Main {
             abort("el nodo Java todavía no implementa " + algName);
         }
         node.start(ENGINES[alg]);
+        MonitorNodo.iniciar(node, sinVentana);
         // Los hilos del nodo son demonios: el principal se queda esperando.
         Thread.currentThread().join();
     }
 
     private static String usage() {
-        return " (uso: --config <archivo> --id <n> --algorithm vr|tendermint|narwhal|hotstuff --run <corrida> --data <carpeta>)";
+        return " (uso: --config <archivo> --id <n> --algorithm vr|tendermint|narwhal|hotstuff --run <corrida> --data <carpeta>"
+                + " [--sin-ventana])";
     }
 
     static boolean isLocal(String host) {

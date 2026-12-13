@@ -304,7 +304,7 @@ public final class ClusterSmoke {
         String java = System.getProperty("java.home") + File.separator + "bin" + File.separator + "java";
         ProcessBuilder pb = new ProcessBuilder(java, "-cp", System.getProperty("java.class.path"),
                 "mainserver.node.Main", "--config", cfg.toString(), "--id", String.valueOf(n.id), "--algorithm", alg,
-                "--run", run, "--data", dir.resolve("data").toString());
+                "--run", run, "--data", dir.resolve("data").toString(), "--sin-ventana");
         pb.redirectErrorStream(true);
         pb.redirectOutput(ProcessBuilder.Redirect.appendTo(dir.resolve("nodo-" + n.id + ".log").toFile()));
         n.proc = pb.start();
