@@ -168,6 +168,46 @@ public final class FileServer {
         }, putTimeout, TimeUnit.MILLISECONDS);
     }
 
+    // ------------------------------------------------------------------ uso interno del nodo
+
+    /**
+     * Guarda un blob como lo haría un {@code FILE_PUT} recibido (archivos.md §6): copia local y réplica a los pares.
+     * Termina con el SHA-256 al juntar {@code W} copias, o falla al vencer el plazo de {@code files.put.timeout}.
+     * Lo usan el pipeline de cámaras (frames) y el alta (recortes).
+     */
+    public CompletableFuture<byte[]> guardar(byte[] data) {
+        CompletableFuture<byte[]> res = new CompletableFuture<>();
+        if (data.length < 1 || data.length > MAX_CHUNK) {
+            res.completeExceptionally(new IllegalArgumentException("blob de " + data.length + " bytes; máximo " + MAX_CHUNK));
+            return res;
+        }
+        byte[] id = Hashes.sha256(data);
+        try {
+            store.put(Hex.of(id), data);
+        } catch (IOException e) {
+            res.completeExceptionally(e);
+            return res;
+        }
+        AtomicInteger copies = new AtomicInteger(1);
+        if (copies.get() >= w) res.complete(id);
+        byte[] body = new WireWriter().bytes(id).bytes(data).toBytes();
+        for (int peer : node.ids) {
+            if (peer == node.self) continue;
+            link(peer).request(FileType.FILE_REPLICATE, body).thenAccept(f -> {
+                if (f.type == FileType.FILE_REPLICATE_OK && copies.incrementAndGet() >= w) res.complete(id);
+            });
+        }
+        timers.schedule(() -> res.completeExceptionally(new IOException("no se juntaron " + w + " copias")),
+                putTimeout, TimeUnit.MILLISECONDS);
+        return res;
+    }
+
+    /** Lee un blob: el local o, si falta, el primero que responda entre los pares ({@code null} si nadie lo tiene). */
+    public CompletableFuture<byte[]> leer(byte[] id) {
+        byte[] local = store.get(Hex.of(id));
+        return local != null ? CompletableFuture.completedFuture(local) : fetchFromPeers(id);
+    }
+
     private void replicate(Conn c, byte[] payload) {
         Object[] p = parse(c, payload, true);
         if (p == null) return;

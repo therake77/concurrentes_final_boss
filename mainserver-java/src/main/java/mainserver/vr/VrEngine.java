@@ -257,6 +257,30 @@ public final class VrEngine implements ConsensusEngine {
         return f;
     }
 
+    /**
+     * Entrada propia del nodo (no de un cliente) que este respaldo no puede ordenar: se la pasa al primario de la
+     * vista con {@code REENVIO}. Quien la propuso ve el resultado al aplicarse; si se pierde (cambio de vista),
+     * reintenta con la misma clave de idempotencia.
+     */
+    @Override
+    public boolean reenviar(byte[] entry) {
+        byte[] carga = new WireWriter().bytes(entry).toBytes();
+        // El estado de la vista solo se lee desde el hilo del motor.
+        loop.execute(() -> {
+            if (normal() && primary(view) != self) sendTo(primary(view), VrType.REENVIO, carga);
+        });
+        return true;
+    }
+
+    /** {@code REENVIO} de un respaldo: el primario lo ordena como cualquier propuesta, sin nadie que espere. */
+    private void onReenvio(In in) throws In.Malformed {
+        byte[] entry = in.bytes();
+        in.end();
+        if (!isPrimary() || entry.length == 0) return;
+        waiting.add(new Object[] {entry, new CompletableFuture<Long>()});
+        drainWaiting();
+    }
+
     /** Agrega las propuestas en espera mientras la ventana lo permita (§1). */
     private void drainWaiting() {
         long pendingBytes = 0;
@@ -330,6 +354,7 @@ public final class VrEngine implements ConsensusEngine {
                     case VrType.START_VIEW: onStartView(peer, in); break;
                     case VrType.GET_STATE: onGetState(peer, in, reply); break;
                     case VrType.NEW_STATE: onNewState(peer, in); break;
+                    case VrType.REENVIO: onReenvio(in); break;
                     default: break;
                 }
             } catch (In.Malformed m) {

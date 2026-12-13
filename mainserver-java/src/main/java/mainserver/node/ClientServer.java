@@ -15,7 +15,8 @@ import mainserver.wire.WireWriter;
 /**
  * Puerto de clientes (interfaces.md §2): {@code CLIENT_HELLO}, {@code SUBMIT} (con {@code REDIRECT}),
  * {@code HISTORY_REQ}, {@code SUBSCRIBE} y {@code EVENT}, {@code CATALOG_REQ} y las tramas generales.
- * {@code ENROLL} y {@code MODEL_ACTIVATE} responden {@code ERROR 23} hasta integrar el {@code AIController}.
+ * {@code ENROLL} y {@code MODEL_ACTIVATE} los atienden {@link Altas} y {@link Activaciones} (en sus propios hilos);
+ * antes de que el nodo los cree responden {@code ERROR 23}.
  *
  * <p><b>Hilos:</b> {@code clientes-accept} y un lector por conexión; las respuestas salen por la cola de escritura de
  * la conexión ({@link Conn}).
@@ -75,9 +76,12 @@ final class ClientServer {
                         catalog(c, f.payload);
                         break;
                     case MessageType.ENROLL:
+                        if (node.altas() != null) node.altas().enroll(c, f.payload);
+                        else sinIa(c, f.payload);
+                        break;
                     case MessageType.MODEL_ACTIVATE:
-                        // PENDIENTE de integración (Aaron): necesitan el AIController (interfaces.md §2.5 y §2.6).
-                        sinIa(c, f.payload);
+                        if (node.activaciones() != null) node.activaciones().modelActivate(c, f.payload);
+                        else sinIa(c, f.payload);
                         break;
                     default:
                         // Tipos desconocidos, de otros rangos o en dirección nodo→cliente: se ignoran.

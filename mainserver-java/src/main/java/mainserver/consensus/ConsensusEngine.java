@@ -35,6 +35,16 @@ public interface ConsensusEngine extends AutoCloseable {
      */
     CompletableFuture<Long> propose(byte[] entry);
 
+    /**
+     * Pasa al líder una entrada que propone el propio nodo (no un cliente), cuando {@link #propose} falló con
+     * {@link NotLeaderException}. No espera el resultado: quien propone lo ve al aplicarse (la clave de idempotencia
+     * evita duplicados si reintenta). Devuelve {@code false} si el algoritmo no lo necesita (cualquier nodo acepta
+     * entradas) o no hay líder conocido.
+     */
+    default boolean reenviar(byte[] entry) {
+        return false;
+    }
+
     /** Rol, época, ronda, líder conocido, índices. No bloquea. */
     EngineState state();
 

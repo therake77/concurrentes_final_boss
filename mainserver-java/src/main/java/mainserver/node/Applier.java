@@ -8,6 +8,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import mainserver.consensus.CommitListener;
 import mainserver.wire.MessageType;
@@ -33,17 +34,29 @@ public final class Applier implements CommitListener {
     /** Conexión que recibe {@code EVENT} de los índices mayores que {@code desde}. */
     record Suscripcion(Conn conn, long desde) {}
 
-    /** Un cliente que espera la respuesta a su {@code SUBMIT}. */
+    /**
+     * Quien espera la aplicación de una clave: un cliente con su {@code SUBMIT} ({@code conn}) o el propio nodo
+     * ({@code alAplicar}, con el resultado y el índice; ver {@link Proponedor}).
+     */
     static final class Waiter {
         final Conn conn;
         final long reqId;
+        final BiConsumer<Integer, Long> alAplicar;
         final AtomicBoolean done = new AtomicBoolean();
 
         Waiter(Conn conn, long reqId) {
+            this(conn, reqId, null);
+        }
+
+        Waiter(Conn conn, long reqId, BiConsumer<Integer, Long> alAplicar) {
             this.conn = conn;
             this.reqId = reqId;
+            this.alAplicar = alAplicar;
         }
     }
+
+    /** Entrada ya aplicada, para los módulos que reaccionan al log (monitor, entrenamiento). */
+    public record Aplicada(long indice, byte[] entrada, int resultado) {}
 
     /** Clave de espera: origen y seq del sobre. */
     record Clave(String origen, long seq) {}
@@ -52,6 +65,8 @@ public final class Applier implements CommitListener {
     private final Map<Clave, List<Waiter>> esperas = new ConcurrentHashMap<>();
     /** Aviso al almacén de los blobs que el log empieza a referenciar. */
     private volatile Consumer<List<String>> blobsHook;
+    /** Avisos de cada entrada aplicada; se llaman desde el aplicador y deben volver enseguida (solo encolar). */
+    private final List<Consumer<Aplicada>> oyentes = new CopyOnWriteArrayList<>();
 
     private record Item(long index, byte[] entry) {}
 
@@ -67,6 +82,11 @@ public final class Applier implements CommitListener {
 
     void setBlobsHook(Consumer<List<String>> hook) {
         this.blobsHook = hook;
+    }
+
+    /** Agrega un oyente de las entradas aplicadas (también las que se reaplican del WAL al arrancar). */
+    public void alAplicar(Consumer<Aplicada> oyente) {
+        oyentes.add(oyente);
     }
 
     @Override
@@ -118,13 +138,28 @@ public final class Applier implements CommitListener {
                 long index = a.result() == StateMachine.DUPLICATE ? a.originalIndex() : a.index();
                 int result = a.result() == StateMachine.DUPLICATE ? a.originalResult() : a.result();
                 for (Waiter w : ws) {
-                    if (w.done.compareAndSet(false, true)) respond(w.conn, w.reqId, result, index);
+                    if (!w.done.compareAndSet(false, true)) continue;
+                    if (w.alAplicar != null) {
+                        w.alAplicar.accept(result, index);
+                    } else {
+                        respond(w.conn, w.reqId, result, index);
+                    }
                 }
             }
         }
         if (!a.nuevosBlobs().isEmpty()) {
             Consumer<List<String>> h = blobsHook;
             if (h != null) h.accept(a.nuevosBlobs());
+        }
+        if (!oyentes.isEmpty()) {
+            Aplicada ap = new Aplicada(it.index(), it.entry(), a.result());
+            for (Consumer<Aplicada> o : oyentes) {
+                try {
+                    o.accept(ap);
+                } catch (RuntimeException e) {
+                    Node.log("aplicador: error de un oyente: " + e);
+                }
+            }
         }
     }
 
@@ -187,6 +222,13 @@ public final class Applier implements CommitListener {
     /** Registra a quien espera la aplicación de (origen, seq). Se llama <b>antes</b> de proponer. */
     Waiter await(String origen, long seq, Conn conn, long reqId) {
         Waiter w = new Waiter(conn, reqId);
+        esperas.computeIfAbsent(new Clave(origen, seq), k -> new CopyOnWriteArrayList<>()).add(w);
+        return w;
+    }
+
+    /** Espera interna del nodo: {@code alAplicar(resultado, índice)} al aplicarse (origen, seq). */
+    Waiter esperar(String origen, long seq, BiConsumer<Integer, Long> alAplicar) {
+        Waiter w = new Waiter(null, 0, alAplicar);
         esperas.computeIfAbsent(new Clave(origen, seq), k -> new CopyOnWriteArrayList<>()).add(w);
         return w;
     }

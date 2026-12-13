@@ -14,4 +14,6 @@ public final class VrType {
     public static final int START_VIEW = 0x55;
     public static final int GET_STATE = 0x56;
     public static final int NEW_STATE = 0x57;
+    /** Un respaldo pasa al primario una entrada que propuso el propio nodo ({@code bytes entrada}); ver {@code VrEngine#reenviar}. */
+    public static final int REENVIO = 0x58;
 }
