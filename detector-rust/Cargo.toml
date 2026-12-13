@@ -1,0 +1,24 @@
+[package]
+name = "detector"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# cdylib: libdetector.so / detector.dll (interfaces.md §6). rlib: para las pruebas y el medidor.
+[lib]
+name = "detector"
+crate-type = ["cdylib", "rlib"]
+
+# Sin dependencias: solo la biblioteca estándar (AGENTS.md).
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+# Debe seguir siendo "unwind": la frontera FFI atrapa los pánicos con catch_unwind.
+panic = "unwind"
+
+[[test]]
+name = "golden"
+harness = false

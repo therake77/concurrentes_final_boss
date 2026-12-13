@@ -1,0 +1,18 @@
+# Repositorios de referencia (código de clase, D-25): solo lectura, no se versionan aquí
+pc4-cocurrentes/
+open-ai-cubes/
+
+# Enunciado (no va en el repo ni en el zip)
+Final262_cc4P1-v07.pdf
+
+# Datos de ejecución y temporales
+data/
+build/
+target/
+*.class
+*.o
+*.so
+*.dll
+*.exe
+*.log
+*.wal

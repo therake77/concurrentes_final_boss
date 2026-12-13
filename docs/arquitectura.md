@@ -1,7 +1,7 @@
 # Arquitectura
 
-Estado: **acordada** (6 de dic de 2026). Los puntos aún abiertos están marcados con `PENDIENTE` y listados en
-`pendientes.md`. El porqué de cada decisión está en `decisiones.md` (citado como D-n).
+Estado: **acordada** (6 y 7 de dic de 2026). Lo que sigue abierto está en `pendientes.md`. Los contratos exactos
+están en `interfaces.md` y `maquina-estados.md`. El porqué de cada decisión está en `decisiones.md` (citado como D-n).
 
 ## 1. Vista general
 
@@ -14,7 +14,7 @@ Sistema = ConsensusSubsystem ◄──interfaz única──► AISubsystem
 
 - Los **clientes** y las **cámaras** solo hablan con instancias de `MainServer`. Nunca con el subsistema de IA.
 - Los dos subsistemas **interactúan pero no se tocan**: no comparten estado ni archivos; solo intercambian
-  mensajes por la interfaz de `interfaces.md` §2 (D-1).
+  mensajes por la interfaz de `interfaces.md` §3 (D-1).
 
 ## 2. Entidades
 
@@ -22,7 +22,7 @@ Sistema = ConsensusSubsystem ◄──interfaz única──► AISubsystem
 
 | Entidad | Qué es | Habla con |
 | --- | --- | --- |
-| Cámara IP | Celular con app de cámara IP que sirve MJPEG por HTTP en la red local, a 640×480 o menos | `MainServer` (que se conecta a ella) |
+| Cámara IP | Cámaras IP del profesor, cámara web de una laptop o celular con app de cámara IP, expuestas como una URL de video en la red local, a 640×480 o menos (D-28): MJPEG o JPEG por HTTP | `MainServer` (que se conecta a ella) |
 | Cliente vigilante | Solo lee: tabla de detecciones (rostros, nombres, frame, fecha y hora, cámara), continua | `MainServer` |
 | Cliente de registros | Escribe registros uno por uno a mano (`MANUAL_ENTRY`); en modo masivo es el generador de carga del benchmark | `MainServer` |
 | Cliente de alta | Da de alta una persona: nombre + 5 a 10 fotos (cámara del celular o archivos) | `MainServer` |
@@ -40,13 +40,13 @@ Cada instancia es **un proceso Java** que carga el detector en Rust como bibliot
 | --- | --- | --- |
 | Puerto de clientes | Protocolo de tramas cliente↔nodo; cualquier instancia atiende; redirección si no puede ordenar | Dog |
 | Pasarela web | HTTP escrito a mano que transporta tramas para el navegador | Dog |
-| Motor de consenso | `ConsensusEngine` intercambiable: Raft, VR, Tendermint, DAG (`PENDIENTE` cuál), extra (`PENDIENTE`) | Dog + nuevo |
+| Motor de consenso | `ConsensusEngine` intercambiable: VR, Tendermint, Narwhal y HotStuff (D-5) | Dog + nuevo |
 | WAL | Log duradero; un solo hilo escribe | Dog |
 | Máquina de estados | Aplica las entradas del registro (§4); determinista | nueva |
 | Almacén por quórum | Fotos, frames y fotos de alta, por SHA-256, replicados en 3 de 4; sin orden ni consenso | Dog |
-| Módulo de cámaras | Atiende las cámaras que la máquina de estados le asigna (§5): lee MJPEG, muestrea, decodifica (`javax.imageio`), detecta, filtra, pide embeddings, compara con la galería, sube el frame y propone `DETECTION` | nuevo |
+| Módulo de cámaras | Atiende las cámaras que la máquina de estados le asigna (§5): lee MJPEG o pide JPEG por HTTP, muestrea, decodifica (`javax.imageio`), detecta, filtra, pide embeddings, compara con la galería, sube el frame y propone `DETECTION` | nuevo |
 | Detector (Rust, FFI) | CNN cara/no cara totalmente convolucional, multiescala, NMS; recibe píxeles en gris, devuelve cajas y recortes normalizados | nuevo |
-| Monitor | Ventana o consola que muestra el log aplicándose en vivo (los "monitores de los workers n") y, opcionalmente, el video con cajas | nuevo |
+| Monitor | Ventana o consola que muestra el log aplicándose en vivo (los "monitores de los workers n") y el video de cada cámara con las cajas y los nombres (obligatorio, D-29) | nuevo |
 
 ### 2.3 AISubsystem
 
@@ -77,16 +77,17 @@ inventar una entrada.
 
 ## 4. Entradas del log (máquina de estados)
 
-Borrador; los campos exactos van en `interfaces.md` §4.
+Campos, validaciones y resultados: `maquina-estados.md`.
 
 | Entrada | Qué decide |
 | --- | --- |
 | `DETECTION` | "La instancia i vio a la persona p (o desconocido) en la cámara c a la hora t, con la versión de modelo v", con el hash del frame y las cajas. Una sola vez (clave de idempotencia) |
-| `MANUAL_ENTRY` | Registro ingresado a mano por un cliente; también la transacción sintética del benchmark (`PENDIENTE`) |
-| `PERSON_ADD` | Alta: id, nombre, hashes de las fotos y de sus recortes, prototipo (embedding promedio) y versión de modelo con la que se calculó (`PENDIENTE` P-6: ubicación de la galería) |
-| `MODEL_ACTIVE` | Desde este punto del log rige la versión v del modelo de embeddings; lleva la galería completa recalculada para v, para que modelo y galería cambien en el mismo instante (D-11) |
+| `MANUAL_ENTRY` | Registro ingresado a mano por un cliente; la transacción del benchmark es una `DETECTION` sintética (D-20) |
+| `PERSON_ADD` | Alta: id, nombre, hashes de las fotos y de sus recortes, prototipo (embedding promedio) y versión de modelo con la que se calculó; la galería vive en el log (D-10) |
+| `MODEL_ACTIVE` | Desde este punto del log rige el modelo v (detector o embeddings, por SHA-256); con embeddings lleva la galería completa recalculada para v, para que modelo y galería cambien en el mismo instante (D-11) |
 | `CAMERA_ADD` / `CAMERA_REMOVE` | Catálogo de cámaras (id, dirección) |
 | `INSTANCE_DOWN` / `INSTANCE_UP` | Conjunto de instancias vivas; base de la asignación de cámaras |
+| `TRAIN_REQUEST` | Pide un entrenamiento; su índice es el `jobId` (D-9, D-37) |
 
 ## 5. Asignación de cámaras
 
@@ -102,7 +103,7 @@ dueño(c) = la primera instancia viva en la secuencia  c mod N, (c+1) mod N, (c+
 - El conjunto de vivas sale del log (`INSTANCE_DOWN`/`INSTANCE_UP`), nunca de la vista local de cada nodo.
 - Cualquier instancia que detecte un timeout de otra (o de su propio módulo de cámaras) propone `INSTANCE_DOWN`;
   los duplicados se ignoran. Al volver, la instancia propone `INSTANCE_UP`.
-- Con Raft, VR, Tendermint o DAG la regla es la misma: no depende de que haya un líder.
+- Con VR, Tendermint, Narwhal o HotStuff la regla es la misma: no depende de que haya un líder.
 
 ## 6. Recorrido de una detección
 
@@ -113,7 +114,8 @@ dueño(c) = la primera instancia viva en la secuencia  c mod N, (c+1) mod N, (c+
 3. Envía los recortes al `AIController` (`EMBED`). Recibe un embedding por recorte.
 4. Compara cada embedding con la galería por similitud coseno; si la mejor supera el umbral, es esa persona;
    si no, desconocido.
-5. Filtro temporal: un evento por (cámara, persona) y silencio durante T segundos mientras siga a la vista.
+5. Filtro temporal: un evento por (cámara, persona) y silencio durante T segundos mientras siga a la vista. En el
+   modo de prueba sin filtro (D-15) se omite este paso.
 6. Sube el JPEG del frame al almacén por quórum y obtiene su hash.
 7. Propone `DETECTION` a su motor de consenso. Al confirmarse, los clientes la reciben como evento y piden el
    frame por hash; la miniatura de cada cara se recorta en el cliente con las coordenadas.
@@ -151,7 +153,7 @@ umbral final se vuelve a medir con los pesos del modelo real (D-23).
 
 ## 10. Despliegue base
 
-| PC | SO (`PENDIENTE` asignación final) | Procesos |
+| PC | SO (asignación final en `pendientes.md`) | Procesos |
 | --- | --- | --- |
 | PC1 | Windows | `MainServer` 1, `AIWorker`, pasarela web |
 | PC2 | Linux | `MainServer` 2, `AIWorker`, `AIController` A |
@@ -171,7 +173,24 @@ Puertos (borrador):
 | `AIController` ↔ `AIController` | `7603` |
 | Pasarela web | `8080` (PC1) |
 | Agente de despliegue | `7900` |
-| Cámaras | `8080` en cada celular |
+| Cámaras | las del profesor (JPEG por HTTP); `camara-web-cpp` en `8081` de cada laptop |
 
 Orden de arranque (enunciado): `MainServer` (nodos de consenso) → `AIController` → `AIWorker` → módulos de
 cámaras → clientes. El agente de despliegue lo automatiza (D-17).
+
+## 11. Valores operativos (D-35)
+
+| Valor | Propuesta | Criterio |
+| --- | --- | --- |
+| Muestreo | 3 frames/s por cámara | Una persona caminando está 1–3 s en cuadro; con menos de 2 se la puede perder. Costo = cámaras × fps × tiempo del detector |
+| Filtro temporal T | 15 s | Una detección por (cámara, persona); el reloj se reinicia mientras siga a la vista: se vuelve a registrar solo si desaparece más de T |
+| Modo de prueba sin filtro | Desactivado | D-15: activarlo solo para medir el consenso con cámaras |
+| Confirmación | 2 de los últimos 3 frames | Evita falsos positivos de un solo frame |
+| Desconocidos | Mismo filtro, agrupando por superposición de cajas en frames seguidos | No tienen id |
+| Detector | Puntuación 0,5–0,8; NMS con superposición 0,3 | Corroborar con PyTorch (D-35) y luego con video real |
+| Umbral de similitud | El de la calibración (D-23) | — |
+| Créditos por worker | 2 | Uno calculando y otro en tránsito |
+| Timeout de `EMBED` | 1 s; luego se reintenta en el otro controller | Perder algún frame antes que acumular retraso |
+| Timeout para `INSTANCE_DOWN` | 3–5 s, mayor que el plazo de elección | Si es menor, las cámaras saltan de instancia sin motivo |
+| N | Igual al número de instancias configuradas (4) | D-12 |
+
