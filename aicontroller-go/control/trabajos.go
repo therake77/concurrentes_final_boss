@@ -145,6 +145,9 @@ type trabajo struct {
 	Modelo     string // SHA-256 en hex del resultado
 	Motivo     string
 	Cambio     time.Time
+
+	Adoptado bool `json:"-"` // lo entrena este controller ahora
+	Retomado bool `json:"-"` // quedó a medias antes de este arranque
 }
 
 func (t *trabajo) clave() clave   { return clave{t.Corrida, t.JobId} }
@@ -187,6 +190,7 @@ func abrirTrabajos(datos string, alm *almacen.Almacen) (*trabajos, error) {
 		if t.Estado == entrenando {
 			t.Estado = enCola
 		}
+		t.Retomado = !t.final()
 		r.m[t.clave()] = t
 	}
 	return r, nil
@@ -248,6 +252,19 @@ func (r *trabajos) cambiar(k clave, f func(*trabajo)) trabajo {
 		}
 	}
 	return *t
+}
+
+// soltar deja en cola un trabajo que este controller dejó de entrenar sin terminarlo.
+func (r *trabajos) soltar(k clave) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if t := r.m[k]; t != nil {
+		t.Adoptado = false
+		if t.Estado == entrenando {
+			t.Estado = enCola
+			r.guardar(t)
+		}
+	}
 }
 
 func (r *trabajos) ver(k clave) (trabajo, bool) {

@@ -51,6 +51,7 @@ func (s *Servidor) planificar() {
 			if err != nil && !errors.Is(err, context.Canceled) {
 				log.Printf("entrenamiento %s: error: %v", k, err)
 				s.avisarEstado(s.trab.cambiar(k, func(t *trabajo) { t.Estado, t.Motivo = conError, err.Error() }))
+				s.avisarPar()
 			}
 			break // la lista pudo cambiar
 		}
@@ -132,7 +133,9 @@ func (s *Servidor) entrenar(k clave) error {
 	e.entrena, e.valida = dividir(datos, p.Semilla)
 	log.Printf("entrenamiento %s: %s, %d parámetros, %d muestras y %d de validación, desde la época %d de %d",
 		k, p.Arquitectura, m.NumParametros(), len(e.entrena), len(e.valida), ck.epoca, p.Epocas)
-	s.avisarEstado(s.trab.cambiar(k, func(t *trabajo) { t.Estado, t.Motivo = entrenando, "" }))
+	s.avisarEstado(s.trab.cambiar(k, func(t *trabajo) { t.Estado, t.Motivo, t.Adoptado, t.Retomado = entrenando, "", true, false }))
+	s.avisarPar()
+	defer s.trab.soltar(k)
 
 	for epoca := ck.epoca + 1; epoca <= p.Epocas; epoca++ {
 		if err := e.epoca(ctx, epoca); err != nil {
@@ -148,6 +151,7 @@ func (s *Servidor) entrenar(k clave) error {
 	if p.Tipo == cubw.Embeddings {
 		s.desp.CargarEnTodos(sha)
 	}
+	s.avisarPar()
 	s.avisarEstado(fin)
 	s.aMainServers(cable.ModelReady, new(cable.Escritor).U64(k.JobId).U8(uint8(p.Tipo)).Sha(sha))
 	return nil
@@ -337,6 +341,7 @@ func (e *entreno) epoca(ctx context.Context, epoca int) error {
 	e.s.avisarEstado(e.s.trab.cambiar(e.k, func(t *trabajo) {
 		t.Epoca, t.Perdida, t.Exactitud, t.Checkpoint = epoca, perdida, exactitud, sha.String()
 	}))
+	e.s.avisarPar()
 	log.Printf("entrenamiento %s: época %d de %d en %.1f s: pérdida %.4f, exactitud %.3f (%d workers)",
 		e.k, epoca, e.p.Epocas, tEntrena.Seconds(), perdida, exactitud, suma.workers)
 	e.anotar(epoca, pasos, suma, tEntrena, time.Since(t0)-tEntrena, perdida, exactitud)

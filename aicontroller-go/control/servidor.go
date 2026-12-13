@@ -1,9 +1,10 @@
 // Package control es el plano de control del subsistema de IA (D-9): atiende a los MainServer (interfaces.md §3) y a
-// los AIWorker (§4), reparte los EMBED y coordina el entrenamiento.
+// los AIWorker (§4), reparte los EMBED, coordina el entrenamiento y se sincroniza con el otro controller (§8).
 //
 // Goroutines: una por puerto que acepta conexiones; por conexión, una que lee y otra que escribe; una por cada
-// transferencia de un modelo; la de mantenimiento (revisar, cada 100 ms) y la que entrena (planificar).
-// Candados, descritos en cada tipo: conexion.mu, despacho.mu, trabajos.mu, buzon.mu y Servidor.mu. Nunca se toma uno
+// transferencia de un modelo; la de mantenimiento (revisar, cada 100 ms), la que entrena (planificar) y las del otro
+// controller (par.go).
+// Candados, descritos en cada tipo: conexion.mu, despacho.mu, trabajos.mu, par.mu, buzon.mu y Servidor.mu. Nunca se toma uno
 // con otro tomado, salvo conexion.mu y buzon.mu, que son siempre los últimos.
 package control
 
@@ -25,10 +26,10 @@ import (
 type Config struct {
 	Id            string // A o B
 	Host          string
-	PuertoMS      int // MainServer, 7601
-	PuertoWorkers int // AIWorker, 7602
-	PuertoPar     int // el otro controller, 7603
-	Par           string
+	PuertoMS      int    // MainServer, 7601
+	PuertoWorkers int    // AIWorker, 7602
+	PuertoPar     int    // el otro controller, 7603
+	Par           string // host:puerto del otro controller; basta con que lo tenga uno de los dos
 	Datos         string
 
 	ColaRecortes  int           // recortes en espera antes de responder BUSY
@@ -37,6 +38,7 @@ type Config struct {
 	PlazoTarea    time.Duration // task.timeout.ms: una tarea sin respuesta se da por perdida
 	PlazoDescarga time.Duration // sin pedidos en este tiempo, un modelo viejo se descarga
 	Silencio      time.Duration // sin tramas de un worker en este tiempo, se da por caído
+	SilencioPar   time.Duration // sin tramas del otro controller en este tiempo, se adoptan sus trabajos (§8)
 }
 
 // PorDefecto son los valores de arquitectura.md §10 y §11.
@@ -44,7 +46,7 @@ func PorDefecto() Config {
 	return Config{
 		Id: "A", Host: "0.0.0.0", PuertoMS: 7601, PuertoWorkers: 7602, PuertoPar: 7603, Datos: filepath.Join("data", "aicontroller"),
 		ColaRecortes: 512, LoteEmbed: 16, PlazoEmbed: time.Second, PlazoTarea: 60 * time.Second,
-		PlazoDescarga: 10 * time.Minute, Silencio: 5 * time.Second,
+		PlazoDescarga: 10 * time.Minute, Silencio: 5 * time.Second, SilencioPar: 20 * time.Second,
 	}
 }
 
@@ -58,6 +60,8 @@ type Servidor struct {
 	wg   sync.WaitGroup
 
 	hayTrabajo chan struct{} // despierta al planificador
+	par        *par
+	cambio     chan struct{} // despierta a anunciar
 
 	// mu protege escuchas, conexiones y mainservers.
 	mu          sync.Mutex
@@ -81,7 +85,8 @@ func Nuevo(cfg Config) (*Servidor, error) {
 		return nil, err
 	}
 	s := &Servidor{cfg: cfg, alm: alm, desp: nuevoDespacho(cfg, alm), trab: trab, fin: make(chan struct{}),
-		hayTrabajo: make(chan struct{}, 1), conexiones: map[*conexion]bool{}, mainservers: map[*conexion]string{}}
+		hayTrabajo: make(chan struct{}, 1), par: nuevoPar(), cambio: make(chan struct{}, 1),
+		conexiones: map[*conexion]bool{}, mainservers: map[*conexion]string{}}
 	return s, nil
 }
 
@@ -94,6 +99,7 @@ func (s *Servidor) Iniciar() error {
 	}{
 		{s.cfg.PuertoMS, 0, s.atenderMainServer},
 		{s.cfg.PuertoWorkers, s.cfg.Silencio, s.atenderWorker},
+		{s.cfg.PuertoPar, s.cfg.SilencioPar, func(k *conexion) { s.atenderPar(k, false) }},
 	} {
 		if err := s.escuchar(p.puerto, p.lectura, p.atender); err != nil {
 			s.Cerrar()
@@ -102,7 +108,11 @@ func (s *Servidor) Iniciar() error {
 	}
 	s.lanzar(s.mantener)
 	s.lanzar(s.planificar)
-	log.Printf("controller %s: MainServer en %s, workers en %s", s.cfg.Id, s.DirMS(), s.DirWorkers())
+	s.lanzar(s.anunciar)
+	if s.cfg.Par != "" {
+		s.lanzar(s.conectarPar)
+	}
+	log.Printf("controller %s: MainServer en %s, workers en %s, el otro controller en %s", s.cfg.Id, s.DirMS(), s.DirWorkers(), s.DirPar())
 	return nil
 }
 
@@ -163,9 +173,10 @@ func (s *Servidor) direccion(i int) string {
 	return s.escuchas[i].Addr().String()
 }
 
-// DirMS y DirWorkers son las direcciones en las que quedó escuchando.
+// DirMS, DirWorkers y DirPar son las direcciones en las que quedó escuchando.
 func (s *Servidor) DirMS() string      { return s.direccion(0) }
 func (s *Servidor) DirWorkers() string { return s.direccion(1) }
+func (s *Servidor) DirPar() string     { return s.direccion(2) }
 
 // Cerrar corta todo y espera a las goroutines.
 func (s *Servidor) Cerrar() {
@@ -288,6 +299,7 @@ func (s *Servidor) tramaMainServer(k *conexion, quien *string, tipo uint8, carga
 			return err
 		}
 		k.enviar(cable.TrainAck, new(cable.Escritor).U64(reqId).U64(jobId).U8(t.Estado))
+		s.avisarPar()
 		s.despertarPlanificador()
 	case cable.AIStatusReq:
 		reqId := l.U64()
@@ -437,6 +449,3 @@ func (s *Servidor) latir(k *conexion) {
 		}
 	}
 }
-
-// meToca dice si este controller debe entrenar el trabajo.
-func (s *Servidor) meToca(t trabajo) bool { return true }

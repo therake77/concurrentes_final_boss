@@ -8,6 +8,7 @@ import (
 	"math"
 	"net"
 	"os"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -303,4 +304,10 @@ func (w *workerFalso) gradiente(l *cable.Lector) {
 		w.enviar(cable.WResultGrad, new(cable.Escritor).U64(id).U32(1).U16(uint16(n)).F32(float32(perdida)).
 			U32(uint32(aciertos)).U32(p).U32(total).Bytes(datos[ini:min(ini+cable.MaxParte, len(datos))]))
 	}
+}
+
+func puerto(dir string) int {
+	_, p, _ := net.SplitHostPort(dir)
+	n, _ := strconv.Atoi(p)
+	return n
 }

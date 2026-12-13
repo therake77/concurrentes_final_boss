@@ -184,7 +184,8 @@ func TestRetomaDesdeElCheckpoint(t *testing.T) {
 	pedirTrain(ms, 2, 2, p)
 	esperar(t, "dos épocas", 10*time.Second, func() bool { x, _ := s.trab.ver(clave{"r1", 2}); return x.Epoca >= 2 })
 	s.Cerrar()
-	s2 := arrancar(t, c) // misma carpeta
+	c.SilencioPar = time.Second // al reiniciar se espera a saber si el otro controller lo adoptó
+	s2 := arrancar(t, c)        // misma carpeta
 	if x, _ := s2.trab.ver(clave{"r1", 2}); x.Estado == listo || x.Epoca < 2 {
 		t.Fatalf("tras reiniciar: %+v", x)
 	}
