@@ -26,7 +26,7 @@ import mainserver.detector.DetectorNativo;
  * Mide cuánto difiere el encuadre del recorte de 64×64 que entrega el detector (el que recibe la red de embeddings
  * en producción) del recorte de CelebA con que se entrena esa red (D-33).
  *
- * <p>Para cada imagen alineada de CelebA corre el detector de producción ({@code mainserver.detector.Detector}, con
+ * <p>Para cada imagen alineada de CelebA (JPEG o PNG) corre el detector de producción ({@code mainserver.detector.Detector}, con
  * la misma conversión a gris que {@code MainServer}), toma la caja de mayor puntuación y compara el cuadrado que
  * lee el detector para el recorte con el cuadrado de 128×128 de D-33:
  *
@@ -71,13 +71,13 @@ public final class MedirEncuadre {
 
     List<Path> imagenes;
     try (Stream<Path> s = Files.list(Paths.get(celeba))) {
-      imagenes = s.filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jpg"))
+      imagenes = s.filter(MedirEncuadre::esImagen)
           .sorted()
           .limit(n)
           .toList();
     }
     if (imagenes.isEmpty()) {
-      uso("no hay imágenes .jpg en " + celeba);
+      uso("no hay imágenes .jpg ni .png en " + celeba);
     }
     Files.createDirectories(salida);
     DetectorNativo.cargar(lib);
@@ -143,6 +143,15 @@ public final class MedirEncuadre {
       ImageIO.write(mosaico(pares), "png", salida.resolve("muestras.png").toFile());
     }
     System.out.println("salidas en " + salida.toAbsolutePath());
+  }
+
+  /**
+   * CelebA original trae JPEG; algunas réplicas (p. ej. la de Hugging Face) guardan las mismas imágenes en PNG.
+   * {@code ImagenGris.decodificar} usa {@code javax.imageio} y lee los dos.
+   */
+  static boolean esImagen(Path p) {
+    String nombre = p.getFileName().toString().toLowerCase(Locale.ROOT);
+    return nombre.endsWith(".jpg") || nombre.endsWith(".jpeg") || nombre.endsWith(".png");
   }
 
   static String resumen(int total, List<double[]> metricas, int sinCara, int otroTamano, int errores, float umbral,

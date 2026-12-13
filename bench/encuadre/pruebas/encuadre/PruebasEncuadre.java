@@ -68,6 +68,10 @@ public final class PruebasEncuadre {
     exigir(MedirEncuadre.mosaico(List.of(new byte[4096], new byte[4096])).getWidth() == 4 * 136 + 8,
         "ancho del mosaico");
 
+    exigir(MedirEncuadre.esImagen(java.nio.file.Paths.get("000001.jpg")), "jpg");
+    exigir(MedirEncuadre.esImagen(java.nio.file.Paths.get("182710.PNG")), "png");
+    exigir(!MedirEncuadre.esImagen(java.nio.file.Paths.get("lista.txt")), "txt");
+
     if (fallos.isEmpty()) {
       System.out.println("PruebasEncuadre: bien");
     } else {
