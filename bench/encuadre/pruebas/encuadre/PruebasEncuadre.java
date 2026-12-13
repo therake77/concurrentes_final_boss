@@ -1,9 +1,18 @@
 package encuadre;
 
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import mainserver.detector.Deteccion;
 
-/** Pruebas de {@link Geometria} y del resumen: no necesitan la biblioteca del detector. Un solo hilo. */
+/** Pruebas de {@link Geometria}, del resumen y de la lógica de {@link PrepararEmbeddings}: no necesitan la biblioteca del detector. Un solo hilo. */
 public final class PruebasEncuadre {
   private PruebasEncuadre() {}
 
@@ -19,7 +28,7 @@ public final class PruebasEncuadre {
     return Math.abs(a - b) < 1e-9;
   }
 
-  public static void main(String[] args) {
+  public static void main(String[] args) throws IOException {
     // ALGORITMO.md §6: L = floor(1,2·max + 0,5); ox = floorDiv(2x + ancho − L, 2).
     Geometria.Cuadrado c = Geometria.cuadradoDetector(8, 8, 8, 8);
     exigir(c.equals(new Geometria.Cuadrado(7, 7, 10)), "caja 8×8 en (8, 8): " + c);
@@ -72,11 +81,67 @@ public final class PruebasEncuadre {
     exigir(MedirEncuadre.esImagen(java.nio.file.Paths.get("182710.PNG")), "png");
     exigir(!MedirEncuadre.esImagen(java.nio.file.Paths.get("lista.txt")), "txt");
 
+    pruebasPreparar();
+
     if (fallos.isEmpty()) {
       System.out.println("PruebasEncuadre: bien");
     } else {
       fallos.forEach(f -> System.out.println("FALLA: " + f));
       System.exit(1);
     }
+  }
+
+  private static Deteccion caja(int x, int y, int lado, float puntuacion) {
+    return new Deteccion(x, y, lado, lado, puntuacion, new byte[Deteccion.BYTES_RECORTE]);
+  }
+
+  /** Lógica de {@link PrepararEmbeddings} que no necesita el detector. */
+  private static void pruebasPreparar() throws IOException {
+    // Cara alineada: la caja cuyo cuadrado de recorte (1,2 × caja) se parece al de CelebA (25, 50, 128).
+    Deteccion cara = caja(36, 61, 107, 0.87f); // cuadrado (25, 50, 128): IoU 1
+    Deteccion fondo = caja(0, 0, 30, 0.99f); // más puntuación, pero lejos de la cara
+    exigir(PrepararEmbeddings.caraAlineada(List.of(fondo, cara)) == cara, "elige la cara alineada");
+    exigir(PrepararEmbeddings.caraAlineada(List.of(fondo)) == null, "sin cara alineada");
+    exigir(PrepararEmbeddings.caraAlineada(List.of()) == null, "sin cajas");
+    exigir(PrepararEmbeddings.masGrande(List.of(fondo, cara)) == cara, "caja más grande");
+    exigir(PrepararEmbeddings.masGrande(List.of()) == null, "más grande sin cajas");
+
+    exigir(PrepararEmbeddings.sinExtension("000001.jpg").equals("000001"), "sin extensión");
+    exigir(PrepararEmbeddings.sinExtension("sin").equals("sin"), "sin punto");
+
+    // identity_CelebA.txt nombra .jpg; la réplica guarda .png: se une por el nombre sin extensión.
+    Path dir = Files.createTempDirectory("preparar");
+    try {
+      Path fotos = Files.createDirectory(dir.resolve("fotos"));
+      for (String n : List.of("000003.png", "000001.png", "000002.jpg", "000009.png")) {
+        Files.write(fotos.resolve(n), new byte[0]);
+      }
+      Path ident = dir.resolve("identity_CelebA.txt");
+      Files.writeString(ident, "000001.jpg 7\n000002.jpg 7\n000003.jpg 5\n000004.jpg 5\n\n");
+      Map<Integer, List<String>> m = PrepararEmbeddings.leerIdentidades(ident, fotos);
+      exigir(m.equals(Map.of(7, List.of("000001.png", "000002.jpg"), 5, List.of("000003.png"))),
+          "identidades: " + m);
+    } finally {
+      try (Stream<Path> s = Files.walk(dir)) {
+        for (Path p : s.sorted(Comparator.reverseOrder()).toList()) {
+          Files.delete(p);
+        }
+      }
+    }
+
+    // CUBS v1 (interfaces.md §7.5): cabecera big-endian y etiqueta + 4096 píxeles por muestra.
+    PrepararEmbeddings.Resultado r = new PrepararEmbeddings.Resultado("a.png", "ok", cara);
+    byte[] cubs = PrepararEmbeddings.cubs(1000, List.of(new PrepararEmbeddings.Muestra("entrenamiento", 3,
+        "celeba:7", r), new PrepararEmbeddings.Muestra("entrenamiento", 999, "celeba:9", r)));
+    ByteBuffer b = ByteBuffer.wrap(cubs);
+    byte[] magia = new byte[4];
+    b.get(magia);
+    exigir(new String(magia, java.nio.charset.StandardCharsets.US_ASCII).equals("CUBS"), "magia CUBS");
+    int[] cabecera = {b.getInt(), b.getInt(), b.getInt(), b.getInt(), b.getInt(), b.getInt()};
+    exigir(Arrays.equals(cabecera, new int[] {1, 2, 64, 64, 1000, 2}), "cabecera CUBS " + Arrays.toString(cabecera));
+    exigir(cubs.length == 28 + 2 * 4100 && b.getInt() == 3 && b.getInt(28 + 4100) == 999, "muestras CUBS");
+
+    PrepararEmbeddings.Cupo c = PrepararEmbeddings.Cupo.leer("1000x20", "entrenamiento");
+    exigir(c.identidades() == 1000 && c.fotos() == 20, "cupo");
   }
 }

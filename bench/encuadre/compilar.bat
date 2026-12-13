@@ -1,9 +1,10 @@
 @echo off
-rem Compila la medicion del encuadre en Windows (JDK 17+). Usa Detector e ImagenGris de mainserver-java por
-rem -sourcepath. Salida en build\.
+rem Compila la medicion del encuadre y el preparador del dataset de embeddings en Windows (JDK 17+). Usa
+rem Detector e ImagenGris de mainserver-java por -sourcepath. Salida en build\.
 rem Uso: compilar.bat            compila
 rem      compilar.bat pruebas    compila y corre las pruebas (no necesitan la biblioteca del detector)
 rem      java --enable-native-access=ALL-UNNAMED -cp build encuadre.MedirEncuadre --lib detector.dll --modelo detector.cubw --celeba img_align_celeba
+rem      set DETECTOR_HILOS=1 y java --enable-native-access=ALL-UNNAMED -cp build encuadre.PrepararEmbeddings --lib detector.dll --modelo detector.cubw --celeba img_align_celeba --identidades identity_CelebA.txt (D-33)
 cd /d "%~dp0"
 if exist build rmdir /s /q build
 mkdir build
