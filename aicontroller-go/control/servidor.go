@@ -2,9 +2,9 @@
 // los AIWorker (§4), reparte los EMBED y coordina el entrenamiento.
 //
 // Goroutines: una por puerto que acepta conexiones; por conexión, una que lee y otra que escribe; una por cada
-// transferencia de un modelo; y la de mantenimiento (revisar, cada 100 ms). Los candados están descritos en cada tipo:
-// conexion.mu, despacho.mu y Servidor.mu. Nunca se toma uno con otro tomado, salvo conexion.mu, que es siempre el
-// último.
+// transferencia de un modelo; la de mantenimiento (revisar, cada 100 ms) y la que entrena (planificar).
+// Candados, descritos en cada tipo: conexion.mu, despacho.mu, trabajos.mu, buzon.mu y Servidor.mu. Nunca se toma uno
+// con otro tomado, salvo conexion.mu y buzon.mu, que son siempre los últimos.
 package control
 
 import (
@@ -53,8 +53,11 @@ type Servidor struct {
 	cfg  Config
 	alm  *almacen.Almacen
 	desp *despacho
+	trab *trabajos
 	fin  chan struct{}
 	wg   sync.WaitGroup
+
+	hayTrabajo chan struct{} // despierta al planificador
 
 	// mu protege escuchas, conexiones y mainservers.
 	mu          sync.Mutex
@@ -73,8 +76,12 @@ func Nuevo(cfg Config) (*Servidor, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Servidor{cfg: cfg, alm: alm, desp: nuevoDespacho(cfg, alm), fin: make(chan struct{}),
-		conexiones: map[*conexion]bool{}, mainservers: map[*conexion]string{}}
+	trab, err := abrirTrabajos(cfg.Datos, alm)
+	if err != nil {
+		return nil, err
+	}
+	s := &Servidor{cfg: cfg, alm: alm, desp: nuevoDespacho(cfg, alm), trab: trab, fin: make(chan struct{}),
+		hayTrabajo: make(chan struct{}, 1), conexiones: map[*conexion]bool{}, mainservers: map[*conexion]string{}}
 	return s, nil
 }
 
@@ -94,6 +101,7 @@ func (s *Servidor) Iniciar() error {
 		}
 	}
 	s.lanzar(s.mantener)
+	s.lanzar(s.planificar)
 	log.Printf("controller %s: MainServer en %s, workers en %s", s.cfg.Id, s.DirMS(), s.DirWorkers())
 	return nil
 }
@@ -266,6 +274,21 @@ func (s *Servidor) tramaMainServer(k *conexion, quien *string, tipo uint8, carga
 			return err
 		}
 		s.desp.embed(k, reqId, sha, recortes)
+	case cable.Train:
+		reqId, jobId, cuerpo := l.U64(), l.U64(), l.Bytes()
+		if err := l.Fin(); err != nil {
+			return err
+		}
+		s.mu.Lock()
+		corrida := s.mainservers[k]
+		s.mu.Unlock()
+		// Las 4 instancias envían el mismo TRAIN: crear descarta los repetidos por su clave.
+		t, err := s.trab.crear(clave{corrida, jobId}, cuerpo)
+		if err != nil {
+			return err
+		}
+		k.enviar(cable.TrainAck, new(cable.Escritor).U64(reqId).U64(jobId).U8(t.Estado))
+		s.despertarPlanificador()
 	case cable.AIStatusReq:
 		reqId := l.U64()
 		if err := l.Fin(); err != nil {
@@ -300,15 +323,13 @@ func (s *Servidor) enviarModelo(k *conexion, reqId uint64, sha cable.Sha, tipo u
 	}
 }
 
-// aMainServers envía un aviso sin reqId a todos los MainServer de esa corrida ("" = a todos).
-func (s *Servidor) aMainServers(corrida string, tipo uint8, e *cable.Escritor) {
+// aMainServers envía un aviso sin reqId a todos los MainServer conectados.
+func (s *Servidor) aMainServers(tipo uint8, e *cable.Escritor) {
 	t := cable.Codificar(tipo, e.Carga())
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for k, c := range s.mainservers {
-		if corrida == "" || c == corrida {
-			k.enviarTrama(t)
-		}
+	for k := range s.mainservers {
+		k.enviarTrama(t)
 	}
 }
 
@@ -392,6 +413,8 @@ func (s *Servidor) tramaWorker(w *worker, tipo uint8, l *cable.Lector, carga []b
 		s.desp.cargado(w, sha, ok == 1)
 	case cable.WResultEmbed:
 		return s.desp.resultadoEmbed(w, l)
+	case cable.WResultGrad:
+		return s.desp.resultadoGrad(w, carga)
 	case cable.Error:
 		codigo, id, msg := l.U16(), l.U64(), l.Str()
 		if err := l.Fin(); err != nil {
@@ -414,3 +437,6 @@ func (s *Servidor) latir(k *conexion) {
 		}
 	}
 }
+
+// meToca dice si este controller debe entrenar el trabajo.
+func (s *Servidor) meToca(t trabajo) bool { return true }

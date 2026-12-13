@@ -221,6 +221,9 @@ func (l *Lector) Vec() []float32 {
 	return v
 }
 
+// Crudo devuelve n bytes sin largo delante (archivos que superan una trama).
+func (l *Lector) Crudo(n int) []byte { return l.tomar(n) }
+
 // Restantes son los bytes sin leer.
 func (l *Lector) Restantes() int { return len(l.b) }
 
