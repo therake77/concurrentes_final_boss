@@ -26,6 +26,8 @@ class Modelo {
   void agregarSinIniciar(std::unique_ptr<Capa> capa);
 
   Matriz adelante(const Matriz& entrada);
+  // Inferencia hasta la capa `ultima` inclusive (capaSalida de CUBW v2): las capas siguientes no se calculan.
+  Matriz adelanteHasta(const Matriz& entrada, int ultima);
   Matriz atras(const Matriz& gradSalida);
   void ceroGrad();
   void acumularGrad();

@@ -27,6 +27,15 @@ Matriz Modelo::adelante(const Matriz& entrada) {
   return x;
 }
 
+Matriz Modelo::adelanteHasta(const Matriz& entrada, int ultima) {
+  if (ultima < 0 || static_cast<std::size_t>(ultima) >= capas_.size()) {
+    throw std::invalid_argument("adelanteHasta: capa fuera de rango");
+  }
+  Matriz x = entrada;
+  for (int i = 0; i <= ultima; i++) x = capas_[static_cast<std::size_t>(i)]->adelante(x);
+  return x;
+}
+
 Matriz Modelo::atras(const Matriz& gradSalida) {
   Matriz g = gradSalida;
   for (auto it = capas_.rbegin(); it != capas_.rend(); ++it) g = (*it)->atras(g);
