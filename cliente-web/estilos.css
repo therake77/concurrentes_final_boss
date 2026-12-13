@@ -1,0 +1,401 @@
+:root {
+  --fondo: #f4f6f8;
+  --superficie: #ffffff;
+  --superficie-2: #eef1f4;
+  --borde: #d8dee5;
+  --texto: #18202a;
+  --texto-2: #566372;
+  --acento: #0f766e;
+  --acento-texto: #ffffff;
+  --ok: #1a9d5c;
+  --espera: #d98a0b;
+  --desconocido-fondo: #fdf0d5;
+  --desconocido-texto: #7a4b00;
+  --foco: #1d6fd6;
+  --sombra: 0 1px 2px rgba(16, 24, 40, 0.08), 0 4px 16px rgba(16, 24, 40, 0.06);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0f141a;
+    --superficie: #171e26;
+    --superficie-2: #1e2731;
+    --borde: #2b3744;
+    --texto: #e6ebf0;
+    --texto-2: #98a6b5;
+    --acento: #2dd4bf;
+    --acento-texto: #06231f;
+    --ok: #38d487;
+    --espera: #f0a93a;
+    --desconocido-fondo: #3a2c10;
+    --desconocido-texto: #f6c978;
+    --foco: #6aa9ff;
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--fondo);
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+h2 {
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+}
+
+code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.9em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.estado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  color: var(--texto-2);
+}
+
+.estado span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.punto.ok {
+  background: var(--ok);
+}
+
+.punto.espera {
+  background: var(--espera);
+  animation: pulso 1.2s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+button {
+  font: inherit;
+  color: var(--texto);
+  background: var(--superficie-2);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--acento);
+}
+
+.falla {
+  margin: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--desconocido-fondo);
+  color: var(--desconocido-texto);
+}
+
+.contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  padding: 16px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.principal,
+.lateral section {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+  padding: 16px;
+}
+
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-self: start;
+}
+
+.cuenta {
+  color: var(--texto-2);
+  font-weight: 400;
+}
+
+.tabla-marco {
+  overflow-x: auto;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th {
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--texto-2);
+  background: var(--superficie-2);
+  padding: 8px 12px;
+  position: sticky;
+  top: 0;
+}
+
+.tabla td {
+  padding: 8px 12px;
+  border-top: 1px solid var(--borde);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.fila {
+  cursor: pointer;
+}
+
+.fila:hover,
+.fila:focus-visible {
+  background: var(--superficie-2);
+}
+
+.miniatura {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--superficie-2);
+  display: grid;
+  place-items: center;
+  color: var(--texto-2);
+}
+
+.miniatura img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.miniatura.cargando {
+  animation: pulso 1.2s ease-in-out infinite;
+}
+
+.celda-persona {
+  min-width: 140px;
+}
+
+.celda-persona .nombre {
+  font-weight: 600;
+}
+
+.celda-persona small {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.78rem;
+}
+
+.etiqueta.desconocido {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--desconocido-fondo);
+  color: var(--desconocido-texto);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.celda-fecha,
+.celda-hora {
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-2);
+}
+
+.vacio {
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--texto-2);
+}
+
+.pista {
+  margin: 10px 0 0;
+  color: var(--texto-2);
+  font-size: 0.85rem;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.datos dt {
+  color: var(--texto-2);
+}
+
+.datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lista {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.lista.manuales {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.manuales .indice {
+  color: var(--texto-2);
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tenue {
+  color: var(--texto-2);
+  font-size: 0.85rem;
+}
+
+.vista {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--texto);
+  max-width: min(1180px, 100vw - 24px);
+  width: 100%;
+}
+
+.vista::backdrop {
+  background: rgba(8, 12, 16, 0.7);
+}
+
+.tarjeta {
+  position: relative;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.tarjeta canvas {
+  max-width: 100%;
+  border-radius: 8px;
+  background: #000;
+}
+
+.cerrar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+  z-index: 1;
+}
+
+.mensaje-vista {
+  margin: 48px 0;
+  color: var(--texto-2);
+}
+
+.detalle {
+  justify-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+}
+
+.detalle div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.detalle dt {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 860px) {
+  .contenido {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 16px;
+  }
+
+  .lateral {
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .punto.espera,
+  .miniatura.cargando {
+    animation: none;
+  }
+}

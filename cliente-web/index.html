@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vigilante</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Vigilante</h1>
+    <div class="estado" role="status" aria-live="polite">
+      <span id="punto" class="punto espera" aria-hidden="true"></span>
+      <span id="estado-texto">Conectando…</span>
+    </div>
+    <button id="recargar" type="button" title="Vuelve a cargar el catálogo y el historial reciente">Recargar</button>
+  </header>
+
+  <p id="falla" class="falla" role="alert" hidden></p>
+
+  <main class="contenido">
+    <section class="principal" aria-labelledby="titulo-tabla">
+      <h2 id="titulo-tabla">Detecciones <span class="cuenta">(<span id="contador">0</span>)</span></h2>
+      <div class="tabla-marco">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Rostro</th>
+              <th scope="col">Persona</th>
+              <th scope="col">Cámara</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Hora</th>
+            </tr>
+          </thead>
+          <tbody id="filas"></tbody>
+        </table>
+        <p id="vacio" class="vacio">Esperando detecciones… Cuando una cámara reconozca un rostro aparecerá aquí.</p>
+      </div>
+      <p class="pista">Haz clic en una fila para ver el frame completo con el rostro marcado.</p>
+    </section>
+
+    <aside class="lateral" aria-label="Estado y catálogo">
+      <section>
+        <h2>Conexión</h2>
+        <dl id="estado-datos" class="datos"></dl>
+        <p class="tenue">Cliente <code id="id-cliente">—</code></p>
+      </section>
+      <section>
+        <h2>Cámaras</h2>
+        <ul id="camaras" class="lista"></ul>
+      </section>
+      <section>
+        <h2>Personas</h2>
+        <ul id="personas" class="lista"></ul>
+      </section>
+      <section>
+        <h2>Registros manuales</h2>
+        <ul id="manuales" class="lista manuales"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="vista" class="vista" aria-label="Frame ampliado">
+    <div class="tarjeta">
+      <button id="cerrar-vista" type="button" class="cerrar" aria-label="Cerrar">×</button>
+      <p id="mensaje-vista" class="mensaje-vista">Cargando el frame…</p>
+      <canvas id="lienzo" hidden></canvas>
+      <dl id="detalle" class="datos detalle"></dl>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/principal.js"></script>
+</body>
+</html>
