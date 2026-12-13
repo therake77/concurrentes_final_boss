@@ -380,9 +380,12 @@ modelos se corroboran con PyTorch (D-23) sobre los datasets de D-33: arquitectur
 puntuación mínima del detector y superposición del NMS. Los que dependen del video (muestreo, filtro temporal,
 confirmación) se ajustan en la Fase 2 con las cámaras.
 
-**Puntuación mínima del detector (13 dic):** 0,85–0,9, acordada por el equipo con las mediciones del modelo del
-8 dic (`detector-rust/ALGORITMO.md` §9): con 0,86 encuentra el 68 % de las caras con 0,50 falsos positivos por
-imagen; con 0,9, el 65,5 % con 0,36. Reemplaza el 0,5–0,8 de partida. Falta corroborarla con nuestras cámaras.
+**Puntuación mínima del detector (13 dic):** 0,85–0,9, acordada por el equipo. Reemplaza el 0,5–0,8 de partida.
+Medida con el modelo entrenado el 13 dic con `ronda-completa.sh` (arquitectura de partida de `ALGORITMO.md` §9,
+dos rondas con minería de falsos positivos), sobre 500 imágenes de validación de WIDER FACE escaladas a 640×480
+con 1 a 5 caras: con 0,877 encuentra el 69 % de las caras con 0,20 falsos positivos por imagen; con 0,9, el 68 %
+con 0,16; con 0,8, el 73 % con 0,41. Las cifras del "modelo del 8 dic" de `ALGORITMO.md` §9 no tienen respaldo
+(no hay archivo de ese modelo). Falta corroborarla con nuestras cámaras.
 
 ## D-36. Monitores (P-16, 7 dic)
 
