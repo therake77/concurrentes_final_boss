@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -14,7 +16,7 @@ import java.util.concurrent.atomic.AtomicLong;
  *
  * <p>El monitor lee copias inmutables y nunca frena el pipeline. <b>Candados:</b> el último frame de cada cámara es
  * una referencia en un mapa concurrente; los contadores son atómicos; las latencias de cada cámara tienen su propio
- * candado (el de {@link Latencias}).
+ * candado (el de {@link Latencias}); las muestras de latencia para el CSV van en una cola concurrente acotada.
  */
 public final class VistaCamaras {
   /** Una caja para dibujar: {@code personaId} 0 = desconocido; {@code evento} si produjo una detección. */
@@ -69,7 +71,15 @@ public final class VistaCamaras {
     }
   }
 
+  /** Una latencia frame → commit: {@code horaMs} es la hora del commit. */
+  public record Muestra(long horaMs, int camara, long latenciaMs) {}
+
+  /** Tope de muestras sin escribir (si el CSV no se escribe, se descartan las nuevas). */
+  static final int MAX_MUESTRAS = 200_000;
+
   private final Map<Integer, Fotograma> ultimos = new ConcurrentHashMap<>();
+  private final ConcurrentLinkedQueue<Muestra> muestras = new ConcurrentLinkedQueue<>();
+  private final AtomicInteger pendientes = new AtomicInteger();
   private final Map<Integer, Contadores> contadores = new ConcurrentHashMap<>();
 
   public void publicar(Fotograma f) {
@@ -88,6 +98,26 @@ public final class VistaCamaras {
   /** Últimos frames, por cámara. */
   public List<Fotograma> fotogramas() {
     return new ArrayList<>(new TreeMap<>(ultimos).values());
+  }
+
+  /** Registra la latencia de una DETECTION confirmada: para el p50/p99 del monitor y para el CSV (D-31). */
+  public void latencia(int camara, long horaCommitMs, long ms) {
+    contadores(camara).latencias.agregar(ms);
+    if (pendientes.incrementAndGet() <= MAX_MUESTRAS) {
+      muestras.add(new Muestra(horaCommitMs, camara, ms));
+    } else {
+      pendientes.decrementAndGet();
+    }
+  }
+
+  /** Saca las muestras pendientes, en orden de llegada. */
+  public List<Muestra> sacarMuestras() {
+    List<Muestra> r = new ArrayList<>();
+    for (Muestra m; (m = muestras.poll()) != null; ) {
+      pendientes.decrementAndGet();
+      r.add(m);
+    }
+    return r;
   }
 
   public Map<Integer, Contadores> todosLosContadores() {

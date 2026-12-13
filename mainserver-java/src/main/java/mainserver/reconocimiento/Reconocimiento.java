@@ -181,7 +181,8 @@ public final class Reconocimiento implements DestinoFrames {
         .whenComplete((resultado, err) -> {
           if (err == null && resultado == 0) {
             cont.confirmadas.incrementAndGet();
-            cont.latencias.agregar(System.currentTimeMillis() - horaMs);
+            long ahora = System.currentTimeMillis();
+            vista.latencia(camara, ahora, ahora - horaMs);
           } else {
             cont.fallidas.incrementAndGet();
             System.err.println("camaras: DETECTION de la cámara " + camara + " no se registró: "

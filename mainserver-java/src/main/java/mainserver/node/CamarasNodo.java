@@ -39,7 +39,9 @@ import mainserver.reconocimiento.VistaCamaras;
  *   <li><b>Salud del módulo (D-26):</b> {@link #sano()} es falso si la biblioteca del detector no carga; entonces
  *       {@link Latidos} propone {@code INSTANCE_DOWN} con motivo 2 y las cámaras pasan a otra instancia.
  *   <li><b>Métricas (D-31):</b> cada {@code metricasMs} agrega una línea por cámara a
- *       {@code <data>/<corrida>/metricas-<id>.csv}.
+ *       {@code <data>/<corrida>/metricas-<id>.csv} (contadores acumulados desde que la cámara es de esta
+ *       instancia; p50/p99 de las últimas 4096 latencias) y cada latencia frame → commit a
+ *       {@code latencias-<id>.csv}, para cortarlas por ventana en {@code bench/barrido}.
  * </ul>
  *
  * <p><b>Hilos:</b> {@code camaras-nodo} (daemon) para la reasignación y las métricas, además de los del módulo de
@@ -62,6 +64,7 @@ final class CamarasNodo implements AutoCloseable, Reconocimiento.Estado {
     private volatile Galeria galeria = Galeria.VACIA;
     private volatile byte[] shaDetector;
     private BufferedWriter metricas;
+    private BufferedWriter latencias;
 
     CamarasNodo(Node node, ParametrosCamaras pc, Reconocimiento.Parametros rp, Reconocimiento.Servicios servicios,
             ModelosDetector modelos, long reasignarMs, long metricasMs) {
@@ -198,6 +201,18 @@ final class CamarasNodo implements AutoCloseable, Reconocimiento.Estado {
                         c.latencias.percentil(0.99), cpu, heap));
             }
             metricas.flush();
+            List<VistaCamaras.Muestra> ms = reconocimiento.vista().sacarMuestras();
+            if (latencias == null) {
+                Path f = node.dataDir.resolve(node.run).resolve("latencias-" + node.self + ".csv");
+                boolean nuevo = !Files.exists(f);
+                latencias = Files.newBufferedWriter(f, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
+                        StandardOpenOption.APPEND);
+                if (nuevo) latencias.write("horaCommitMs,instancia,camara,latenciaMs\n");
+            }
+            for (VistaCamaras.Muestra m : ms) {
+                latencias.write(m.horaMs() + "," + node.self + "," + m.camara() + "," + m.latenciaMs() + "\n");
+            }
+            latencias.flush();
         } catch (IOException | RuntimeException e) {
             Node.log("camaras: no se pudieron escribir las métricas: " + e);
         }
