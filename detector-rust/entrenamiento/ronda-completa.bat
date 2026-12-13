@@ -3,7 +3,8 @@ rem Entrenamiento completo del detector (D-33): ronda 1, mineria de falsos posit
 rem
 rem   ronda-completa.bat <carpeta de datos externa> <carpeta de salida> ["arquitectura"]
 rem
-rem La carpeta externa tiene datasets\, descargas\wider\ y validacion\particion.json (ver ronda-completa.sh).
+rem La carpeta externa tiene datasets\, descargas\wider\ y validacion\particion.json (los datasets y la particion
+rem los escribe compilar.bat preparar; ver ronda-completa.sh).
 rem Variables: EPOCAS (30), HILOS (8), SEMILLA (1).
 setlocal
 if "%~2"=="" (

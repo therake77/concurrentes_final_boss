@@ -3,14 +3,15 @@
 #
 #   ./ronda-completa.sh <carpeta de datos externa> <carpeta de salida> [arquitectura]
 #
-# La carpeta externa (fuera del repositorio; WIDER FACE no se redistribuye) debe tener:
+# La carpeta externa (fuera del repositorio; WIDER FACE no se redistribuye) debe tener los datasets que escribe
+# ./compilar.sh preparar <anotaciones> <WIDER_train/images> <carpeta externa>:
 #   datasets/det-entrenamiento.cubs  datasets/det-validacion.cubs
 #   descargas/wider/WIDER_train/images/  descargas/wider/wider_face_split/wider_face_train_bbx_gt.txt
 #   validacion/particion.json   (listas "entrenamiento" y "validacion" de nombres de imagen)
 # Variables: EPOCAS (30), HILOS (8), SEMILLA (1).
 set -euo pipefail
 if [ $# -lt 2 ]; then
-  sed -n '2,10p' "$0"
+  sed -n '2,11p' "$0"
   exit 2
 fi
 DATOS=$(cd "$1" && pwd)

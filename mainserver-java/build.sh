@@ -2,7 +2,7 @@
 # Compila y prueba mainserver-java solo con el JDK (sin Gradle ni Maven ni librerías externas).
 # Basado en LP1-java/build.sh de Dog Messenger.
 #   ./build.sh            compila a build/classes
-#   ./build.sh test       compila y corre todas las pruebas
+#   ./build.sh test       compila y corre todas las pruebas (DetectorTests necesita DETECTOR_LIB=<ruta de la biblioteca>)
 #   ./build.sh run <Clase> [args]   corre una clase
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -24,9 +24,9 @@ case "${1:-build}" in
   test)
     javac --release 17 -encoding UTF-8 -cp "$OUT" -d "$TOUT" $(test_sources)
     status=0
-    for suite in mainserver.AllTests mainserver.nodo.NodoTests mainserver.pasarela.PasarelaTests mainserver.camaras.CamarasTests; do
+    for suite in mainserver.AllTests mainserver.nodo.NodoTests mainserver.pasarela.PasarelaTests mainserver.camaras.CamarasTests mainserver.detector.DetectorTests; do
       echo "== $suite"
-      java -cp "$OUT$SEP$TOUT" "$suite" || status=1
+      java --enable-native-access=ALL-UNNAMED -cp "$OUT$SEP$TOUT" "$suite" || status=1
     done
     exit $status
     ;;

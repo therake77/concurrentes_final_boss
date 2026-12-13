@@ -138,10 +138,12 @@ LINEAR 64 → 2, LINEAR                  (capaSalida)
 
 Paso total 4. Cabecera: `caraMínPx` 40, `factorEscala` 1,25, `nmsIoU` 0,3.
 
-**Modelo entrenado el 8 dic** (misma cabecera, mismo paso total): `CONV 8 (3×3)` → `MAXPOOL 2` → `CONV 16 (3×3)` →
-`CONV 16 (3×3)` → `MAXPOOL 2` → `FLATTEN` → `LINEAR 32` → `LINEAR 2`, todas RELU salvo la última. En 300
-imágenes de validación de WIDER FACE a 640×480: con puntuación mínima 0,86 encuentra el 68 % de las caras con
-0,50 falsos positivos por imagen; con 0,9, el 65,5 % con 0,36. Falta medirlo con nuestras cámaras.
+**Modelo entrenado el 13 dic** (esta arquitectura, `c16k3,p2,c32k4,p2,f,l64,l2`, 41 346 parámetros): datasets
+de `entrenamiento/compilar.sh preparar` con semilla 42 y `entrenamiento/ronda-completa.sh` (30 épocas, semilla
+1, dos rondas con minería de falsos positivos). En 500 imágenes de validación de WIDER FACE a 640×480 con 1 a 5
+caras: con puntuación mínima 0,8 encuentra el 73 % de las caras con 0,41 falsos positivos por imagen; con 0,877,
+el 69 % con 0,20; con 0,9, el 68 % con 0,16 (D-35). Falta medirlo con nuestras cámaras. Las cifras que estaban
+aquí de un "modelo del 8 dic" no tenían respaldo (no hay archivo de ese modelo).
 
 ## 10. Datos de entrenamiento iguales a los de inferencia
 

@@ -351,8 +351,12 @@ Responde a "secuencial y también en paralelo distribuido… para optimizar el p
   integrantes del equipo con 20 fotos cada uno tomadas con la cámara web y pasadas por el detector (D-10).
 - Validación y umbral: 200 identidades distintas, 10 fotos cada una; 3 000 pares de la misma persona y 3 000 de
   personas distintas.
-- Recorte: cuadrado central de 128×128 de la imagen alineada (columnas 25 a 152, filas 50 a 177), reducido a
-  64×64 en gris. Aumentos al entrenar: espejo horizontal, desplazamiento de ±4 px, brillo ±15 %.
+- Recorte: el que entrega el detector (13 dic). Cada foto alineada pasa por el detector de producción y se usa su
+  recorte de 64×64 en gris (`interfaces.md` §6.3), el mismo que la red recibe de las cámaras; las fotos sin cara
+  detectada se descartan. Reemplaza el cuadrado fijo de 128×128 (columnas 25 a 152, filas 50 a 177), porque la
+  medición del encuadre (`bench/encuadre`, 500 fotos, umbral 0,86) mostró que el detector encuadra más amplio
+  (lado mediano 1,14 veces el de 128 y p90 1,45, con saltos del 25 % por la multiescala) y unos 8 px más abajo.
+  Aumentos al entrenar: espejo horizontal, desplazamiento de ±4 px, brillo ±15 %.
 
 **Detector: WIDER FACE (train).**
 - Positivos: caras de al menos 24 px de alto sin desenfoque fuerte, oclusión fuerte ni marca de inválida;
@@ -360,9 +364,12 @@ Responde a "secuencial y también en paralelo distribuido… para optimizar el p
 - Negativos: ventanas al azar de las mismas imágenes con superposición (IoU) < 0,3 con toda cara, 3 por
   positivo; más fondos de nuestras cámaras sin personas, y una ronda de minería de falsos positivos.
 
-**Preparación:** un script con uv fuera del repositorio (como D-23) lee los archivos descargados, recorta y
-escribe los datasets en formato CUBS (`interfaces.md` §7.5). El controller los importa y los guarda por SHA-256.
-La validación en PyTorch (D-23) usa los mismos archivos.
+**Preparación:** cada dataset se escribe en formato CUBS (`interfaces.md` §7.5). El controller los importa y los
+guarda por SHA-256. La validación en PyTorch (D-23) usa los mismos archivos.
+- Embeddings (13 dic): `bench/encuadre` (`encuadre.PrepararEmbeddings`, Java con el detector de producción por
+  JNI) elige las identidades con una semilla, corre el detector y escribe `emb-entrenamiento.cubs` (con las fotos
+  del equipo, si se pasan) y `emb-validacion.cubs`. Los pares los arma `bench/exactitud-n`.
+- Detector: sin cambios (`detector-rust/ALGORITMO.md` §10).
 
 **Licencias:** CelebA es solo para investigación no comercial y no se redistribuye: cada integrante lo descarga;
 no entra al repositorio ni al zip. Lo mismo con WIDER FACE.
@@ -379,6 +386,13 @@ Se aceptan los valores de partida de la tabla de P-15 (ahora en `arquitectura.md
 modelos se corroboran con PyTorch (D-23) sobre los datasets de D-33: arquitecturas, umbral de similitud,
 puntuación mínima del detector y superposición del NMS. Los que dependen del video (muestreo, filtro temporal,
 confirmación) se ajustan en la Fase 2 con las cámaras.
+
+**Puntuación mínima del detector (13 dic):** 0,85–0,9, acordada por el equipo. Reemplaza el 0,5–0,8 de partida.
+Medida con el modelo entrenado el 13 dic con `ronda-completa.sh` (arquitectura de partida de `ALGORITMO.md` §9,
+dos rondas con minería de falsos positivos), sobre 500 imágenes de validación de WIDER FACE escaladas a 640×480
+con 1 a 5 caras: con 0,877 encuentra el 69 % de las caras con 0,20 falsos positivos por imagen; con 0,9, el 68 %
+con 0,16; con 0,8, el 73 % con 0,41 (`ALGORITMO.md` §9, que antes citaba un "modelo del 8 dic" sin respaldo).
+Falta corroborarla con nuestras cámaras.
 
 ## D-36. Monitores (P-16, 7 dic)
 

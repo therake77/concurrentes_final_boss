@@ -2,7 +2,7 @@
 rem Entrenador del detector (solo JDK). Usa la referencia y el framework de clase de ..\referencia.
 rem   compilar.bat              compila a build\clases
 rem   compilar.bat pruebas      compila y corre las pruebas
-rem   compilar.bat entrenar ... ^| minar ... ^| evaluar ...   (ver cada clase para sus opciones)
+rem   compilar.bat preparar ... ^| entrenar ... ^| minar ... ^| evaluar ...   (ver cada clase para sus opciones)
 rem Las listas separadas por comas (arquitectura, umbrales) van entre comillas.
 setlocal
 cd /d "%~dp0"
@@ -30,10 +30,11 @@ if "%1"=="pruebas" (
   %JAVA% detector.entrenamiento.PruebasEntrenamiento
   exit /b
 )
+if "%1"=="preparar" set CLASE=Preparar& goto correr
 if "%1"=="entrenar" set CLASE=Entrenar& goto correr
 if "%1"=="minar" set CLASE=Minar& goto correr
 if "%1"=="evaluar" set CLASE=Evaluar& goto correr
-echo uso: %0 [compilar^|pruebas^|entrenar^|minar^|evaluar]
+echo uso: %0 [compilar^|pruebas^|preparar^|entrenar^|minar^|evaluar]
 exit /b 2
 
 :correr
