@@ -37,7 +37,7 @@ import mainserver.wire.WireWriter;
  *   <li>Se relanza y los 4 coinciden en el {@code hashHistorial} de {@code STATE_REQ}.</li>
  * </ol>
  *
- * <pre>./build.sh run mainserver.nodo.ClusterSmoke vr|tendermint</pre>
+ * <pre>./build.sh run mainserver.nodo.ClusterSmoke vr|tendermint|narwhal|hotstuff</pre>
  */
 public final class ClusterSmoke {
     private ClusterSmoke() {}
@@ -87,6 +87,10 @@ public final class ClusterSmoke {
         props.append("tendermint.timeout.prevote=150\ntendermint.timeout.prevote.delta=50\n");
         props.append("tendermint.timeout.precommit=150\ntendermint.timeout.precommit.delta=50\n");
         props.append("tendermint.catchup.interval=150\n");
+        props.append("narwhal.anchor.timeout=300\nnarwhal.round.grace=10\nnarwhal.sync.interval=200\n");
+        props.append("narwhal.fetch.interval=100\n");
+        props.append("hotstuff.timeout.view=600\nhotstuff.timeout.view.delta=200\n");
+        props.append("hotstuff.catchup.interval=150\n");
         Path cfgFile = dir.resolve("cluster.properties");
         Files.write(cfgFile, props.toString().getBytes(StandardCharsets.UTF_8));
         System.out.println("clúster " + alg + " en " + dir);
