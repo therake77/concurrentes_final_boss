@@ -187,7 +187,7 @@ cámaras → clientes. El agente de despliegue lo automatiza (D-17).
 | Modo de prueba sin filtro | Desactivado | D-15: activarlo solo para medir el consenso con cámaras |
 | Confirmación | 2 de los últimos 3 frames | Evita falsos positivos de un solo frame |
 | Desconocidos | Mismo filtro, agrupando por superposición de cajas en frames seguidos | No tienen id |
-| Detector | Puntuación 0,5–0,8; NMS con superposición 0,3 | Corroborar con PyTorch (D-35) y luego con video real |
+| Detector | Puntuación 0,85–0,9; NMS con superposición 0,3 | Modelo del 8 dic en WIDER FACE (validación): 0,86 → 68 % de caras y 0,50 falsos positivos por imagen; 0,9 → 65,5 % y 0,36 (D-35). Falta corroborarlo con video real |
 | Umbral de similitud | El de la calibración (D-23) | — |
 | Créditos por worker | 2 | Uno calculando y otro en tránsito |
 | Timeout de `EMBED` | 1 s; luego se reintenta en el otro controller | Perder algún frame antes que acumular retraso |

@@ -380,6 +380,10 @@ modelos se corroboran con PyTorch (D-23) sobre los datasets de D-33: arquitectur
 puntuación mínima del detector y superposición del NMS. Los que dependen del video (muestreo, filtro temporal,
 confirmación) se ajustan en la Fase 2 con las cámaras.
 
+**Puntuación mínima del detector (13 dic):** 0,85–0,9, acordada por el equipo con las mediciones del modelo del
+8 dic (`detector-rust/ALGORITMO.md` §9): con 0,86 encuentra el 68 % de las caras con 0,50 falsos positivos por
+imagen; con 0,9, el 65,5 % con 0,36. Reemplaza el 0,5–0,8 de partida. Falta corroborarla con nuestras cámaras.
+
 ## D-36. Monitores (P-16, 7 dic)
 
 Cada `MainServer` abre una ventana Swing (incluida en el JDK) con dos pestañas:
