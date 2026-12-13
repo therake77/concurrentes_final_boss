@@ -33,7 +33,7 @@ type Config struct {
 	Datos         string
 
 	ColaRecortes  int           // recortes en espera antes de responder BUSY
-	LoteEmbed     int           // recortes por tarea: un EMBED más grande se reparte entre workers
+	LoteEmbed     int           // recortes por tarea: un EMBED mayor se reparte entre workers y los chicos se juntan
 	PlazoEmbed    time.Duration // lo que espera el MainServer (interfaces.md §3)
 	PlazoTarea    time.Duration // task.timeout.ms: una tarea sin respuesta se da por perdida
 	PlazoDescarga time.Duration // sin pedidos en este tiempo, un modelo viejo se descarga

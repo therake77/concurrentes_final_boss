@@ -197,3 +197,25 @@ func TestGetModelYDescarga(t *testing.T) {
 		t.Error("debía soltar el viejo y conservar el más reciente")
 	}
 }
+
+func TestJuntaLosQueEsperan(t *testing.T) {
+	s := arrancar(t, configPrueba(t, "A"))
+	a, b := mainServer(t, s, "r1"), mainServer(t, s, "r1")
+	sha := modeloDe(t, s, 1)
+	w := nuevoWorker(t, s, "w1", 1)
+	esperarCarga(t, s, sha, 1)
+	w.demora.Store(int64(100 * time.Millisecond))
+	// Dos MainServer con los mismos reqId: el primero ocupa el crédito y los otros 20 recortes esperan.
+	for i := 0; i < 10; i++ {
+		a.embed(uint64(i+1), sha, byte(i))
+		b.embed(uint64(i+1), sha, byte(50+i))
+		time.Sleep(time.Millisecond)
+	}
+	for i := 0; i < 10; i++ {
+		comprobar(t, a.leer(cable.EmbedResult), uint64(i+1), sha, byte(i))
+		comprobar(t, b.leer(cable.EmbedResult), uint64(i+1), sha, byte(50+i))
+	}
+	if n := w.embeds.Load(); n > 4 {
+		t.Errorf("20 recortes en %d tareas", n)
+	}
+}

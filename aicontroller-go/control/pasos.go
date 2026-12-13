@@ -32,7 +32,7 @@ func (d *despacho) cerrarEntrenamiento(jobId uint64) {
 		}
 		w.grad = nil
 		for id, t := range w.enVuelo {
-			if t.pet == nil {
+			if t.trozos == nil {
 				delete(w.enVuelo, id)
 			}
 		}
@@ -111,7 +111,7 @@ func (d *despacho) resultadoGrad(w *worker, carga []byte) error {
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if t := w.enVuelo[id]; t == nil || t.pet != nil {
+	if t := w.enVuelo[id]; t == nil || t.trozos != nil {
 		return nil
 	}
 	if parte+1 >= total {

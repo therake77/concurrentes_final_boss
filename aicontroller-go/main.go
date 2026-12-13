@@ -61,7 +61,7 @@ func servir(args []string) error {
 	fs.StringVar(&c.Par, "par", "", "host:puerto del otro controller; basta con ponerlo en uno de los dos")
 	fs.DurationVar(&c.SilencioPar, "silencio-par", c.SilencioPar, "si el otro controller calla este tiempo, se adoptan sus entrenamientos")
 	fs.IntVar(&c.ColaRecortes, "cola", c.ColaRecortes, "recortes en espera antes de responder BUSY")
-	fs.IntVar(&c.LoteEmbed, "lote-embed", c.LoteEmbed, "recortes por tarea; un EMBED mayor se reparte entre workers")
+	fs.IntVar(&c.LoteEmbed, "lote-embed", c.LoteEmbed, "recortes por tarea: un EMBED mayor se reparte y los chicos que esperan se juntan")
 	fs.DurationVar(&c.PlazoTarea, "plazo-tarea", c.PlazoTarea, "una tarea sin respuesta en este tiempo se reenvía")
 	fs.DurationVar(&c.PlazoDescarga, "plazo-descarga", c.PlazoDescarga, "un modelo viejo sin pedidos en este tiempo se descarga")
 	fs.Parse(args)

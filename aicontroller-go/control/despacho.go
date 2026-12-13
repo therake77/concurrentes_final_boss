@@ -34,21 +34,25 @@ type worker struct {
 	vivo     bool
 }
 
-// tarea enviada o por enviar a un worker: parte de un EMBED, o un sublote de gradientes.
-type tarea struct {
-	id       uint64
+// trozo es una parte de un EMBED que espera en la cola.
+type trozo struct {
 	desde    time.Time // llegada del EMBED
-	enviada  time.Time
 	intentos int
-
 	pet      *peticion
 	ini      int // posición del primer recorte dentro de la petición
 	recortes [][]byte
+}
+
+// tarea enviada o por enviar a un worker: uno o más trozos del mismo modelo, o un sublote de gradientes.
+type tarea struct {
+	id      uint64
+	enviada time.Time
+	trozos  []*trozo // vacío en las de gradientes
 
 	tramas [][]byte // gradientes: pesos, si le hacen falta, y la tarea
 }
 
-// peticion es un EMBED de un MainServer, repartido en una o más tareas.
+// peticion es un EMBED de un MainServer, partido en uno o más trozos.
 type peticion struct {
 	con    *conexion
 	reqId  uint64
@@ -108,14 +112,13 @@ type despacho struct {
 	cfg Config
 	alm *almacen.Almacen
 
-	mu       sync.Mutex
-	workers  map[string]*worker
-	cola     []*tarea
-	enCola   int // recortes en cola
-	taskId   uint64
-	usados   map[cable.Sha]time.Time // último EMBED (o carga) de cada modelo
-	oyente   *buzon                  // del entrenamiento en curso; nil si no hay
-	atendido uint64                  // recortes respondidos, para el registro
+	mu      sync.Mutex
+	workers map[string]*worker
+	cola    []*trozo
+	enCola  int // recortes en cola
+	taskId  uint64
+	usados  map[cable.Sha]time.Time // último EMBED (o carga) de cada modelo
+	oyente  *buzon                  // del entrenamiento en curso; nil si no hay
 }
 
 func nuevoDespacho(cfg Config, alm *almacen.Almacen) *despacho {
@@ -180,9 +183,7 @@ func (d *despacho) baja_(w *worker) {
 	}
 	sort.Slice(ids, func(i, j int) bool { return ids[i] > ids[j] })
 	for _, id := range ids {
-		if t := w.enVuelo[id]; t.pet != nil {
-			d.reintentar(t, "el worker cayó")
-		}
+		d.reintentar(w.enVuelo[id], "el worker cayó")
 	}
 	w.enVuelo, w.grad = nil, nil
 	if d.oyente != nil {
@@ -285,7 +286,7 @@ func (d *despacho) embed(con *conexion, reqId uint64, sha cable.Sha, recortes []
 	p := &peticion{con: con, reqId: reqId, sha: sha, vec: make([][]float32, len(recortes)), faltan: len(recortes)}
 	for ini := 0; ini < len(recortes); ini += d.cfg.LoteEmbed {
 		fin := min(ini+d.cfg.LoteEmbed, len(recortes))
-		d.cola = append(d.cola, &tarea{id: d.siguiente(), desde: time.Now(), pet: p, ini: ini, recortes: recortes[ini:fin]})
+		d.cola = append(d.cola, &trozo{desde: time.Now(), pet: p, ini: ini, recortes: recortes[ini:fin]})
 	}
 	d.enCola += len(recortes)
 	d.repartir()
@@ -306,8 +307,14 @@ func (d *despacho) repartir() {
 			t.tramas = nil
 		}
 	}
+	if len(d.cola) == 0 {
+		return
+	}
 	quedan := d.cola[:0]
-	for _, t := range d.cola {
+	pendientes := d.cola
+	for len(pendientes) > 0 {
+		t := pendientes[0]
+		pendientes = pendientes[1:]
 		if t.pet.hecha {
 			d.enCola -= len(t.recortes)
 			continue
@@ -317,12 +324,26 @@ func (d *despacho) repartir() {
 			quedan = append(quedan, t)
 			continue
 		}
-		d.enCola -= len(t.recortes)
-		t.enviada = time.Now()
-		w.enVuelo[t.id] = t
-		e := new(cable.Escritor).U64(t.id).Sha(t.pet.sha).U16(uint16(len(t.recortes)))
-		for _, r := range t.recortes {
-			e.Bytes(r)
+		// Los recortes que esperan se juntan en una tarea (cada frame trae uno o dos), porque un worker los calcula en
+		// paralelo. Se toman los que tocan por crédito libre: así no se queda uno con todo y los demás sin nada.
+		k := &tarea{id: d.siguiente(), enviada: time.Now(), trozos: []*trozo{t}}
+		n, cupo := len(t.recortes), min(d.cfg.LoteEmbed, (d.enCola+d.libres(t.pet.sha)-1)/max(1, d.libres(t.pet.sha)))
+		for len(pendientes) > 0 && pendientes[0].pet.sha == t.pet.sha && n+len(pendientes[0].recortes) <= cupo {
+			if x := pendientes[0]; x.pet.hecha {
+				d.enCola -= len(x.recortes)
+			} else {
+				n += len(x.recortes)
+				k.trozos = append(k.trozos, x)
+			}
+			pendientes = pendientes[1:]
+		}
+		d.enCola -= n
+		w.enVuelo[k.id] = k
+		e := new(cable.Escritor).U64(k.id).Sha(t.pet.sha).U16(uint16(n))
+		for _, x := range k.trozos {
+			for _, r := range x.recortes {
+				e.Bytes(r)
+			}
 		}
 		w.con.enviar(cable.WTaskEmbed, e)
 	}
@@ -330,6 +351,17 @@ func (d *despacho) repartir() {
 		d.cola[i] = nil
 	}
 	d.cola = quedan
+}
+
+// libres son los créditos sin usar de los workers que tienen el modelo.
+func (d *despacho) libres(sha cable.Sha) int {
+	n := 0
+	for _, w := range d.workers {
+		if w.cargados[sha] {
+			n += max(0, w.credito-len(w.enVuelo)-len(w.grad))
+		}
+	}
+	return n
 }
 
 func (d *despacho) elegir(sha cable.Sha) *worker {
@@ -352,20 +384,23 @@ func (d *despacho) elegir(sha cable.Sha) *worker {
 	return mejor
 }
 
-// reintentar devuelve la tarea al principio de la cola, o termina la petición con ERROR.
+// reintentar devuelve los trozos de una tarea al principio de la cola, o termina sus peticiones con ERROR. La próxima
+// vez irán con otro taskId: si el worker anterior respondiera tarde, su resultado se descarta.
 func (d *despacho) reintentar(t *tarea, motivo string) {
-	if t.pet.hecha {
-		return
+	var vuelven []*trozo
+	for _, x := range t.trozos {
+		if x.pet.hecha {
+			continue
+		}
+		if x.intentos++; x.intentos >= intentosEmbed {
+			x.pet.hecha = true
+			x.pet.con.errorA(cable.CodInterno, x.pet.reqId, "no se pudo calcular: "+motivo)
+			continue
+		}
+		vuelven = append(vuelven, x)
+		d.enCola += len(x.recortes)
 	}
-	if t.intentos++; t.intentos >= intentosEmbed {
-		t.pet.hecha = true
-		t.pet.con.errorA(cable.CodInterno, t.pet.reqId, "no se pudo calcular: "+motivo)
-		return
-	}
-	// taskId nuevo: si el worker anterior respondiera tarde, su resultado se descarta.
-	t.id = d.siguiente()
-	d.cola = append([]*tarea{t}, d.cola...)
-	d.enCola += len(t.recortes)
+	d.cola = append(vuelven, d.cola...)
 }
 
 func (d *despacho) resultadoEmbed(w *worker, l *cable.Lector) error {
@@ -382,17 +417,29 @@ func (d *despacho) resultadoEmbed(w *worker, l *cable.Lector) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	t := w.enVuelo[id]
-	if t == nil || t.pet == nil {
+	if t == nil || t.trozos == nil {
 		return nil // repetido o de una tarea abandonada
 	}
 	delete(w.enVuelo, id)
-	if n != len(t.recortes) {
+	esperados := 0
+	for _, x := range t.trozos {
+		esperados += len(x.recortes)
+	}
+	if n != esperados {
 		d.reintentar(t, "respuesta incompleta")
-	} else if p := t.pet; !p.hecha {
-		copy(p.vec[t.ini:], vec)
-		if p.faltan -= n; p.faltan == 0 {
+		d.repartir()
+		return nil
+	}
+	for _, x := range t.trozos {
+		p := x.pet
+		suyos := vec[:len(x.recortes)]
+		vec = vec[len(x.recortes):]
+		if p.hecha {
+			continue
+		}
+		copy(p.vec[x.ini:], suyos)
+		if p.faltan -= len(suyos); p.faltan == 0 {
 			p.hecha = true
-			d.atendido += uint64(len(p.vec))
 			e := new(cable.Escritor).U64(p.reqId).Sha(p.sha).U16(uint16(len(p.vec)))
 			for _, v := range p.vec {
 				e.Vec(v)
@@ -414,14 +461,15 @@ func (d *despacho) errorWorker(w *worker, codigo uint16, id uint64, msg string) 
 	}
 	delete(w.enVuelo, id)
 	log.Printf("workers: %s respondió ERROR %d: %s", w.id, codigo, msg)
-	if t.pet == nil {
+	if t.trozos == nil {
 		if d.oyente != nil {
 			d.oyente.poner(eventoGrad{taskId: id, w: w, codigo: codigo, msg: msg})
 		}
 	} else {
 		if codigo == cable.CodNoEncontrado { // ya no tiene el modelo
-			delete(w.cargados, t.pet.sha)
-			d.cargar(w, t.pet.sha)
+			sha := t.trozos[0].pet.sha
+			delete(w.cargados, sha)
+			d.cargar(w, sha)
 		}
 		d.reintentar(t, msg)
 	}
@@ -444,10 +492,12 @@ func (d *despacho) revisar(ahora time.Time) {
 	d.cola = quedan
 	for _, w := range d.workers {
 		for id, t := range w.enVuelo {
-			if t.pet != nil && ahora.Sub(t.enviada) > d.cfg.PlazoTarea {
+			if t.trozos != nil && ahora.Sub(t.enviada) > d.cfg.PlazoTarea {
 				log.Printf("workers: %s no respondió la tarea %d en %v", w.id, id, d.cfg.PlazoTarea)
 				delete(w.enVuelo, id)
-				t.pet.hecha = true
+				for _, x := range t.trozos {
+					x.pet.hecha = true
+				}
 			}
 		}
 	}
