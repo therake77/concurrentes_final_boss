@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="947" viewBox="0 0 900 947" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Narwhal: autor del ancla caído y la ola siguiente ordena la historia</title>
+  <desc id="d">Diagrama del DAG de Narwhal con el nodo 1 caido. Sin su vertice ancla en la ronda 2 los nodos vivos esperan el plazo del ancla y siguen con tres vertices por ronda. La ronda 3 no confirma nada. El ancla de la ronda 4, de otro autor, recibe tres votos en la ronda 5, se confirma y su historia causal ordena todo lo anterior.</desc>
+  <defs>
+    <marker id="m546e7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#546e7a"/></marker>
+    <marker id="m2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="mef6c00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ef6c00"/></marker>
+    <marker id="m1565c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker>
+    <marker id="mc62828" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="m6a1b9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6a1b9a"/></marker>
+    <marker id="s1565c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker>
+    <marker id="sef6c00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ef6c00"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="947" fill="#ffffff"/>
+<line x1="85" y1="108" x2="85" y2="793.0" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="265" y1="108" x2="265" y2="793.0" stroke="#bdbdbd" stroke-width="1.4" stroke-dasharray="3 5"/>
+<line x1="445" y1="108" x2="445" y2="793.0" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="625" y1="108" x2="625" y2="793.0" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="805" y1="108" x2="805" y2="793.0" stroke="#b0bec5" stroke-width="1.6"/>
+<text x="450" y="28" font-size="19" text-anchor="middle" font-weight="bold" fill="#212121">Narwhal: autor del ancla caído y la ola siguiente ordena la historia</text>
+<text x="450" y="48" font-size="12.5" text-anchor="middle" fill="#455a64">n = 4, q = 3 · el nodo 1 (autor del ancla de la ronda 2) está caído · quedan 3 = q: cada ronda necesita a los tres</text>
+<rect x="20" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="85" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Cliente</text>
+<text x="85" y="98" font-size="11.5" text-anchor="middle" fill="#455a64">Android / web</text>
+<rect x="200" y="62" width="130" height="46" rx="6" fill="#eeeeee" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="265" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#757575">Nodo 1</text>
+<text x="265" y="98" font-size="11.5" text-anchor="middle" fill="#455a64">caído (autor del ancla 2)</text>
+<rect x="380" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="445" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Nodo 2</text>
+<rect x="560" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="625" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Nodo 3</text>
+<rect x="740" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="805" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Nodo 4</text>
+<line x1="10" y1="132" x2="890" y2="132" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<line x1="10" y1="272" x2="890" y2="272" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<line x1="10" y1="411.0" x2="890" y2="411.0" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<line x1="10" y1="519.0" x2="890" y2="519.0" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<line x1="10" y1="627.0" x2="890" y2="627.0" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<line x1="445" y1="295" x2="445" y2="223" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="445" y1="295" x2="625" y2="223" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="445" y1="295" x2="805" y2="223" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="295" x2="445" y2="223" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="295" x2="625" y2="223" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="295" x2="805" y2="223" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="295" x2="445" y2="223" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="295" x2="625" y2="223" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="295" x2="805" y2="223" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="445" y1="434.0" x2="445" y2="331" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="445" y1="434.0" x2="625" y2="331" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="445" y1="434.0" x2="805" y2="331" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="434.0" x2="445" y2="331" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="434.0" x2="625" y2="331" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="434.0" x2="805" y2="331" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="434.0" x2="445" y2="331" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="434.0" x2="625" y2="331" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="434.0" x2="805" y2="331" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="445" y1="542.0" x2="445" y2="470.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="445" y1="542.0" x2="625" y2="470.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="445" y1="542.0" x2="805" y2="470.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="542.0" x2="445" y2="470.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="542.0" x2="625" y2="470.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="542.0" x2="805" y2="470.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="542.0" x2="445" y2="470.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="542.0" x2="625" y2="470.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="542.0" x2="805" y2="470.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="445" y1="650.0" x2="445" y2="578.0" stroke="#ef6c00" stroke-width="2.2" marker-end="url(#sef6c00)"/>
+<line x1="445" y1="650.0" x2="625" y2="578.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="445" y1="650.0" x2="805" y2="578.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="650.0" x2="445" y2="578.0" stroke="#ef6c00" stroke-width="2.2" marker-end="url(#sef6c00)"/>
+<line x1="625" y1="650.0" x2="625" y2="578.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="625" y1="650.0" x2="805" y2="578.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="650.0" x2="445" y2="578.0" stroke="#ef6c00" stroke-width="2.2" marker-end="url(#sef6c00)"/>
+<line x1="805" y1="650.0" x2="625" y2="578.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<line x1="805" y1="650.0" x2="805" y2="578.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.1" marker-end="url(#s1565c0)"/>
+<text x="12" y="127" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">1 · Ronda 1: el nodo 1 (autor del ancla de la ronda 2) está caído; vértices de los 3 nodos vivos</text>
+<text x="12" y="127" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">1 · Ronda 1: el nodo 1 (autor del ancla de la ronda 2) está caído; vértices de los 3 nodos vivos</text>
+<line x1="85" y1="153" x2="445" y2="167" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="160" y="147" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">SUBMIT(entrada) al nodo 2</text>
+<text x="160" y="147" font-size="13" text-anchor="start" font-weight="bold" fill="#546e7a">SUBMIT(entrada) al nodo 2</text>
+<line x1="254" y1="194" x2="276" y2="216" stroke="#212121" stroke-width="3.5"/>
+<line x1="254" y1="216" x2="276" y2="194" stroke="#212121" stroke-width="3.5"/>
+<text x="287" y="209" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">caído</text>
+<text x="287" y="209" font-size="12.5" text-anchor="start" font-weight="bold" fill="#212121">caído</text>
+<rect x="403" y="187" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="445" y="203" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v1.2</text>
+<text x="445" y="217" font-size="11.5" text-anchor="middle" fill="#455a64">1 entrada</text>
+<circle cx="487" cy="187" r="9" fill="#2e7d32"/>
+<text x="487" y="191" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<rect x="583" y="187" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="625" y="203" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v1.3</text>
+<text x="625" y="217" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<circle cx="667" cy="187" r="9" fill="#2e7d32"/>
+<text x="667" y="191" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<rect x="763" y="187" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="805" y="203" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v1.4</text>
+<text x="805" y="217" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<circle cx="847" cy="187" r="9" fill="#2e7d32"/>
+<text x="847" y="191" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<text x="85" y="209" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">ronda 1</text>
+<text x="85" y="209" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#607d8b">ronda 1</text>
+<text x="12" y="267" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">2 · Ronda 2 (ancla de la ola 1: autor = nodo 1, caído): los 3 vivos esperan el ancla y no llega</text>
+<text x="12" y="267" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">2 · Ronda 2 (ancla de la ola 1: autor = nodo 1, caído): los 3 vivos esperan el ancla y no llega</text>
+<rect x="223" y="295" width="84" height="36" rx="6" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="265" y="311" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#9e9e9e">v2.1</text>
+<text x="265" y="325" font-size="11.5" text-anchor="middle" fill="#757575">no existe</text>
+<rect x="403" y="295" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="445" y="311" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v2.2</text>
+<text x="445" y="325" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<circle cx="487" cy="295" r="9" fill="#2e7d32"/>
+<text x="487" y="299" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<rect x="583" y="295" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="625" y="311" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v2.3</text>
+<text x="625" y="325" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<circle cx="667" cy="295" r="9" fill="#2e7d32"/>
+<text x="667" y="299" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<rect x="763" y="295" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="805" y="311" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v2.4</text>
+<text x="805" y="325" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<circle cx="847" cy="295" r="9" fill="#2e7d32"/>
+<text x="847" y="299" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<text x="85" y="317" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">ronda 2</text>
+<text x="85" y="317" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#607d8b">ronda 2</text>
+<rect x="205" y="341" width="640" height="45.0" rx="5" fill="#ffebee" stroke="#c62828" stroke-width="1.2"/>
+<text x="525.0" y="356.0" font-size="12" text-anchor="middle" fill="#212121">vence narwhal.anchor.timeout (1000 ms) sin ver v2.1: se crea la ronda 3 con los q = 3 vértices que hay</text>
+<text x="525.0" y="371.5" font-size="12" text-anchor="middle" fill="#212121">sospecha: tras narwhal.suspect.rounds = 4 rondas sin vértices suyos, ya no se espera a ese autor</text>
+<text x="12" y="406.0" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">3 · Ronda 3 (votos de una ancla que no existe): no se confirma nada</text>
+<text x="12" y="406.0" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">3 · Ronda 3 (votos de una ancla que no existe): no se confirma nada</text>
+<rect x="403" y="434.0" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="445" y="450.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v3.2</text>
+<text x="445" y="464.0" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<circle cx="487" cy="434.0" r="9" fill="#2e7d32"/>
+<text x="487" y="438.0" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<rect x="583" y="434.0" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="625" y="450.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v3.3</text>
+<text x="625" y="464.0" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<circle cx="667" cy="434.0" r="9" fill="#2e7d32"/>
+<text x="667" y="438.0" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<rect x="763" y="434.0" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="805" y="450.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v3.4</text>
+<text x="805" y="464.0" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<circle cx="847" cy="434.0" r="9" fill="#2e7d32"/>
+<text x="847" y="438.0" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<text x="85" y="456.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">ronda 3</text>
+<text x="85" y="456.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#607d8b">ronda 3</text>
+<text x="12" y="514.0" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">4 · Ronda 4 (ancla de la ola 2: autor = nodo 2, vivo): llega enseguida, sin plazo largo</text>
+<text x="12" y="514.0" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">4 · Ronda 4 (ancla de la ola 2: autor = nodo 2, vivo): llega enseguida, sin plazo largo</text>
+<rect x="223" y="542.0" width="84" height="36" rx="6" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="265" y="558.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#9e9e9e">v4.1</text>
+<text x="265" y="572.0" font-size="11.5" text-anchor="middle" fill="#757575">sin vértices</text>
+<rect x="403" y="542.0" width="84" height="36" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="2.4"/>
+<text x="445" y="558.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v4.2</text>
+<text x="445" y="572.0" font-size="11.5" text-anchor="middle" fill="#455a64">ancla</text>
+<circle cx="487" cy="542.0" r="9" fill="#2e7d32"/>
+<text x="487" y="546.0" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">1</text>
+<rect x="583" y="542.0" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="625" y="558.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v4.3</text>
+<text x="625" y="572.0" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<rect x="763" y="542.0" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="805" y="558.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v4.4</text>
+<text x="805" y="572.0" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<text x="85" y="564.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">ronda 4</text>
+<text x="85" y="564.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#607d8b">ronda 4</text>
+<text x="12" y="622.0" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">5 · Ronda 5 (votos): los 3 vivos referencian el ancla v4.2</text>
+<text x="12" y="622.0" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">5 · Ronda 5 (votos): los 3 vivos referencian el ancla v4.2</text>
+<rect x="403" y="650.0" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="445" y="666.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v5.2</text>
+<text x="445" y="680.0" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<rect x="583" y="650.0" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="625" y="666.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v5.3</text>
+<text x="625" y="680.0" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<rect x="763" y="650.0" width="84" height="36" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="805" y="666.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#212121">v5.4</text>
+<text x="805" y="680.0" font-size="11.5" text-anchor="middle" fill="#455a64">vacío</text>
+<text x="85" y="672.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">ronda 5</text>
+<text x="85" y="672.0" font-size="12.5" text-anchor="middle" font-weight="bold" fill="#607d8b">ronda 5</text>
+<rect x="205" y="696.0" width="640" height="45.0" rx="5" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+<text x="525.0" y="711.0" font-size="12" text-anchor="middle" fill="#212121">v4.2 tiene 3 votos ≥ f + 1 = 2: confirmada. Su historia ordena todo lo anterior de los 3 vivos:</text>
+<text x="525.0" y="726.5" font-size="12" text-anchor="middle" fill="#212121">1.2 1.3 1.4 2.2 2.3 2.4 3.2 3.3 3.4 4.2 → la entrada (v1.2) queda en el índice 1</text>
+<line x1="445" y1="763.0" x2="85" y2="779.0" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="260" y="757.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">SUBMIT_OK(índice 1)</text>
+<text x="260" y="757.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#546e7a">SUBMIT_OK(índice 1)</text>
+<rect x="10" y="801.0" width="880" height="134" rx="6" fill="#fafafa" stroke="#cfd8dc" stroke-width="1.2"/>
+<text x="22" y="821.0" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">Leyenda</text>
+<rect x="22" y="832.0" width="30" height="16" rx="6" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+<text x="60" y="844.0" font-size="12" text-anchor="start" fill="#212121">vértice vN.A: ronda N, autor A</text>
+<rect x="237" y="832.0" width="30" height="16" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="2.4"/>
+<text x="275" y="844.0" font-size="12" text-anchor="start" fill="#212121">ancla (ronda par, autor rotativo)</text>
+<line x1="452" y1="840.0" x2="482" y2="840.0" stroke="#1565c0" stroke-opacity="0.45" stroke-width="1.4" marker-end="url(#s1565c0)"/>
+<text x="490" y="844.0" font-size="12" text-anchor="start" fill="#212121">el hijo referencia al padre</text>
+<line x1="667" y1="840.0" x2="697" y2="840.0" stroke="#ef6c00" stroke-width="2.2" marker-end="url(#sef6c00)"/>
+<text x="705" y="844.0" font-size="12" text-anchor="start" fill="#212121">voto: referencia al ancla</text>
+<rect x="22" y="857.0" width="30" height="14" rx="4" fill="#ffebee" stroke="#c62828" stroke-width="1.2"/>
+<text x="60" y="868.0" font-size="12" text-anchor="start" fill="#212121">plazo vencido (ancla ausente)</text>
+<rect x="237" y="857.0" width="30" height="14" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+<text x="275" y="868.0" font-size="12" text-anchor="start" fill="#212121">confirmación (f + 1 votos)</text>
+<rect x="452" y="857.0" width="30" height="14" rx="4" fill="#ffffff" stroke="#78909c" stroke-width="1.2"/>
+<text x="490" y="868.0" font-size="12" text-anchor="start" fill="#212121">acción local del nodo</text>
+<circle cx="667" cy="864.0" r="8" fill="#2e7d32"/>
+<text x="667" y="868.0" font-size="11.5" text-anchor="middle" font-weight="bold" fill="#ffffff">n</text>
+<text x="682" y="868.0" font-size="12" text-anchor="start" fill="#212121">ordenado por la confirmación n</text>
+<line x1="22" y1="886.0" x2="52" y2="886.0" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="60" y="890.0" font-size="12" text-anchor="start" fill="#212121">SUBMIT, SUBMIT_OK</text>
+<text x="22" y="913.0" font-size="11.5" text-anchor="start" font-style="italic" fill="#455a64">Con una segunda caída quedan menos de q = 3 vivos: no hay rondas nuevas y nada se ordena hasta que vuelva alguno (límite f = 1).</text>
+<text x="22" y="929.0" font-size="11.5" text-anchor="start" font-style="italic" fill="#455a64">Si el nodo 1 vuelve: relee su WAL, pide el DAG que se perdió (SYNC_REQ / VERTICES) y reaparece publicando en la ronda más alta.</text>
+</svg>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1241" viewBox="0 0 900 1241" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Tendermint: proponente caido y cambio de ronda</title>
+  <desc id="d">Diagrama de secuencia de Tendermint: el proponente de la ronda 0 (nodo 2) esta caido; vence el plazo de propuesta, los nodos votan nil en PREVOTE y PRECOMMIT, pasan a la ronda 1 y el nodo 3 propone y se decide.</desc>
+  <defs>
+    <marker id="m546e7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#546e7a"/></marker>
+    <marker id="m2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="mef6c00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ef6c00"/></marker>
+    <marker id="m1565c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="1241" fill="#ffffff"/>
+<line x1="85" y1="108" x2="85" y2="1103" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="265" y1="108" x2="265" y2="1103" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="445" y1="108" x2="445" y2="142" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="445" y1="142" x2="445" y2="1103" stroke="#bdbdbd" stroke-width="1.4" stroke-dasharray="3 5"/>
+<line x1="625" y1="108" x2="625" y2="1103" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="805" y1="108" x2="805" y2="1103" stroke="#b0bec5" stroke-width="1.6"/>
+<text x="450" y="28" font-size="19" text-anchor="middle" font-weight="bold" fill="#212121">Tendermint: proponente caído y cambio de ronda</text>
+<text x="450" y="48" font-size="12.5" text-anchor="middle" fill="#455a64">altura 1 · el nodo 2 (proponente de la ronda 0) está caído · quedan 3 nodos = q · proponente(1, 1) = ids[2] = nodo 3</text>
+<rect x="20" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="85" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Cliente</text>
+<text x="85" y="98" font-size="11.5" text-anchor="middle" fill="#455a64">Android / web</text>
+<rect x="200" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="265" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Nodo 1</text>
+<rect x="380" y="62" width="130" height="46" rx="6" fill="#eeeeee" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="445" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#757575">Nodo 2</text>
+<text x="445" y="98" font-size="11.5" text-anchor="middle" fill="#455a64">proponente(1,0)</text>
+<rect x="560" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="625" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Nodo 3</text>
+<text x="625" y="98" font-size="11.5" text-anchor="middle" fill="#455a64">proponente(1,1)</text>
+<rect x="740" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="805" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Nodo 4</text>
+<line x1="10" y1="132" x2="890" y2="132" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="127" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">1 · Ronda 0: el proponente (nodo 2) está caído</text>
+<text x="12" y="127" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">1 · Ronda 0: el proponente (nodo 2) está caído</text>
+<line x1="434" y1="141" x2="456" y2="163" stroke="#212121" stroke-width="3.5"/>
+<line x1="434" y1="163" x2="456" y2="141" stroke="#212121" stroke-width="3.5"/>
+<text x="463" y="157" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">el nodo 2 está caído</text>
+<text x="463" y="157" font-size="12.5" text-anchor="start" font-weight="bold" fill="#212121">el nodo 2 está caído</text>
+<line x1="85" y1="176" x2="265" y2="190" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="175" y="170" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">SUBMIT(entrada)</text>
+<text x="175" y="170" font-size="13" text-anchor="middle" font-weight="bold" fill="#546e7a">SUBMIT(entrada)</text>
+<line x1="265" y1="214" x2="625" y2="224" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<line x1="265" y1="214" x2="805" y2="237" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="277" y="207" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">TX(entrada)</text>
+<text x="277" y="207" font-size="13" text-anchor="start" font-weight="bold" fill="#546e7a">TX(entrada)</text>
+<rect x="195" y="262" width="140" height="41" rx="4" fill="#ffffff" stroke="#78909c" stroke-width="1.2"/>
+<text x="265" y="277" font-size="12" text-anchor="middle" fill="#212121">EmpezarRonda(0)</text>
+<text x="265" y="292.5" font-size="12" text-anchor="middle" fill="#212121">PlazoPropuesta 1000 ms</text>
+<rect x="555" y="262" width="140" height="41" rx="4" fill="#ffffff" stroke="#78909c" stroke-width="1.2"/>
+<text x="625" y="277" font-size="12" text-anchor="middle" fill="#212121">EmpezarRonda(0)</text>
+<text x="625" y="292.5" font-size="12" text-anchor="middle" fill="#212121">PlazoPropuesta 1000 ms</text>
+<rect x="735" y="262" width="140" height="41" rx="4" fill="#ffffff" stroke="#78909c" stroke-width="1.2"/>
+<text x="805" y="277" font-size="12" text-anchor="middle" fill="#212121">EmpezarRonda(0)</text>
+<text x="805" y="292.5" font-size="12" text-anchor="middle" fill="#212121">PlazoPropuesta 1000 ms</text>
+<line x1="10" y1="320" x2="890" y2="320" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="315" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">2 · Vence PlazoPropuesta(0) sin PROPOSAL: PREVOTE nil (reglas del plazo)</text>
+<text x="12" y="315" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">2 · Vence PlazoPropuesta(0) sin PROPOSAL: PREVOTE nil (reglas del plazo)</text>
+<text x="99" y="344" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">PREVOTE(1, 0, nil): los 3 nodos vivos a los otros</text>
+<text x="99" y="344" font-size="13" text-anchor="start" font-weight="bold" fill="#2e7d32">PREVOTE(1, 0, nil): los 3 nodos vivos a los otros</text>
+<line x1="265" y1="356" x2="625" y2="362" stroke="#2e7d32" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#m2e7d32)"/>
+<line x1="265" y1="356" x2="805" y2="366" stroke="#2e7d32" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#m2e7d32)"/>
+<circle cx="265" cy="356" r="3.2" fill="#2e7d32"/>
+<line x1="625" y1="381" x2="265" y2="387" stroke="#2e7d32" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#m2e7d32)"/>
+<line x1="625" y1="381" x2="805" y2="391" stroke="#2e7d32" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#m2e7d32)"/>
+<circle cx="625" cy="381" r="3.2" fill="#2e7d32"/>
+<line x1="805" y1="406" x2="265" y2="412" stroke="#2e7d32" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#m2e7d32)"/>
+<line x1="805" y1="406" x2="625" y2="416" stroke="#2e7d32" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#m2e7d32)"/>
+<circle cx="805" cy="406" r="3.2" fill="#2e7d32"/>
+<line x1="10" y1="439" x2="890" y2="439" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="434" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">3 · q = 3 PREVOTE nil (regla 44): PRECOMMIT nil; no hay nada que bloquear</text>
+<text x="12" y="434" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">3 · q = 3 PREVOTE nil (regla 44): PRECOMMIT nil; no hay nada que bloquear</text>
+<text x="99" y="457" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">PRECOMMIT(1, 0, nil)</text>
+<text x="99" y="457" font-size="13" text-anchor="start" font-weight="bold" fill="#ef6c00">PRECOMMIT(1, 0, nil)</text>
+<line x1="265" y1="469" x2="625" y2="475" stroke="#ef6c00" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#mef6c00)"/>
+<line x1="265" y1="469" x2="805" y2="479" stroke="#ef6c00" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#mef6c00)"/>
+<circle cx="265" cy="469" r="3.2" fill="#ef6c00"/>
+<line x1="625" y1="494" x2="265" y2="500" stroke="#ef6c00" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#mef6c00)"/>
+<line x1="625" y1="494" x2="805" y2="504" stroke="#ef6c00" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#mef6c00)"/>
+<circle cx="625" cy="494" r="3.2" fill="#ef6c00"/>
+<line x1="805" y1="519" x2="265" y2="525" stroke="#ef6c00" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#mef6c00)"/>
+<line x1="805" y1="519" x2="625" y2="529" stroke="#ef6c00" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#mef6c00)"/>
+<circle cx="805" cy="519" r="3.2" fill="#ef6c00"/>
+<line x1="10" y1="552" x2="890" y2="552" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="547" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">4 · q = 3 PRECOMMIT (regla 47): PlazoPrecompromiso(0) = 500 ms y pasa a la ronda 1</text>
+<text x="12" y="547" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">4 · q = 3 PRECOMMIT (regla 47): PlazoPrecompromiso(0) = 500 ms y pasa a la ronda 1</text>
+<rect x="205" y="566" width="640" height="41" rx="5" fill="#ffebee" stroke="#c62828" stroke-width="1.2"/>
+<text x="525" y="581" font-size="12" text-anchor="middle" fill="#212121">EmpezarRonda(1): proponente(1, 1) = ids[(1 + 1) mod 4] = nodo 3</text>
+<text x="525" y="596.5" font-size="12" text-anchor="middle" fill="#212121">los plazos crecen con la ronda: propuesta 1000 + 500 = 1500 ms</text>
+<line x1="10" y1="629" x2="890" y2="629" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="624" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">5 · Ronda 1: el nodo 3 propone y la altura se decide</text>
+<text x="12" y="624" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">5 · Ronda 1: el nodo 3 propone y la altura se decide</text>
+<rect x="530" y="641" width="190" height="41" rx="4" fill="#ffffff" stroke="#78909c" stroke-width="1.2"/>
+<text x="625" y="656" font-size="12" text-anchor="middle" fill="#212121">arma el bloque con la mempool</text>
+<text x="625" y="671.5" font-size="12" text-anchor="middle" fill="#212121">WAL PROPUESTA (fsync)</text>
+<line x1="625" y1="712" x2="265" y2="722" stroke="#1565c0" stroke-width="2" marker-end="url(#m1565c0)"/>
+<line x1="625" y1="712" x2="805" y2="735" stroke="#1565c0" stroke-width="2" marker-end="url(#m1565c0)"/>
+<text x="637" y="705" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">PROPOSAL(1, ronda 1, −1, bloque)</text>
+<text x="637" y="705" font-size="13" text-anchor="start" font-weight="bold" fill="#1565c0">PROPOSAL(1, ronda 1, −1, bloque)</text>
+<text x="99" y="762" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">PREVOTE(1, 1, idBloque)</text>
+<text x="99" y="762" font-size="13" text-anchor="start" font-weight="bold" fill="#2e7d32">PREVOTE(1, 1, idBloque)</text>
+<line x1="265" y1="774" x2="625" y2="780" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<line x1="265" y1="774" x2="805" y2="784" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<circle cx="265" cy="774" r="3.2" fill="#2e7d32"/>
+<line x1="625" y1="799" x2="265" y2="805" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<line x1="625" y1="799" x2="805" y2="809" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<circle cx="625" cy="799" r="3.2" fill="#2e7d32"/>
+<line x1="805" y1="824" x2="265" y2="830" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<line x1="805" y1="824" x2="625" y2="834" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<circle cx="805" cy="824" r="3.2" fill="#2e7d32"/>
+<rect x="205" y="857" width="640" height="25.5" rx="5" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.2"/>
+<text x="525" y="872" font-size="12" text-anchor="middle" fill="#212121">q = 3 PREVOTE(idBloque): BLOQUEO (fsync): bloqueado = v, rondaBloqueo = 1</text>
+<rect x="219" y="858.5" width="14" height="10" rx="2" fill="#ef6c00" stroke="#ef6c00" stroke-width="1.2"/>
+<path d="M 222 858.5 v -3 a 4 4 0 0 1 8 0 v 3" fill="none" stroke="#ef6c00" stroke-width="2"/>
+<text x="99" y="906.5" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">PRECOMMIT(1, 1, idBloque)</text>
+<text x="99" y="906.5" font-size="13" text-anchor="start" font-weight="bold" fill="#ef6c00">PRECOMMIT(1, 1, idBloque)</text>
+<line x1="265" y1="918.5" x2="625" y2="924.5" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<line x1="265" y1="918.5" x2="805" y2="928.5" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<circle cx="265" cy="918.5" r="3.2" fill="#ef6c00"/>
+<line x1="625" y1="943.5" x2="265" y2="949.5" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<line x1="625" y1="943.5" x2="805" y2="953.5" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<circle cx="625" cy="943.5" r="3.2" fill="#ef6c00"/>
+<line x1="805" y1="968.5" x2="265" y2="974.5" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<line x1="805" y1="968.5" x2="625" y2="978.5" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<circle cx="805" cy="968.5" r="3.2" fill="#ef6c00"/>
+<rect x="205" y="1001.5" width="640" height="25.5" rx="5" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+<text x="525" y="1016.5" font-size="12" text-anchor="middle" fill="#212121">q = 3 PRECOMMIT(idBloque) y la PROPOSAL (regla 49): DECIDIDO (WAL), aplica, altura = 2</text>
+<line x1="265" y1="1063" x2="85" y2="1079" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="175" y="1057" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">SUBMIT_OK(índice)</text>
+<text x="175" y="1057" font-size="13" text-anchor="middle" font-weight="bold" fill="#546e7a">SUBMIT_OK(índice)</text>
+<rect x="10" y="1111" width="880" height="118" rx="6" fill="#fafafa" stroke="#cfd8dc" stroke-width="1.2"/>
+<text x="22" y="1131" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">Leyenda</text>
+<line x1="22" y1="1148" x2="52" y2="1148" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="60" y="1152" font-size="12" text-anchor="start" fill="#212121">SUBMIT, SUBMIT_OK, TX</text>
+<line x1="237" y1="1148" x2="267" y2="1148" stroke="#1565c0" stroke-width="2" marker-end="url(#m1565c0)"/>
+<text x="275" y="1152" font-size="12" text-anchor="start" fill="#212121">PROPOSAL (bloque)</text>
+<line x1="452" y1="1148" x2="482" y2="1148" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<text x="490" y="1152" font-size="12" text-anchor="start" fill="#212121">PREVOTE (discontinua = nil)</text>
+<line x1="667" y1="1148" x2="697" y2="1148" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<text x="705" y="1152" font-size="12" text-anchor="start" fill="#212121">PRECOMMIT (discontinua = nil)</text>
+<rect x="22" y="1163" width="30" height="14" rx="4" fill="#ffebee" stroke="#c62828" stroke-width="1.2"/>
+<text x="60" y="1174" font-size="12" text-anchor="start" fill="#212121">cambio de ronda (regla 47)</text>
+<rect x="237" y="1163" width="30" height="14" rx="4" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.2"/>
+<text x="275" y="1174" font-size="12" text-anchor="start" fill="#212121">bloqueo (regla 36)</text>
+<rect x="452" y="1163" width="30" height="14" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+<text x="490" y="1174" font-size="12" text-anchor="start" fill="#212121">decisión (regla 49)</text>
+<rect x="667" y="1163" width="30" height="14" rx="4" fill="#ffffff" stroke="#78909c" stroke-width="1.2"/>
+<text x="705" y="1174" font-size="12" text-anchor="start" fill="#212121">acción local del nodo</text>
+<text x="22" y="1205" font-size="11.5" text-anchor="start" font-style="italic" fill="#455a64">Con 4 nodos q = 3: caído un nodo hacen falta los tres restantes; con una segunda caída nadie decide. Sin elecciones: solo sube la ronda.</text>
+<text x="22" y="1221" font-size="11.5" text-anchor="start" font-style="italic" fill="#455a64">El nodo caído propone 1 de cada 4 alturas (proponente rota con la altura): ahí se pierden PlazoPropuesta(0) + PlazoPrecompromiso(0).</text>
+</svg>

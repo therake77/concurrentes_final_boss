@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1400" viewBox="0 0 900 1400" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Viewstamped Replication: caida del primario y cambio de vista</title>
+  <desc id="d">Diagrama de secuencia: el primario de la vista 0 (nodo 1) cae; las replicas vencen el plazo, intercambian START_VIEW_CHANGE y DO_VIEW_CHANGE; el nodo 2, primario de la vista 1, arranca con START_VIEW y atiende el reintento del cliente.</desc>
+  <defs>
+    <marker id="m546e7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#546e7a"/></marker>
+    <marker id="mef6c00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ef6c00"/></marker>
+    <marker id="mc62828" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="m6a1b9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6a1b9a"/></marker>
+    <marker id="m2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="m1565c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="1400" fill="#ffffff"/>
+<line x1="85" y1="108" x2="85" y2="1233.5" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="265" y1="108" x2="265" y2="216" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="265" y1="216" x2="265" y2="1233.5" stroke="#bdbdbd" stroke-width="1.4" stroke-dasharray="3 5"/>
+<line x1="445" y1="108" x2="445" y2="1233.5" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="625" y1="108" x2="625" y2="1233.5" stroke="#b0bec5" stroke-width="1.6"/>
+<line x1="805" y1="108" x2="805" y2="1233.5" stroke="#b0bec5" stroke-width="1.6"/>
+<text x="450" y="28" font-size="19" text-anchor="middle" font-weight="bold" fill="#212121">Viewstamped Replication: caída del primario y cambio de vista</text>
+<text x="450" y="48" font-size="12.5" text-anchor="middle" fill="#455a64">vista 0 → vista 1 · primario(v) = ids[v mod 4]: primario(0) = nodo 1, primario(1) = nodo 2 · q = 3 de 4</text>
+<rect x="20" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="85" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Cliente</text>
+<text x="85" y="98" font-size="11.5" text-anchor="middle" fill="#455a64">Android / web</text>
+<rect x="200" y="62" width="130" height="46" rx="6" fill="#eeeeee" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="265" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#757575">Nodo 1</text>
+<text x="265" y="98" font-size="11.5" text-anchor="middle" fill="#455a64">primario(0)</text>
+<rect x="380" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="445" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Nodo 2</text>
+<text x="445" y="98" font-size="11.5" text-anchor="middle" fill="#455a64">primario(1)</text>
+<rect x="560" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="625" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Nodo 3</text>
+<text x="625" y="98" font-size="11.5" text-anchor="middle" fill="#455a64">réplica</text>
+<rect x="740" y="62" width="130" height="46" rx="6" fill="#eceff1" stroke="#90a4ae" stroke-width="1.2"/>
+<text x="805" y="81" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Nodo 4</text>
+<text x="805" y="98" font-size="11.5" text-anchor="middle" fill="#455a64">réplica</text>
+<line x1="10" y1="132" x2="890" y2="132" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="127" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">0 · Vista 0 en marcha; el primario (nodo 1) cae</text>
+<text x="12" y="127" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">0 · Vista 0 en marcha; el primario (nodo 1) cae</text>
+<line x1="85" y1="150" x2="265" y2="164" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="175" y="144" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">SUBMIT(entrada)</text>
+<text x="175" y="144" font-size="13" text-anchor="middle" font-weight="bold" fill="#546e7a">SUBMIT(entrada)</text>
+<line x1="265" y1="186" x2="445" y2="194" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<line x1="265" y1="186" x2="625" y2="202" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<line x1="265" y1="186" x2="805" y2="210" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<text x="277" y="179" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">COMMIT (último latido)</text>
+<text x="277" y="179" font-size="13" text-anchor="start" font-weight="bold" fill="#ef6c00">COMMIT (último latido)</text>
+<line x1="254" y1="219" x2="276" y2="241" stroke="#212121" stroke-width="3.5"/>
+<line x1="254" y1="241" x2="276" y2="219" stroke="#212121" stroke-width="3.5"/>
+<text x="283" y="235" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">el nodo 1 cae</text>
+<text x="283" y="235" font-size="12.5" text-anchor="start" font-weight="bold" fill="#212121">el nodo 1 cae</text>
+<text x="99" y="246" font-size="11.5" text-anchor="start" font-style="italic" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">sin respuesta</text>
+<text x="99" y="246" font-size="11.5" text-anchor="start" font-style="italic" fill="#546e7a">sin respuesta</text>
+<line x1="10" y1="268" x2="890" y2="268" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="263" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">1 · Las réplicas dejan de oír al primario</text>
+<text x="12" y="263" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">1 · Las réplicas dejan de oír al primario</text>
+<rect x="375" y="280" width="460" height="41" rx="5" fill="#ffebee" stroke="#c62828" stroke-width="1.2"/>
+<text x="605" y="295" font-size="12" text-anchor="middle" fill="#212121">sin PREPARE ni COMMIT durante vr.viewchange.timeout = 1500 ms (sin azar)</text>
+<text x="605" y="310.5" font-size="12" text-anchor="middle" fill="#212121">cada réplica: vista = 1, VISTA(1, 0) (fsync), estado «cambio de vista»</text>
+<line x1="10" y1="341" x2="890" y2="341" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="336" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">2 · START_VIEW_CHANGE(1): cada réplica lo difunde; con q − 1 = 2 de otras pasa al paso 3</text>
+<text x="12" y="336" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">2 · START_VIEW_CHANGE(1): cada réplica lo difunde; con q − 1 = 2 de otras pasa al paso 3</text>
+<line x1="625" y1="381" x2="445" y2="390" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<line x1="625" y1="381" x2="805" y2="398" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<text x="637" y="374" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">START_VIEW_CHANGE(1)</text>
+<text x="637" y="374" font-size="13" text-anchor="start" font-weight="bold" fill="#c62828">START_VIEW_CHANGE(1)</text>
+<line x1="445" y1="409" x2="625" y2="418" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<line x1="445" y1="409" x2="805" y2="426" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<text x="457" y="402" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">START_VIEW_CHANGE(1)</text>
+<text x="457" y="402" font-size="13" text-anchor="start" font-weight="bold" fill="#c62828">START_VIEW_CHANGE(1)</text>
+<line x1="805" y1="449" x2="445" y2="458" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<line x1="805" y1="449" x2="625" y2="466" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<text x="793" y="442" font-size="13" text-anchor="end" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">START_VIEW_CHANGE(1)</text>
+<text x="793" y="442" font-size="13" text-anchor="end" font-weight="bold" fill="#c62828">START_VIEW_CHANGE(1)</text>
+<text x="283" y="465" font-size="11.5" text-anchor="start" font-style="italic" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">al nodo 1 no llega nada</text>
+<text x="283" y="465" font-size="11.5" text-anchor="start" font-style="italic" fill="#757575">al nodo 1 no llega nada</text>
+<line x1="10" y1="495" x2="890" y2="495" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="490" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">3 · DO_VIEW_CHANGE al primario de la vista 1 (nodo 2)</text>
+<text x="12" y="490" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">3 · DO_VIEW_CHANGE al primario de la vista 1 (nodo 2)</text>
+<line x1="805" y1="527" x2="445" y2="539" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<line x1="625" y1="527" x2="445" y2="553" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<text x="457" y="520" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">DO_VIEW_CHANGE(vista 1, últimaVistaNormal, op, confirmado)</text>
+<text x="457" y="520" font-size="13" text-anchor="start" font-weight="bold" fill="#c62828">DO_VIEW_CHANGE(vista 1, últimaVistaNormal, op, confirmado)</text>
+<rect x="280" y="565" width="330" height="56.5" rx="4" fill="#ffffff" stroke="#c62828" stroke-width="1.2"/>
+<text x="445" y="580" font-size="12" text-anchor="middle" fill="#212121">q = 3 DO_VIEW_CHANGE (contando el propio)</text>
+<text x="445" y="595.5" font-size="12" text-anchor="middle" fill="#212121">elige el log de mayor (últimaVistaNormal, op)</text>
+<text x="445" y="611" font-size="12" text-anchor="middle" fill="#212121">cMax = mayor confirmado entre los 3</text>
+<line x1="445" y1="647.5" x2="625" y2="659.5" stroke="#6a1b9a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m6a1b9a)"/>
+<text x="457" y="641.5" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">GET_STATE(1, desde)</text>
+<text x="457" y="641.5" font-size="13" text-anchor="start" font-weight="bold" fill="#6a1b9a">GET_STATE(1, desde)</text>
+<text x="867" y="659.5" font-size="11.5" text-anchor="end" font-style="italic" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">solo si el mejor log es de otro nodo</text>
+<text x="867" y="659.5" font-size="11.5" text-anchor="end" font-style="italic" fill="#6a1b9a">solo si el mejor log es de otro nodo</text>
+<line x1="625" y1="683.5" x2="445" y2="695.5" stroke="#6a1b9a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m6a1b9a)"/>
+<text x="613" y="677.5" font-size="13" text-anchor="end" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">NEW_STATE(1, op, confirmado, desde, entradas)</text>
+<text x="613" y="677.5" font-size="13" text-anchor="end" font-weight="bold" fill="#6a1b9a">NEW_STATE(1, op, confirmado, desde, entradas)</text>
+<line x1="10" y1="727.5" x2="890" y2="727.5" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="722.5" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">4 · El nodo 2 arranca la vista 1</text>
+<text x="12" y="722.5" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">4 · El nodo 2 arranca la vista 1</text>
+<rect x="280" y="739.5" width="330" height="41" rx="4" fill="#ffffff" stroke="#c62828" stroke-width="1.2"/>
+<text x="445" y="754.5" font-size="12" text-anchor="middle" fill="#212121">VISTA(1, 1) (fsync): estado normal</text>
+<text x="445" y="770" font-size="12" text-anchor="middle" fill="#212121">primario de la vista 1; ack[p] = 0</text>
+<line x1="445" y1="820.5" x2="625" y2="830.5" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<line x1="445" y1="820.5" x2="805" y2="843.5" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<text x="457" y="813.5" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">START_VIEW(1, op, confirmado, desde, entradas)</text>
+<text x="457" y="813.5" font-size="13" text-anchor="start" font-weight="bold" fill="#c62828">START_VIEW(1, op, confirmado, desde, entradas)</text>
+<rect x="541" y="858.5" width="168" height="41" rx="4" fill="#ffffff" stroke="#78909c" stroke-width="1.2"/>
+<text x="625" y="873.5" font-size="12" text-anchor="middle" fill="#212121">reemplazan lo no confirmado</text>
+<text x="625" y="889" font-size="12" text-anchor="middle" fill="#212121">VISTA(1, 1): estado normal</text>
+<rect x="721" y="858.5" width="168" height="41" rx="4" fill="#ffffff" stroke="#78909c" stroke-width="1.2"/>
+<text x="805" y="873.5" font-size="12" text-anchor="middle" fill="#212121">reemplazan lo no confirmado</text>
+<text x="805" y="889" font-size="12" text-anchor="middle" fill="#212121">VISTA(1, 1): estado normal</text>
+<line x1="625" y1="926.5" x2="445" y2="936.5" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<line x1="805" y1="926.5" x2="445" y2="948.5" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<text x="457" y="920.5" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">PREPARE_OK(1, op)</text>
+<text x="457" y="920.5" font-size="13" text-anchor="start" font-weight="bold" fill="#2e7d32">PREPARE_OK(1, op)</text>
+<rect x="275" y="972.5" width="340" height="41" rx="4" fill="#ffffff" stroke="#2e7d32" stroke-width="1.2"/>
+<text x="445" y="987.5" font-size="12" text-anchor="middle" fill="#212121">propio + 2 PREPARE_OK = q: confirma las entradas</text>
+<text x="445" y="1003" font-size="12" text-anchor="middle" fill="#212121">heredadas de la vista 0 y sigue la operación normal</text>
+<line x1="10" y1="1039.5" x2="890" y2="1039.5" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="12" y="1034.5" font-size="12.5" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">5 · El cliente reintenta con la misma entrada (mismo origen y seq)</text>
+<text x="12" y="1034.5" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">5 · El cliente reintenta con la misma entrada (mismo origen y seq)</text>
+<line x1="85" y1="1069.5" x2="445" y2="1083.5" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="99" y="1063.5" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">SUBMIT(entrada)  (una réplica en cambio de vista contestaba ERROR 5)</text>
+<text x="99" y="1063.5" font-size="13" text-anchor="start" font-weight="bold" fill="#546e7a">SUBMIT(entrada)  (una réplica en cambio de vista contestaba ERROR 5)</text>
+<line x1="445" y1="1103.5" x2="625" y2="1113.5" stroke="#1565c0" stroke-width="2" marker-end="url(#m1565c0)"/>
+<line x1="445" y1="1103.5" x2="805" y2="1126.5" stroke="#1565c0" stroke-width="2" marker-end="url(#m1565c0)"/>
+<text x="457" y="1096.5" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">PREPARE(vista 1, …)</text>
+<text x="457" y="1096.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1565c0">PREPARE(vista 1, …)</text>
+<line x1="625" y1="1141.5" x2="445" y2="1151.5" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<line x1="805" y1="1141.5" x2="445" y2="1163.5" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<text x="457" y="1135.5" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">PREPARE_OK(1, op)</text>
+<text x="457" y="1135.5" font-size="13" text-anchor="start" font-weight="bold" fill="#2e7d32">PREPARE_OK(1, op)</text>
+<line x1="445" y1="1181.5" x2="85" y2="1195.5" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="265" y="1175.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">SUBMIT_OK(índice)</text>
+<text x="265" y="1175.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#546e7a">SUBMIT_OK(índice)</text>
+<text x="99" y="1217.5" font-size="11.5" text-anchor="start" font-style="italic" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">si la original ya estaba confirmada, la idempotencia devuelve su resultado</text>
+<text x="99" y="1217.5" font-size="11.5" text-anchor="start" font-style="italic" fill="#546e7a">si la original ya estaba confirmada, la idempotencia devuelve su resultado</text>
+<rect x="10" y="1241.5" width="880" height="146" rx="6" fill="#fafafa" stroke="#cfd8dc" stroke-width="1.2"/>
+<text x="22" y="1261.5" font-size="12.5" text-anchor="start" font-weight="bold" fill="#607d8b">Leyenda</text>
+<line x1="22" y1="1278.5" x2="52" y2="1278.5" stroke="#546e7a" stroke-width="2" marker-end="url(#m546e7a)"/>
+<text x="60" y="1282.5" font-size="12" text-anchor="start" fill="#212121">SUBMIT, SUBMIT_OK</text>
+<line x1="452" y1="1278.5" x2="482" y2="1278.5" stroke="#1565c0" stroke-width="2" marker-end="url(#m1565c0)"/>
+<text x="490" y="1282.5" font-size="12" text-anchor="start" fill="#212121">PREPARE</text>
+<line x1="22" y1="1300.5" x2="52" y2="1300.5" stroke="#2e7d32" stroke-width="2" marker-end="url(#m2e7d32)"/>
+<text x="60" y="1304.5" font-size="12" text-anchor="start" fill="#212121">PREPARE_OK</text>
+<line x1="452" y1="1300.5" x2="482" y2="1300.5" stroke="#ef6c00" stroke-width="2" marker-end="url(#mef6c00)"/>
+<text x="490" y="1304.5" font-size="12" text-anchor="start" fill="#212121">COMMIT (latido)</text>
+<line x1="22" y1="1322.5" x2="52" y2="1322.5" stroke="#c62828" stroke-width="2" marker-end="url(#mc62828)"/>
+<text x="60" y="1326.5" font-size="12" text-anchor="start" fill="#212121">START_VIEW_CHANGE, DO_VIEW_CHANGE, START_VIEW</text>
+<line x1="452" y1="1322.5" x2="482" y2="1322.5" stroke="#6a1b9a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m6a1b9a)"/>
+<text x="490" y="1326.5" font-size="12" text-anchor="start" fill="#212121">GET_STATE, NEW_STATE (condicional)</text>
+<rect x="22" y="1337.5" width="30" height="14" rx="4" fill="#ffffff" stroke="#78909c" stroke-width="1.2"/>
+<text x="60" y="1348.5" font-size="12" text-anchor="start" fill="#212121">acción local del nodo</text>
+<rect x="452" y="1337.5" width="30" height="14" rx="4" fill="#ffebee" stroke="#c62828" stroke-width="1.2"/>
+<text x="490" y="1348.5" font-size="12" text-anchor="start" fill="#212121">plazo vencido / estado de vista</text>
+<text x="22" y="1379.5" font-size="11.5" text-anchor="start" font-style="italic" fill="#455a64">Si primario(1) también estuviera caído, la vista 1 no arrancaría y haría falta otro plazo de 1500 ms para pasar a la vista 2.</text>
+</svg>
