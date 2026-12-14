@@ -20,7 +20,9 @@ cd consola
 ```
 
 Antes, compilar MainServer (los roles `mainserver-N` y `pasarela` usan sus clases): `cd mainserver-java && ./build.sh`.
-Para el rol `camara-sim`: `cd bench/camara-sim && ./compilar.sh`.
+Para el rol `camara-sim`: `cd bench/camara-sim && ./compilar.sh`. Para los roles de IA:
+`cd aicontroller-go && ./compilar.sh` (deja `build/aicontroller`, en Windows `build/aicontroller.exe`; `compilar.bat`)
+y `cd aiworker-cpp && ./compilar.sh` (deja `build/aiworker`, en Windows `build/aiworker.exe`; `compilar.bat`, g++ de MinGW-w64).
 
 ## Uso rápido: 4 MainServers en una PC
 
@@ -70,6 +72,7 @@ Opciones antes del comando: `--despliegue f`, `--datos dir` (por omisión `data/
 | Archivo | Para qué |
 | --- | --- |
 | `agente-local.properties` + `cluster-local.properties` + `despliegue-local.properties` | una PC, 4 MainServers en 127.0.0.1 |
+| `agente-local.properties` + `cluster-local.properties` + `despliegue-local-ia.properties` | una PC, 4 MainServers, AIController A y B y un AIWorker en 127.0.0.1 (B en los puertos 7611–7613 para no chocar con A) |
 | `agente-pc1..pc4.properties` + `cluster-lan.properties` + `despliegue-base-4pc.properties` | despliegue base de `arquitectura.md` §10 (PC1 Windows con la consola; PC2–PC4 Linux) |
 
 ### Agente (`agente-*.properties`)
@@ -89,8 +92,23 @@ para agrupar) y **no pasa por un intérprete de comandos**. Marcadores propios: 
 `args.<pc>.<rol>`); una plantilla **sin** `{args}` rechaza argumentos extra. Cada MainServer guarda su WAL en
 `{datos}/{corrida}/` (`--data {datos} --run {corrida}`); los logs de cada rol van a `{datos}/{corrida}/logs/<rol>.log`.
 
-Para agregar el AIController (Go) u otro rol no hay que tocar código: se añade `rol.aicontroller-a.cmd=...` al
-agente de su PC y una etapa al despliegue.
+Roles de IA (ya con su línea de comando real):
+
+```
+rol.aicontroller-a.cmd={aicontroller_bin} servir --id A --datos {datos}/aicontroller-A {args}
+rol.aicontroller-b.cmd={aicontroller_bin} servir --id B --datos {datos}/aicontroller-B --par {ctrl_a_par} {args}
+rol.aiworker.cmd={aiworker_bin} --id {pc}-w1 --controlador {ctrl_a_workers} --controlador {ctrl_b_workers} {args}
+```
+
+`--par` basta ponerlo en uno de los dos controllers (aquí en B, que se conecta al puerto 7603 de A); el AIWorker se
+conecta a los dos (puerto 7602 de cada uno, `arquitectura.md` §10) y su `--id` debe ser único (`{pc}-w1`). El almacén
+del controller va en `{datos}/aicontroller-<id>` y no por corrida, porque ahí viven los modelos y datasets importados
+(`aicontroller importar --datos <esa carpeta> ...`). Los demás parámetros (`--hilos`, `--credito`, `--cola`, ...) se
+pasan por `args.aiworker=...` / `args.aicontroller-a=...` en el despliegue. Las direcciones de `ctrl_*` son las de
+`arquitectura.md` §10 (PC2 y PC4); la tabla de IPs definitiva sigue pendiente (`pendientes.md`).
+
+Para agregar otro rol no hay que tocar código: se añade `rol.<nombre>.cmd=...` al agente de su PC y una etapa al
+despliegue.
 
 ### Despliegue (`despliegue-*.properties`)
 
@@ -179,7 +197,7 @@ rota por altura, así que "líder nuevo" casi nunca es lo que importa: usar `rec
   y cierra. **Límite:** el token viaja en claro (red de laboratorio) y solo autentica al agente ante la consola;
   un agente que se conecta a una consola falsa obedecería. Quien llegue al puerto 7900 con el token controla los
   roles de la lista blanca, nada más. Cambiar `cc4p1-demo` en los archivos de ejemplo.
-- Firewall: abrir TCP 7900 en la PC de la consola (en Windows, como `abrir-puertos.ps1` de Dog).
+- Firewall: abrir TCP 7900 en la PC de la consola (en Windows, `despliegue/abrir-puertos.ps1`, que ya incluye el 7900).
 
 ## Medición de procesos y límites
 
@@ -235,14 +253,18 @@ rota por altura, así que "líder nuevo" casi nunca es lo que importa: usar `rec
 
 ## Pendiente o con límites
 
-- `--sin-ventana` (D-36) **no existe todavía** en `mainserver.node.Main` (solo acepta `--config --id --algorithm
-  --run --data`): las plantillas de MainServer llevan `{args}` para pasarlo desde el despliegue
-  (`args.mainserver-1=--sin-ventana`) cuando exista.
-- AIController (Go) y AIWorker (C++) aún no tienen ejecutable ni línea de comando: sus roles son marcadores
-  (`{aicontroller_bin} {args}`, `{aiworker_bin} {args}`) y `despliegue-base-4pc.properties` falla en esa etapa hasta
-  que existan. No se inventó ninguna bandera.
-- Narwhal y HotStuff: el nodo Java todavía aborta con "no implementa" (`Main.ENGINES`); la consola ya los acepta en
-  `algoritmo=` y su `STATE_RESP` se interpreta igual (§1.2).
+- `--sin-ventana` (D-36) existe en `mainserver.node.Main`: el monitor del log se imprime en la salida del proceso (el
+  log del rol) en lugar de abrir una ventana Swing. Las plantillas de MainServer llevan `{args}` y los despliegues lo
+  pasan con `args.mainserver-1=--sin-ventana` (una línea por MainServer; ya está en `despliegue-local.properties`,
+  `despliegue-local-ia.properties` y `despliegue-base-4pc.properties`). Sin la bandera, y con entorno gráfico, cada
+  MainServer abre su ventana.
+- Los cuatro algoritmos corren en el nodo Java (`Main.ENGINES`: `VrEngine`, `TendermintEngine`, `NarwhalEngine`,
+  `HotStuffEngine`), así que `algoritmo=vr|tendermint|narwhal|hotstuff` funciona en el despliegue y su `STATE_RESP` se
+  interpreta igual (§1.2). Falta medir el CSV de la línea de tiempo con Narwhal y HotStuff: las pruebas de la consola
+  usan nodos falsos, no los motores reales.
+- Roles de IA: sus plantillas son reales (arriba). La consola no reintenta ni vigila el par de controllers: si B arranca
+  antes que A, es el propio controller el que reintenta la conexión. En esta PC de desarrollo el AIWorker no se pudo
+  compilar con el g++ de Strawberry Perl (le falta `WSAPoll`); hace falta MinGW-w64 reciente o Linux.
 - No probado: el despliegue en varias PCs reales ni el agente en Linux (solo Windows con Git Bash en esta entrega);
   el código usa solo APIs portables del JDK y `/proc` para la RAM en Linux (probado con un archivo de ejemplo).
 - La GUI se comprobó con `doClick` programático, no con clics de una persona.
