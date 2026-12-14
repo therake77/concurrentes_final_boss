@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -75,5 +76,89 @@ func TestImportar(t *testing.T) {
 		if _, _, err := a.Importar(ruta); err == nil {
 			t.Errorf("importó %q", b)
 		}
+	}
+}
+
+// En Windows no se puede borrar un archivo abierto: Borrar con un lector abierto deja el borrado para el cierre.
+func TestBorrarConLectorAbierto(t *testing.T) {
+	dir := t.TempDir()
+	a, _ := Abrir(dir)
+	s, err := a.Guardar(Checkpoint, []byte("checkpoint"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, _, _, err := a.AbrirBlob(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.Borrar(Checkpoint, s)
+	if a.Tiene(Checkpoint, s) || len(a.Lista(Checkpoint)) != 0 {
+		t.Error("el blob borrado sigue visible")
+	}
+	if _, _, _, err := a.AbrirBlob(s); !errors.Is(err, ErrNoEsta) {
+		t.Error("abrió un blob borrado:", err)
+	}
+	// El lector que ya lo tenía abierto sigue leyendo completo.
+	if b, err := io.ReadAll(f); err != nil || string(b) != "checkpoint" {
+		t.Error(string(b), err)
+	}
+	f.Close()
+	f.Close() // cerrar dos veces no descuenta dos lectores
+	if _, err := os.Stat(a.ruta(Checkpoint, s)); !errors.Is(err, os.ErrNotExist) {
+		t.Error("el archivo sigue en disco tras cerrar el último lector:", err)
+	}
+	if marcas, _ := filepath.Glob(filepath.Join(dir, "checkpoints", "*"+extBorrar)); len(marcas) != 0 {
+		t.Error("quedó la marca de borrado", marcas)
+	}
+}
+
+// El archivo solo se borra al cerrar el último de varios lectores.
+func TestBorrarEsperaAlUltimoLector(t *testing.T) {
+	a, _ := Abrir(t.TempDir())
+	s, _ := a.Guardar(Checkpoint, []byte("x"))
+	f1, _, _, _ := a.AbrirBlob(s)
+	f2, _, _, _ := a.AbrirBlob(s)
+	a.Borrar(Checkpoint, s)
+	f1.Close()
+	if _, err := os.Stat(a.ruta(Checkpoint, s)); err != nil {
+		t.Error("se borró con otro lector abierto:", err)
+	}
+	f2.Close()
+	if _, err := os.Stat(a.ruta(Checkpoint, s)); !errors.Is(err, os.ErrNotExist) {
+		t.Error("no se borró al cerrar el último:", err)
+	}
+}
+
+// Volver a guardar un blob que se borró con lectores abiertos anula el borrado.
+func TestGuardarAnulaBorradoPendiente(t *testing.T) {
+	a, _ := Abrir(t.TempDir())
+	s, _ := a.Guardar(Checkpoint, []byte("otra vez"))
+	f, _, _, _ := a.AbrirBlob(s)
+	a.Borrar(Checkpoint, s)
+	if _, err := a.Guardar(Checkpoint, []byte("otra vez")); err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+	if b, err := a.Leer(Checkpoint, s); err != nil || string(b) != "otra vez" {
+		t.Error("el blob guardado de nuevo se perdió:", err)
+	}
+}
+
+// Si el proceso muere con un borrado pendiente, el siguiente Abrir lo termina.
+func TestAbrirTerminaBorradosPendientes(t *testing.T) {
+	dir := t.TempDir()
+	a, _ := Abrir(dir)
+	s, _ := a.Guardar(Checkpoint, []byte("huérfano"))
+	f, _, _, _ := a.AbrirBlob(s)
+	a.Borrar(Checkpoint, s)
+	f.Close() // en la prueba se cierra; se recrea el estado de "murió antes de cerrar" a mano
+	os.WriteFile(a.ruta(Checkpoint, s), []byte("huérfano"), 0o644)
+	os.WriteFile(a.ruta(Checkpoint, s)+extBorrar, nil, 0o644)
+	b, _ := Abrir(dir)
+	if b.Tiene(Checkpoint, s) {
+		t.Error("el checkpoint huérfano sigue en disco")
+	}
+	if marcas, _ := filepath.Glob(filepath.Join(dir, "checkpoints", "*"+extBorrar)); len(marcas) != 0 {
+		t.Error("quedó la marca", marcas)
 	}
 }
