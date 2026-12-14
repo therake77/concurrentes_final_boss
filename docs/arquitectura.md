@@ -163,7 +163,7 @@ umbral final se vuelve a medir con los pesos del modelo real (D-23).
 Red: router propio sin internet, `192.168.50.0/24`, reservas DHCP por MAC (PCs `.11–.14`, cámaras `.21–.23`,
 celular vigilante `.31`). Modo LAN (PCs por cable) y modo WiFi (todo inalámbrico); los celulares siempre WiFi.
 
-Puertos (borrador):
+Puertos (los que usan el código y las configuraciones; las IPs siguen pendientes):
 
 | Servicio | Puerto |
 | --- | --- |
@@ -174,6 +174,10 @@ Puertos (borrador):
 | Pasarela web | `8080` (PC1) |
 | Agente de despliegue | `7900` |
 | Cámaras | las del profesor (JPEG por HTTP); `camara-web-cpp` en `8081` de cada laptop |
+
+En `cluster.properties`, `ai.controller.1` es A y `ai.controller.2` es B, cada uno con su puerto para `MainServer`;
+el de workers y el de pares son ese puerto `+1` y `+2`. Cuando A y B corren en la misma PC (pruebas y despliegue
+local), B usa `7611–7613`.
 
 Orden de arranque (enunciado): `MainServer` (nodos de consenso) → `AIController` → `AIWorker` → módulos de
 cámaras → clientes. El agente de despliegue lo automatiza (D-17).
