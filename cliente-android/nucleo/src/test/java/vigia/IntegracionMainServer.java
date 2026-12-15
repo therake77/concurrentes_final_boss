@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import vigia.nucleo.CanalArchivos;
@@ -38,9 +39,13 @@ import vigia.nucleo.Trama;
 
 /**
  * El núcleo del cliente contra el {@code MainServer} real: 4 procesos en 127.0.0.1 con puertos libres, configuración y
- * datos en la carpeta de trabajo. {@code ./build.sh integracion [vr|tendermint]}.
+ * datos en la carpeta de trabajo. {@code ./build.sh integracion [vr|tendermint|narwhal|hotstuff ...]}; sin
+ * algoritmos corre los cuatro.
  *
  * <p>Argumentos: carpeta con las clases de {@code mainserver-java}, carpeta de trabajo y algoritmos.
+ *
+ * <p>El clúster no tiene {@code AIController} ni modelo activo (no hay detector ni embeddings): lo que se prueba del
+ * alta es lo que {@code MainServer} responde en ese estado, no un alta completa.
  */
 public final class IntegracionMainServer {
     private IntegracionMainServer() {}
@@ -51,7 +56,7 @@ public final class IntegracionMainServer {
         Path clases = Paths.get(args[0]);
         Path trabajo = Paths.get(args[1]);
         List<String> algoritmos = args.length > 2 ? Arrays.asList(args).subList(2, args.length)
-                : Arrays.asList("vr", "tendermint");
+                : Arrays.asList("vr", "tendermint", "narwhal", "hotstuff");
         System.out.println("== las entradas del servidor de desarrollo en la máquina de estados real");
         T.caso("MaquinaEstados acepta lo que emite el servidor de desarrollo", () -> contraMaquinaReal(clases));
         for (String algoritmo : algoritmos) {
@@ -126,6 +131,11 @@ public final class IntegracionMainServer {
             p.append("tendermint.timeout.prevote=150\ntendermint.timeout.prevote.delta=50\n");
             p.append("tendermint.timeout.precommit=150\ntendermint.timeout.precommit.delta=50\n");
             p.append("tendermint.catchup.interval=150\n");
+            // Los valores cortos que usan ClusterSmoke y el banco de pruebas (narwhal.md §1, hotstuff.md §1). Con los
+            // de fábrica (1 s por vista con el líder caído) matar a un nodo en plena ráfaga tarda unos 45 s en HotStuff.
+            p.append("narwhal.anchor.timeout=300\nnarwhal.round.grace=10\nnarwhal.sync.interval=200\n");
+            p.append("narwhal.fetch.interval=100\n");
+            p.append("hotstuff.timeout.view=600\nhotstuff.timeout.view.delta=200\nhotstuff.catchup.interval=150\n");
             this.configuracion = carpeta.resolve("cluster.properties");
             Files.write(configuracion, p.toString().getBytes(StandardCharsets.UTF_8));
             this.gancho = new Thread(this::matarTodos);
@@ -179,6 +189,31 @@ public final class IntegracionMainServer {
             }
         }
 
+        /**
+         * El {@code idLíder} de {@code STATE_RESP} (primario en VR, proponente en Tendermint, autor del ancla en
+         * Narwhal, líder de la vista en HotStuff) según la primera instancia que responde, o 0 si no lo sabe.
+         */
+        int lider() {
+            for (Direccion d : direcciones) {
+                try (Conexion c = Conexion.abrir(d.host, d.puertoClientes, 300, 1000)) {
+                    c.enviar(Tipos.STATE_REQ, new byte[0]);
+                    Lector l = new Lector(c.leer().carga);
+                    l.u8(); // idNodo
+                    l.str(); // lenguaje
+                    l.u8(); // algoritmo
+                    l.str(); // corrida
+                    l.u8(); // activo
+                    l.u8(); // rol
+                    l.u64(); // época
+                    l.u32(); // ronda
+                    return l.u8();
+                } catch (IOException e) {
+                    // esa instancia no contesta: se pregunta a la siguiente
+                }
+            }
+            return 0;
+        }
+
         /** Índice confirmado que anuncia una instancia, o -1. */
         long confirmado(int id) {
             Direccion d = direcciones.get(id - 1);
@@ -210,6 +245,11 @@ public final class IntegracionMainServer {
     private static final class Recibido implements SesionVigilante.Escucha {
         final T.Registro r = new T.Registro();
         final Map<Long, byte[]> entradas = new ConcurrentHashMap<>();
+        /**
+         * Cuántas entradas llegaron antes de quedar conectado por primera vez: las del historial inicial (la sesión
+         * informa «conectado» cuando ya cargó el catálogo y el historial y se suscribió). Las siguientes son en vivo.
+         */
+        volatile int alConectar = -1;
 
         @Override
         public void entrada(long indice, byte[] entrada) {
@@ -219,6 +259,7 @@ public final class IntegracionMainServer {
 
         @Override
         public void estado(SesionVigilante.Estado e) {
+            if (e.conectado && alConectar < 0) alConectar = r.indices.size();
             r.estado(e);
         }
     }
@@ -266,6 +307,22 @@ public final class IntegracionMainServer {
         }
     }
 
+    /** Envía un {@code ENROLL} armado a mano a la instancia 1 y devuelve el {@code ERROR} que contesta. */
+    private static Mensajes.Fallo enrollCrudo(Cluster k, String nombre, List<byte[]> fotos) throws Exception {
+        Direccion d = k.direcciones.get(0);
+        Claves otras = new Claves(Claves.nuevoIdCliente(), System.currentTimeMillis());
+        try (Conexion c = Conexion.abrir(d.host, d.puertoClientes, 800, 15_000)) {
+            c.enviar(Tipos.ENROLL, Mensajes.enroll(77, otras.origen, otras.siguienteDeAlta(), nombre, fotos));
+            while (true) {
+                Trama t = c.leer();
+                if (t.tipo == Tipos.ENROLL_OK) throw new AssertionError("ENROLL_OK: el alta no debía prosperar");
+                if (t.tipo != Tipos.ERROR) continue;
+                Mensajes.Fallo f = Mensajes.error(t.carga);
+                if (f.reqId == 77) return f;
+            }
+        }
+    }
+
     private static void escenario(Cluster k) {
         Claves claves = new Claves(Claves.nuevoIdCliente(), System.currentTimeMillis());
         ClienteRegistros registros = new ClienteRegistros(k.direcciones, claves, plazos());
@@ -308,13 +365,27 @@ public final class IntegracionMainServer {
             T.caso("matar la instancia conectada durante una ráfaga: ni se pierden ni se repiten índices", () -> {
                 int caida = sesion.estado().idNodo;
                 List<ClienteRegistros.Registro> lote = manuales(registros, 3000, "rafaga");
-                Thread envio = new Thread(() -> registros.enviar(lote, NADA, () -> false));
+                List<String> avisos = new CopyOnWriteArrayList<>();
+                ClienteRegistros.Progreso contar = new ClienteRegistros.Progreso() {
+                    @Override
+                    public void resuelto(ClienteRegistros.Registro r) { }
+
+                    @Override
+                    public void aviso(String texto) {
+                        avisos.add(texto);
+                    }
+                };
+                long inicio = System.nanoTime();
+                Thread envio = new Thread(() -> registros.enviar(lote, contar, () -> false));
                 envio.start();
                 T.esperar("la ráfaga empezó", 10000,
                         () -> lote.get(200).situacion == ClienteRegistros.Situacion.CONFIRMADO);
+                long msAntes = (System.nanoTime() - inicio) / 1_000_000;
                 k.matar(caida);
+                long muerte = System.nanoTime();
                 envio.join(60000);
                 T.cierto(!envio.isAlive(), "el envío no terminó");
+                long msDespues = (System.nanoTime() - muerte) / 1_000_000;
                 for (ClienteRegistros.Registro r : lote) {
                     T.igual(ClienteRegistros.Situacion.CONFIRMADO, r.situacion, r.texto);
                 }
@@ -334,6 +405,9 @@ public final class IntegracionMainServer {
                 }
                 System.out.println("        maté la instancia " + caida + "; sigue en la " + sesion.estado().idNodo
                         + ", índice " + modelo.ultimoIndice() + ", " + recibido.r.indices.size() + " índices seguidos");
+                System.out.println("        200 registros en " + msAntes + " ms antes de matar; los 2800 restantes en "
+                        + msDespues + " ms; avisos del cliente de registros: " + avisos.size()
+                        + (avisos.isEmpty() ? "" : " (" + new java.util.LinkedHashSet<>(avisos) + ")"));
                 k.lanzar(caida);
                 T.esperar("relanzada", 20000, () -> k.confirmado(caida) >= 0);
             });
@@ -351,14 +425,72 @@ public final class IntegracionMainServer {
                     T.esperar("cambio", 10000,
                             () -> sesion.estado().conectado && sesion.estado().idNodo != congelada);
                     long ms = (System.nanoTime() - antes) / 1_000_000;
+                    long envio = System.nanoTime();
                     enviar(registros, manuales(registros, 50, "con una congelada"));
+                    long msEnvio = (System.nanoTime() - envio) / 1_000_000;
                     T.esperar("al día", 10000, () -> modelo.ultimoIndice() == k.confirmado());
                     recibido.r.contiguos();
                     System.out.println("        congelé la instancia " + congelada + "; a los " + ms
-                            + " ms seguía con la " + sesion.estado().idNodo + ", índice " + modelo.ultimoIndice());
+                            + " ms seguía con la " + sesion.estado().idNodo + ", índice " + modelo.ultimoIndice()
+                            + "; 50 registros confirmados en " + msEnvio + " ms");
                 } finally {
                     k.senal(congelada, "CONT");
                 }
+            });
+
+            T.caso("matar al líder que informa STATE_RESP (sin REDIRECT en Tendermint, Narwhal ni HotStuff): se sigue", () -> {
+                int[] lider = {0};
+                T.esperar("el clúster informa su líder", 10000, () -> (lider[0] = k.lider()) != 0);
+                int conectada = sesion.estado().idNodo;
+                k.matar(lider[0]);
+                List<ClienteRegistros.Registro> lote = manuales(registros, 40, "sin lider");
+                long t = System.nanoTime();
+                enviar(registros, lote);
+                long ms = (System.nanoTime() - t) / 1_000_000;
+                T.esperar("el vigilante sigue conectado", 10000, () -> sesion.estado().conectado
+                        && sesion.estado().idNodo != lider[0]);
+                T.esperar("al día", 15000, () -> modelo.ultimoIndice() == k.confirmado());
+                recibido.r.contiguos();
+                for (ClienteRegistros.Registro r : lote) T.igual(r.entrada, recibido.entradas.get(r.indice), r.texto);
+                System.out.println("        líder " + lider[0] + " muerto (el vigilante estaba en la " + conectada
+                        + ", ahora en la " + sesion.estado().idNodo + "); 40 registros confirmados en " + ms + " ms");
+                k.lanzar(lider[0]);
+                T.esperar("relanzada", 20000, () -> k.confirmado(lider[0]) >= 0);
+            });
+
+            T.caso("sin quórum (2 de 4 caídas): lo pendiente no se pierde ni se duplica al volver el quórum", () -> {
+                T.esperar("las 4 con el mismo índice", 20000, () -> k.confirmado(1) == k.confirmado(4));
+                k.matar(3);
+                k.matar(4);
+                Plazos corto = plazos();
+                corto.sinAvance = 4000;
+                ClienteRegistros sinQuorum = new ClienteRegistros(k.direcciones, claves, corto);
+                List<ClienteRegistros.Registro> lote = manuales(sinQuorum, 5, "sin quorum");
+                sinQuorum.enviar(lote, NADA, () -> false);
+                for (ClienteRegistros.Registro r : lote) {
+                    T.igual(ClienteRegistros.Situacion.PENDIENTE, r.situacion, r.texto + " no pudo confirmarse sin quórum");
+                }
+                k.lanzar(3);
+                k.lanzar(4);
+                T.esperar("relanzadas", 30000, () -> k.confirmado(3) >= 0 && k.confirmado(4) >= 0);
+                sinQuorum.enviar(lote, NADA, () -> false);
+                for (ClienteRegistros.Registro r : lote) {
+                    T.igual(ClienteRegistros.Situacion.CONFIRMADO, r.situacion, r.texto + " " + r.error);
+                }
+                T.esperar("el vigilante está conectado", 10000, () -> sesion.estado().conectado);
+                T.esperar("al día", 20000, () -> modelo.ultimoIndice() == k.confirmado());
+                recibido.r.contiguos();
+                Map<Long, Integer> veces = new HashMap<>();
+                for (byte[] e : recibido.entradas.values()) {
+                    Entradas.Sobre s = Entradas.sobre(e);
+                    if (s.tipo != Entradas.LAPIDA && s.origen.equals(claves.origen)) veces.merge(s.seq, 1, Integer::sum);
+                }
+                for (ClienteRegistros.Registro r : lote) {
+                    T.igual(1, veces.get(r.seq), "apariciones de " + r.texto);
+                    T.igual(r.entrada, recibido.entradas.get(r.indice), "índice de " + r.texto);
+                }
+                System.out.println("        5 registros pendientes sin quórum, confirmados una sola vez al volver; índice "
+                        + modelo.ultimoIndice());
             });
 
             T.caso("alta y baja de cámaras en vivo actualizan los nombres", () -> {
@@ -407,27 +539,70 @@ public final class IntegracionMainServer {
                 System.out.println("        blob de " + foto.length + " B leído igual desde las 4 instancias");
             });
 
-            T.caso("ENROLL: MainServer responde ERROR 23 y el cliente lo explica", () -> {
+            // Sin AIController ni modelo activo, Altas.alta falla al detectar, antes de pedir embeddings: 99 con «no hay
+            // modelo de detector activo» (Altas.detectar). No es 23: ese solo sale cuando falta el controller o EMBED
+            // falla, y para llegar ahí hace falta un detector activo (ni 34, que sale después). interfaces.md §2.5 no
+            // describe este caso.
+            T.caso("ENROLL sin modelos activos: ERROR 99 «no hay modelo de detector activo» y el cliente lo explica", () -> {
                 ClienteAlta a = new ClienteAlta(k.direcciones, claves, plazos());
+                int personas = modelo.personas().size();
                 try {
                     a.enviar(a.preparar("Ana", PruebasEscritura.fotos(3)), p -> { });
-                    throw new AssertionError("el alta no falló: ¿ya está implementada? revisar esta prueba");
+                    throw new AssertionError("el alta no falló: ¿ya hay detector y embeddings en el clúster de prueba?");
                 } catch (ErrorRemoto e) {
-                    T.igual(ErrorRemoto.SIN_IA, e.codigo, "código");
+                    T.igual(ErrorRemoto.INTERNO, e.codigo, "código");
+                    T.igual("no hay modelo de detector activo", e.detalle, "detalle del servidor");
+                    T.cierto(e.getMessage().contains("detector de rostros activo"), e.getMessage());
+                    T.cierto(!e.getMessage().contains("Error interno"), "se explica como falta de modelo: " + e.getMessage());
                     System.out.println("        " + e.getMessage());
                 }
+                T.igual(personas, modelo.personas().size(), "nadie quedó dado de alta");
             });
 
-            T.caso("un vigilante nuevo toma solo los últimos 500 índices", () -> {
+            T.caso("ENROLL con 2 fotos: ERROR 31 «el alta lleva de 3 a 10 fotos»", () -> {
+                Mensajes.Fallo f = enrollCrudo(k, "Ana", Arrays.asList(Hashes.sha256(new byte[] {1}),
+                        Hashes.sha256(new byte[] {2})));
+                T.igual(ErrorRemoto.CAMPO_INVALIDO, f.codigo, "código");
+                T.igual("el alta lleva de 3 a 10 fotos", f.mensaje, "detalle del servidor");
+                T.cierto(f.excepcion().getMessage().contains("entre 3 y 10 fotos"), f.excepcion().getMessage());
+            });
+
+            T.caso("ENROLL con una foto que nadie subió: ERROR 22 «no está en el almacén»", () -> {
+                Mensajes.Fallo f = enrollCrudo(k, "Ana", Arrays.asList(Hashes.sha256(new byte[] {7}),
+                        Hashes.sha256(new byte[] {8}), Hashes.sha256(new byte[] {9})));
+                T.igual(ErrorRemoto.FOTO_ILEGIBLE, f.codigo, "código");
+                T.cierto(f.mensaje.contains("no está en el almacén"), f.mensaje);
+                T.igual(1, ClienteAlta.fotoSenalada(f.excepcion()), "foto señalada");
+            });
+
+            T.caso("un vigilante nuevo toma los últimos 500 índices hasta el del catálogo y el resto llega en vivo", () -> {
+                // El vigilante pide el historial desde (índice del catálogo - 500): son 500 entradas que terminan en
+                // el índice del catálogo. Los nodos siguen agregando INSTANCE_DOWN/UP por su cuenta (latidos), así que
+                // el índice del catálogo puede ser menor que el último al terminar la carga: lo que llegó después es
+                // en vivo. Por eso no se compara con el último índice, sino con el que la sesión recibió al conectar.
+                long minimo = Long.MAX_VALUE;
+                for (int i = 1; i <= N; i++) {
+                    long c = k.confirmado(i);
+                    if (c >= 0) minimo = Math.min(minimo, c);
+                }
                 ModeloVigilante m = new ModeloVigilante();
                 Recibido r = new Recibido();
                 try (SesionVigilante s = new SesionVigilante(k.direcciones, claves.idCliente, m, plazos(), r)) {
                     s.iniciar();
                     T.esperar("conexión", 10000, () -> s.estado().conectado);
                     T.esperar("al día", 5000, () -> m.ultimoIndice() == k.confirmado());
-                    T.igual(m.ultimoIndice() - 499, (long) r.r.indices.get(0), "primer índice");
+                    long maximo = k.confirmado();
+                    int historial = r.alConectar;
+                    T.igual(SesionVigilante.HISTORIAL_INICIAL, historial, "entradas del historial inicial");
+                    long catalogo = r.r.indices.get(historial - 1);
+                    T.igual(catalogo - 499, (long) r.r.indices.get(0), "primer índice");
+                    T.cierto(catalogo >= minimo && catalogo <= maximo,
+                            "el catálogo (" + catalogo + ") fuera de [" + minimo + ", " + maximo + "]");
                     r.r.contiguos();
+                    T.igual(m.ultimoIndice(), r.r.ultimo(), "último índice recibido");
                     T.igual("{2=Patio}", m.camaras().toString(), "catálogo");
+                    System.out.println("        historial " + (catalogo - 499) + ".." + catalogo + ", "
+                            + (r.r.indices.size() - historial) + " en vivo después");
                 }
             });
 
