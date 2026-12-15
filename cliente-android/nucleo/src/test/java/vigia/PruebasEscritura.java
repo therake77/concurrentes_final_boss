@@ -208,6 +208,30 @@ final class PruebasEscritura {
             }
         });
 
+        T.caso("alta: 99 sin detector y 34 sin embeddings se explican y no se reintentan en otra instancia", () -> {
+            try (ServidorDesarrollo s = new ServidorDesarrollo(4, 0)) {
+                ClienteAlta a = new ClienteAlta(s.direcciones(), new Claves("and-1", 5), T.plazosCortos());
+                int[] codigos = {99, 99, 34};
+                String[] nombres = {"sindetector", "detectorroto", "sinembeddings"};
+                String[] claves = {"detector de rostros activo", "no pudo cargar el detector", "modelo de reconocimiento"};
+                for (int i = 0; i < codigos.length; i++) {
+                    try {
+                        a.enviar(a.preparar(nombres[i], fotos(3)), x -> { });
+                        throw new AssertionError("no falló " + nombres[i]);
+                    } catch (ErrorRemoto e) {
+                        T.igual(codigos[i], e.codigo, "código de " + nombres[i]);
+                        T.cierto(e.getMessage().contains(claves[i]), e.getMessage());
+                        T.cierto(!e.getMessage().contains("Error interno"), "no es un error interno: " + e.getMessage());
+                        T.cierto(!e.getMessage().contains("cambió mientras se procesaba"),
+                                "no es un cambio de modelo: " + e.getMessage());
+                    }
+                }
+                synchronized (s) {
+                    T.igual(3, s.altas.size(), "un ENROLL por intento, sin probar las demás instancias");
+                }
+            }
+        });
+
         T.caso("alta: sin respuesta, el reintento repite origen y seq y no duplica", () -> {
             try (ServidorDesarrollo s = new ServidorDesarrollo(4, 0)) {
                 ClienteAlta a = new ClienteAlta(s.direcciones(), new Claves("and-1", 5), T.plazosCortos());

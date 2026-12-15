@@ -47,6 +47,40 @@ final class PruebasProtocolo {
             T.cierto(e.getMessage().contains("rostro"), "explicación");
         });
 
+        // Los detalles son, letra por letra, los que MainServer manda en el alta (Altas.java, Applier.errorText).
+        T.caso("ERROR del alta: cada texto real de MainServer tiene su explicación", () -> {
+            String[][] casos = {
+                // código, detalle del servidor, lo que debe decir el mensaje, lo que no debe decir
+                {"99", "no hay modelo de detector activo", "detector de rostros activo", "Error interno"},
+                {"99", "detector no disponible: no se pudo cargar libdetector", "no pudo cargar el detector",
+                        "Error interno"},
+                {"99", "interno: java.lang.NullPointerException", "Error interno de la instancia", "detector"},
+                {"99", "interno", "Error interno de la instancia", "detector"},
+                {"34", "no hay modelo de embeddings activo", "modelo de reconocimiento", "cambió mientras"},
+                {"34", "el modelo cambió durante el alta varias veces; reintentar", "cambió varias veces",
+                        "todavía no tiene"},
+                {"34", "versión de modelo obsoleta", "cambió mientras se procesaba", "todavía no tiene"},
+                {"31", "el alta lleva de 3 a 10 fotos", "entre 3 y 10 fotos", "Un campo no es válido"},
+                {"31", "campo inválido", "Un campo no es válido", "entre 3 y 10"},
+                {"5", "no se pudo guardar el recorte de la foto 2", "guardar el recorte", "quórum"},
+                {"5", "sin quórum", "quórum", "recorte"},
+                {"22", "la foto 3 no está en el almacén", "no se encontró", "Error"},
+                {"20", "la foto 2 no tiene rostro", "ningún rostro", "Error"},
+                {"21", "la foto 1 tiene 2 rostros", "más de un rostro", "Error"},
+                {"23", "subsistema de IA no disponible", "no está disponible", "Error"},
+                {"23", "subsistema de IA no disponible: embed: sin respuesta", "no está disponible", "Error"},
+            };
+            for (String[] c : casos) {
+                ErrorRemoto e = new ErrorRemoto(Integer.parseInt(c[0]), c[1]);
+                T.igual(Integer.parseInt(c[0]), e.codigo, "código");
+                T.igual(c[1], e.detalle, "el detalle del servidor se conserva");
+                T.cierto(e.getMessage().contains(c[2]), "[" + c[0] + " " + c[1] + "] debía decir «" + c[2] + "»: "
+                        + e.getMessage());
+                T.cierto(!e.getMessage().contains(c[3]), "[" + c[0] + " " + c[1] + "] no debía decir «" + c[3] + "»: "
+                        + e.getMessage());
+            }
+        });
+
         T.caso("§2.7 CLIENT_HELLO y CLIENT_WELCOME", () -> {
             sale(EjemplosContrato.CLIENT_HELLO, Tipos.CLIENT_HELLO,
                     Mensajes.clientHello(1, "and-1a2b3c4d", Tipos.PAPEL_VIGILANTE));
