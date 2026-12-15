@@ -64,7 +64,12 @@ public final class Principal {
             En calibracion.csv: tar = pares de la misma persona aceptados, far = pares de personas
             distintas aceptados, exactitud = (tar + 1 - far) / 2.
 
-            Salidas: metricas_por_n.csv, barrido_tau.csv, repeticiones.csv, calibracion.csv, resumen.txt
+            Gráficas (SVG para el informe y la presentación):
+              --graficas                además de los CSV, dibuja las figuras y tablas en <salida>/graficas
+                                        (lo mismo que java -cp build exactitudn.Graficas <salida>; ver su --ayuda)
+
+            Salidas: metricas_por_n.csv, barrido_tau.csv, repeticiones.csv, calibracion.csv, resumen.txt y
+            corrida.properties (metadatos: dataset, modelo, parámetros y SHA-256 de cada archivo; sin él no se dibuja)
             """;
 
     /** Mal uso de la línea de órdenes: se muestra el mensaje y se sale con 2. */
@@ -84,7 +89,10 @@ public final class Principal {
         byte[] modelo;
         boolean recalcular;
         boolean soloVectores;
+        boolean graficas;
         boolean ayuda;
+        /** "controller" o "cache": de dónde salieron los vectores de esta corrida. */
+        String origenVectores;
         int lote = 16;
         int enVuelo = 2;
         int pares = 3000;
@@ -102,7 +110,7 @@ public final class Principal {
         System.exit(ejecutar(args, salida, errores));
     }
 
-    private static PrintStream enCodificacionDeConsola(PrintStream p, String propiedad) {
+    static PrintStream enCodificacionDeConsola(PrintStream p, String propiedad) {
         String nombre = System.getProperty(propiedad);
         // Con LANG=C la propiedad dice ASCII: en ese caso es mejor UTF-8 que signos de interrogación.
         java.nio.charset.Charset c = nombre == null || nombre.startsWith("ANSI") || nombre.equals("US-ASCII")
@@ -143,6 +151,7 @@ public final class Principal {
                 case "--ayuda", "-h", "--help" -> o.ayuda = true;
                 case "--recalcular" -> o.recalcular = true;
                 case "--solo-vectores" -> o.soloVectores = true;
+                case "--graficas" -> o.graficas = true;
                 default -> {
                     if (i + 1 >= args.length) throw new Uso("opción desconocida o sin valor: " + a);
                     String v = args[++i];
@@ -260,9 +269,18 @@ public final class Principal {
         Informe.escribirCsv(o.salida, o.eval, r, pares);
         String resumen = Informe.resumen(origen.toString(), c, o.eval, r, pares, cal, origenTau);
         Files.writeString(o.salida.resolve("resumen.txt"), resumen, StandardCharsets.UTF_8);
+        Corrida.escribir(o.salida, vec, o.origenVectores, o.controladores, c, o.eval, r, pares, cal, origenTau,
+                o.umbral != null ? "umbral" : o.criterio);
         salida.print(resumen);
         salida.printf("%nCálculo: %.2f s con %d hilos. Archivos en %s%n", segundos, o.eval.hilos,
                 o.salida.toAbsolutePath().normalize());
+        if (o.graficas) {
+            List<String> avisos = new ArrayList<>();
+            List<Path> figuras = Graficas.generar(List.of(o.salida), List.of(), null, false, "auto", avisos);
+            for (String a : avisos) salida.println("aviso: " + a);
+            salida.println("Gráficas y tablas para el informe:");
+            for (Path f : figuras) salida.println("  " + f);
+        }
     }
 
     /** Lee el caché o pide los embeddings; describe en {@code origen} de dónde salieron. */
@@ -284,6 +302,7 @@ public final class Principal {
             if (o.modelo != null && !Arrays.equals(v.shaModelo(), o.modelo)) {
                 throw new IllegalArgumentException("el caché " + cache + " es de otro modelo (usar --recalcular)");
             }
+            o.origenVectores = "cache";
             origen.append("Vectores: caché ").append(cache).append('\n');
             origen.append("Dataset ").append(Cable.hex(v.shaDataset())).append('\n');
             origen.append("Modelo  ").append(Cable.hex(v.shaModelo())).append('\n');
@@ -302,6 +321,7 @@ public final class Principal {
         }
         Vectores r = new Vectores(cubs.sha, o.modelo, cubs.etiquetas, v);
         r.guardar(cache);
+        o.origenVectores = "controller";
         origen.append("Vectores: AIController ").append(o.controladores).append(", guardados en ").append(cache)
                 .append('\n');
         origen.append("Dataset ").append(Cable.hex(cubs.sha)).append('\n');
