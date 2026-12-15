@@ -4,9 +4,10 @@
 #
 #   ./build.sh                 compila el núcleo en build/nucleo
 #   ./build.sh test            pruebas del núcleo en la JVM
-#   ./build.sh integracion [vr|tendermint]
-#                              pruebas contra MainServer real (4 instancias en 127.0.0.1). Compila
-#                              ../mainserver-java en una carpeta propia, sin tocarla.
+#   ./build.sh integracion [vr|tendermint|narwhal|hotstuff ...]
+#                              pruebas contra MainServer real (4 instancias en 127.0.0.1) con cada algoritmo
+#                              pedido; sin argumentos, los cuatro (unos 4 min). Compila ../mainserver-java en una
+#                              carpeta propia, sin tocarla.
 #   ./build.sh servidor [base] clúster de desarrollo en memoria (clientes base+1.., archivos base+201..; base 17000)
 #   ./build.sh apk             APK de depuración: app/build/outputs/apk/debug/app-debug.apk
 #
@@ -60,7 +61,7 @@ case "${1:-nucleo}" in
     echo "APK: $PWD/app/build/outputs/apk/debug/app-debug.apk"
     ;;
   *)
-    echo "uso: $0 [nucleo|test|integracion [algoritmo]|servidor [base]|apk]"
+    echo "uso: $0 [nucleo|test|integracion [algoritmo ...]|servidor [base]|apk]"
     exit 2
     ;;
 esac

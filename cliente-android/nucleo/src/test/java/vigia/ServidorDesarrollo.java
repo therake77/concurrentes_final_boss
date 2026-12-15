@@ -39,7 +39,7 @@ import vigia.nucleo.Trama;
 /**
  * Clúster de desarrollo en memoria (como el {@code DevNode} de Dog): K instancias que comparten un log y un almacén,
  * con «consenso» instantáneo. Habla el puerto de clientes y el de archivos, emite detecciones con frames y hace el
- * {@code ENROLL} que {@code MainServer} todavía no hace. Permite matar, enmudecer o atascar una instancia. <b>No es
+ * {@code ENROLL} (con los errores que {@code MainServer} da en el alta). Permite matar, enmudecer o atascar una instancia. <b>No es
  * {@code MainServer}</b>: solo aplica las reglas que el cliente necesita ver.
  *
  * <p><b>Hilos:</b> dos aceptadores por instancia; un lector y un escritor por conexión. <b>Candado:</b> el monitor del
@@ -534,6 +534,19 @@ public final class ServidorDesarrollo implements AutoCloseable {
                 }
                 if (nombre.contains("dosrostros")) {
                     error(21, reqId, "la foto 3 tiene más de un rostro");
+                    return;
+                }
+                // Los textos son los de Altas.java de MainServer: el cliente los distingue por ellos.
+                if (nombre.contains("sindetector")) {
+                    error(99, reqId, "no hay modelo de detector activo");
+                    return;
+                }
+                if (nombre.contains("detectorroto")) {
+                    error(99, reqId, "detector no disponible: no se pudo cargar libdetector");
+                    return;
+                }
+                if (nombre.contains("sinembeddings")) {
+                    error(34, reqId, "no hay modelo de embeddings activo");
                     return;
                 }
                 if (sinIa || nombre.contains("sinia")) {
