@@ -731,12 +731,16 @@ public final class Pruebas {
             cliente();
             System.out.println("Programa completo");
             completo(temporal);
+            System.out.println("Gráficas SVG (Graficas, Grafica, Corrida)");
+            PruebasGraficas.correr(temporal);
         } finally {
             try (Stream<Path> s = Files.walk(temporal)) {
                 s.sorted(Comparator.reverseOrder()).forEach(f -> f.toFile().delete());
             }
         }
-        System.out.println(bien + " pruebas bien, " + mal + " fallidas");
-        System.exit(mal == 0 ? 0 : 1);
+        System.out.println("(medición: " + bien + " bien, " + mal + " fallidas; gráficas: " + PruebasGraficas.bien
+                + " bien, " + PruebasGraficas.mal + " fallidas)");
+        System.out.println((bien + PruebasGraficas.bien) + " pruebas bien, " + (mal + PruebasGraficas.mal) + " fallidas");
+        System.exit(mal + PruebasGraficas.mal == 0 ? 0 : 1);
     }
 }
