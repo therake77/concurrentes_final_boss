@@ -189,7 +189,7 @@ final class TareaAlta {
                     ultima = null;
                     altas++;
                 }
-                informar(nombre + " quedó registrada como persona " + r.personaId + " (índice " + r.indice + ").", false);
+                informar(nombre + " quedó agregada como persona " + r.personaId + " (índice " + r.indice + ").", false);
             } catch (ErrorRemoto e) {
                 int n = ClienteAlta.fotoSenalada(e);
                 synchronized (this) {
@@ -198,7 +198,7 @@ final class TareaAlta {
                 }
                 informar(e.getMessage(), true);
             } catch (IOException | RuntimeException e) {
-                String m = "No se pudo completar el alta: " + e.getMessage()
+                String m = "No se pudo agregar a la persona: " + e.getMessage()
                         + "\nPuedes reintentar sin cambiar nada: no se duplicará.";
                 synchronized (this) {
                     errorDialogo = m;

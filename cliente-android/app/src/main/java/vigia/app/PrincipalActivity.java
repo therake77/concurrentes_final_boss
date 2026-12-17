@@ -42,7 +42,7 @@ public final class PrincipalActivity extends Activity implements PantallaAlta.Fu
     private static final int PERMISO_FOTO = 3;
     private static final int PERMISO_SERVIR = 4;
     private static final int PERIODO_MS = 250;
-    private static final String[] PESTANAS = {"Vigilante", "Registros", "Alta", "Cámara", "Ajustes"};
+    private static final String[] PESTANAS = {"Detecciones", "Ocurrencias", "Personas", "Cámara", "Ajustes"};
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final View[] pantallas = new View[PESTANAS.length];

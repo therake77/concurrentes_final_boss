@@ -41,15 +41,15 @@ final class PantallaRegistros extends ScrollView implements Pantalla {
         int m = Tema.dp(c, 16);
         col.setPadding(m, m, m, m);
 
-        col.addView(Tema.titulo(c, "Registros manuales"));
-        texto = Tema.campo(c, "Texto del registro",
+        col.addView(Tema.titulo(c, "Ocurrencias"));
+        texto = Tema.campo(c, "Texto de la ocurrencia",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         texto.setMinLines(2);
         texto.setMaxLines(6);
         col.addView(texto, Tema.ancho(c, 4));
         contador = Tema.texto(c, "0 / 500 bytes", 12, Tema.GRIS, false);
         col.addView(contador);
-        uno = Tema.botonVerde(c, "Enviar registro");
+        uno = Tema.botonVerde(c, "Anotar ocurrencia");
         col.addView(uno, Tema.ancho(c, 8));
 
         col.addView(Tema.texto(c, "En masa", 16, Tema.AZUL_OSCURO, true), Tema.ancho(c, 20));
@@ -60,7 +60,7 @@ final class PantallaRegistros extends ScrollView implements Pantalla {
         copias = Tema.botonClaro(c, "Enviar copias numeradas");
         masa.addView(copias, Tema.parte(c, 4));
         col.addView(masa, Tema.ancho(c, 4));
-        lineas = Tema.botonClaro(c, "Enviar cada línea como un registro");
+        lineas = Tema.botonClaro(c, "Enviar cada línea como una ocurrencia");
         col.addView(lineas, Tema.ancho(c, 8));
 
         LinearLayout control = Tema.fila(c);
@@ -122,7 +122,7 @@ final class PantallaRegistros extends ScrollView implements Pantalla {
             return;
         }
         String base = texto.getText().toString().trim();
-        if (base.isEmpty()) base = "Registro de prueba";
+        if (base.isEmpty()) base = "Ocurrencia de prueba";
         List<String> l = new ArrayList<>(n);
         for (int i = 1; i <= n; i++) {
             String sufijo = " #" + i;
@@ -133,16 +133,16 @@ final class PantallaRegistros extends ScrollView implements Pantalla {
 
     private boolean enviar(List<String> textos) {
         if (textos.isEmpty() || textos.get(0).isEmpty()) {
-            avisar("Escribe el texto del registro.");
+            avisar("Escribe el texto de la ocurrencia.");
             return false;
         }
         if (textos.size() > MAX_MASA) {
-            avisar("Como máximo " + MAX_MASA + " registros por envío.");
+            avisar("Como máximo " + MAX_MASA + " ocurrencias por envío.");
             return false;
         }
         for (String t : textos) {
             if (Entradas.bytesUtf8(t) > Entradas.MAX_BYTES_TEXTO) {
-                avisar("Cada registro puede medir hasta 500 bytes.");
+                avisar("Cada ocurrencia puede medir hasta 500 bytes.");
                 return false;
             }
         }

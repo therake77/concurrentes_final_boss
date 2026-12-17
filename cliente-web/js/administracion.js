@@ -35,9 +35,9 @@ export function explicarError(codigo) {
     case 31:
       return 'valor fuera de rango';
     case 32:
-      return 'ya existe: la cámara ya está registrada o el modelo ya es el vigente';
+      return 'ya existe: la cámara ya existe o el modelo ya es el vigente';
     case 33:
-      return 'no existe: la cámara no está registrada';
+      return 'no existe: la cámara no está en el catálogo';
     case 34:
       return 'versión obsoleta: el modelo cambió mientras tanto';
     case 35:
