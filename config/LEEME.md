@@ -7,7 +7,7 @@ Configuración: `config/cluster.properties` (la misma en las 4 PCs: `git pull`).
 | --- | --- | --- | --- | --- |
 | PC1 | Jarem | 192.168.1.187 | Fedora | MainServer 1, pasarela web, cámara |
 | PC2 | Aaron | 192.168.1.210 | Fedora | MainServer 2, AIController A, AIWorker |
-| PC3 | Amir | 192.168.1.162 | CachyOS | MainServer 3, AIController B, AIWorker |
+| PC3 | Amir | 192.168.1.162 | CachyOS | MainServer 3, AIWorker |
 | PC4 | Estalin | 192.168.1.151 | Windows | MainServer 4, AIWorker |
 
 `cluster.properties` es el **único** archivo de configuración: lo leen MainServer, la pasarela, `despliegue/` y la
@@ -24,7 +24,7 @@ Si una IP cambia, se corrige en `cluster.properties` en las 4 PCs y se vuelve a 
 (cd mainserver-java && ./build.sh)            # las 4
 (cd detector-rust && ./compilar.sh)           # las 4 (Windows: compilar.bat); necesita cargo
 (cd aiworker-cpp && ./compilar.sh)            # PC2, PC3, PC4 (Windows: compilar.bat, g++ de MinGW-w64)
-(cd aicontroller-go && ./compilar.sh)         # PC2, PC3; necesita go
+(cd aicontroller-go && ./compilar.sh)         # PC2; necesita go
 (cd camara-web-cpp && ./compilar.sh)          # PC1 (y cualquier otra laptop con cámara)
 ```
 
@@ -47,22 +47,20 @@ Corrida: **`demo1`**, la misma en las 4 (para empezar de cero, otra: `demo2`, �
 # 1) MainServer: las 4 PCs (el id sale de la IP de cada una). Se abre la ventana del monitor.
 bash despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties
 
-# 2) AIController A: PC2. La primera vez, importar los modelos en su almacén (B los pide solo):
+# 2) AIController A: PC2. La primera vez, importar los modelos en su almacén:
 aicontroller-go/build/aicontroller importar --datos data/aicontroller-A \
   aicontroller-go/modelos/0e020603229bcd636e39174f3ffb5255a1ef2e15716727502e70ea811fe05f37.cubw \
   mainserver-java/modelos/44c80e6af1f08ad9481707dda601fd891e7115a64dda5083e7a2366070799cca.cubw
 bash despliegue/arrancar.sh aicontroller A --config config/cluster.properties
 
-# 3) AIController B: PC3
-bash despliegue/arrancar.sh aicontroller B --config config/cluster.properties
 
-# 4) AIWorker: PC2, PC3, PC4 (se conecta a A y B)
+# 3) AIWorker: PC2, PC3, PC4 (se conecta a A)
 bash despliegue/arrancar.sh aiworker --config config/cluster.properties
 
-# 5) Cámara: PC1. Imprime «url: http://192.168.1.187:8081/video»
+# 4) Cámara: PC1. Imprime «url: http://192.168.1.187:8081/video»
 bash despliegue/arrancar.sh camara
 
-# 6) Pasarela web: PC1. Se abre http://192.168.1.187:8080/ desde cualquier equipo de la red (también celulares)
+# 5) Pasarela web: PC1. Se abre http://192.168.1.187:8080/ desde cualquier equipo de la red (también celulares)
 bash despliegue/arrancar.sh pasarela --config config/cluster.properties
 ```
 

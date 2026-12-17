@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="tit des" font-family="'DejaVu Sans', 'Segoe UI', Verdana, Arial, Helvetica, sans-serif">
+<title id="tit">Exactitud balanceada contra n</title>
+<desc id="des">Exactitud balanceada contra n en función de n, una línea por corrida: 3 corridas.</desc>
+<rect width="1280" height="720" fill="#ffffff"/>
+<clipPath id="area"><rect x="120.0" y="186.0" width="1120.0" height="369.0"/></clipPath>
+<text x="120.0" y="52.0" font-size="32" font-weight="700" fill="#1a1a1a">Exactitud balanceada contra n</text>
+<text x="120.0" y="86.0" font-size="20" fill="#595959">Una línea por corrida, cada una con su tau (entre paréntesis). Línea: media; banda: ± 1 desviación</text>
+<text x="120.0" y="112.0" font-size="20" fill="#595959">estándar entre repeticiones.</text>
+<line x1="120.0" x2="1240.0" y1="514.0" y2="514.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="521.0" font-size="20" text-anchor="end" fill="#595959">20</text>
+<line x1="120.0" x2="1240.0" y1="432.0" y2="432.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="439.0" font-size="20" text-anchor="end" fill="#595959">40</text>
+<line x1="120.0" x2="1240.0" y1="350.0" y2="350.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="357.0" font-size="20" text-anchor="end" fill="#595959">60</text>
+<line x1="120.0" x2="1240.0" y1="268.0" y2="268.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="275.0" font-size="20" text-anchor="end" fill="#595959">80</text>
+<line x1="120.0" x2="1240.0" y1="186.0" y2="186.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="193.0" font-size="20" text-anchor="end" fill="#595959">100</text>
+<line x1="120.0" x2="1240.0" y1="555.0" y2="555.0" stroke="#8c8c8c" stroke-width="1"/>
+<line x1="120.0" x2="120.0" y1="186.0" y2="555.0" stroke="#8c8c8c" stroke-width="1"/>
+<line x1="161.5" x2="161.5" y1="555.0" y2="562.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="161.5" y="586.0" font-size="20" text-anchor="middle" fill="#595959">2</text>
+<line x1="381.6" x2="381.6" y1="555.0" y2="562.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="381.6" y="586.0" font-size="20" text-anchor="middle" fill="#595959">5</text>
+<line x1="548.1" x2="548.1" y1="555.0" y2="562.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="548.1" y="586.0" font-size="20" text-anchor="middle" fill="#595959">10</text>
+<line x1="714.5" x2="714.5" y1="555.0" y2="562.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="714.5" y="586.0" font-size="20" text-anchor="middle" fill="#595959">20</text>
+<line x1="934.6" x2="934.6" y1="555.0" y2="562.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="934.6" y="586.0" font-size="20" text-anchor="middle" fill="#595959">50</text>
+<line x1="1101.1" x2="1101.1" y1="555.0" y2="562.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="1101.1" y="586.0" font-size="20" text-anchor="middle" fill="#595959">100</text>
+<line x1="1198.5" x2="1198.5" y1="555.0" y2="562.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="1198.5" y="586.0" font-size="20" text-anchor="middle" fill="#595959">150</text>
+<text x="680.0" y="627.0" font-size="22" text-anchor="middle" fill="#1a1a1a">n = personas en la galería (escala logarítmica)</text>
+<text transform="translate(34 370.5) rotate(-90)" font-size="22" text-anchor="middle" fill="#1a1a1a">% de sondas, media ± desviación</text>
+<polygon points="161.5,221.5 381.6,270.4 548.1,330.9 714.5,384.4 934.6,417.1 1101.1,430.0 1198.5,435.8 1198.5,442.5 1101.1,436.8 934.6,426.3 714.5,399.1 548.1,356.3 381.6,303.3 161.5,254.4" fill="#0072B2" fill-opacity="0.13" clip-path="url(#area)"/>
+<polygon points="161.5,239.5 381.6,302.6 548.1,362.9 714.5,407.9 934.6,430.8 1101.1,446.3 1198.5,454.6 1198.5,461.4 1101.1,455.3 934.6,444.1 714.5,425.7 548.1,389.6 381.6,334.7 161.5,286.7" fill="#D55E00" fill-opacity="0.13" clip-path="url(#area)"/>
+<polygon points="161.5,279.7 381.6,362.8 548.1,414.8 714.5,449.9 934.6,479.2 1101.1,500.9 1198.5,511.8 1198.5,518.3 1101.1,509.5 934.6,493.3 714.5,471.3 548.1,444.4 381.6,401.2 161.5,329.0" fill="#009E73" fill-opacity="0.13" clip-path="url(#area)"/>
+<path d="M161.5 237.9 L381.6 286.8 L548.1 343.6 L714.5 391.8 L934.6 421.7 L1101.1 433.4 L1198.5 439.2" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#area)"><title>ampliado-5000 (tau = 0.19)</title></path>
+<path d="M161.5 263.1 L381.6 318.7 L548.1 376.2 L714.5 416.8 L934.6 437.5 L1101.1 450.8 L1198.5 458.0" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#area)"><title>d33-1000 (tau = 0.16)</title></path>
+<path d="M161.5 304.3 L381.6 382.0 L548.1 429.6 L714.5 460.6 L934.6 486.3 L1101.1 505.2 L1198.5 515.1" fill="none" stroke="#009E73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#area)"><title>distribuido-cpu (tau = 0.19)</title></path>
+<circle cx="161.5" cy="237.9" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="161.5" cy="237.9" r="14" fill="#ffffff" fill-opacity="0"><title>ampliado-5000 (tau = 0.19) · n = 2: 87.3 % ± 4.0 (30 repeticiones)</title></circle>
+<circle cx="381.6" cy="286.8" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="381.6" cy="286.8" r="14" fill="#ffffff" fill-opacity="0"><title>ampliado-5000 (tau = 0.19) · n = 5: 75.4 % ± 4.0 (30 repeticiones)</title></circle>
+<circle cx="548.1" cy="343.6" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="548.1" cy="343.6" r="14" fill="#ffffff" fill-opacity="0"><title>ampliado-5000 (tau = 0.19) · n = 10: 61.6 % ± 3.1 (30 repeticiones)</title></circle>
+<circle cx="714.5" cy="391.8" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="714.5" cy="391.8" r="14" fill="#ffffff" fill-opacity="0"><title>ampliado-5000 (tau = 0.19) · n = 20: 49.8 % ± 1.8 (30 repeticiones)</title></circle>
+<circle cx="934.6" cy="421.7" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="934.6" cy="421.7" r="14" fill="#ffffff" fill-opacity="0"><title>ampliado-5000 (tau = 0.19) · n = 50: 42.5 % ± 1.1 (30 repeticiones)</title></circle>
+<circle cx="1101.1" cy="433.4" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1101.1" cy="433.4" r="14" fill="#ffffff" fill-opacity="0"><title>ampliado-5000 (tau = 0.19) · n = 100: 39.7 % ± 0.8 (30 repeticiones)</title></circle>
+<circle cx="1198.5" cy="439.2" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1198.5" cy="439.2" r="14" fill="#ffffff" fill-opacity="0"><title>ampliado-5000 (tau = 0.19) · n = 150: 38.3 % ± 0.8 (30 repeticiones)</title></circle>
+<rect x="155.5" y="257.1" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="161.5" cy="263.1" r="14" fill="#ffffff" fill-opacity="0"><title>d33-1000 (tau = 0.16) · n = 2: 81.2 % ± 5.8 (30 repeticiones)</title></circle>
+<rect x="375.6" y="312.7" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="381.6" cy="318.7" r="14" fill="#ffffff" fill-opacity="0"><title>d33-1000 (tau = 0.16) · n = 5: 67.6 % ± 3.9 (30 repeticiones)</title></circle>
+<rect x="542.1" y="370.2" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="548.1" cy="376.2" r="14" fill="#ffffff" fill-opacity="0"><title>d33-1000 (tau = 0.16) · n = 10: 53.6 % ± 3.3 (30 repeticiones)</title></circle>
+<rect x="708.5" y="410.8" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="714.5" cy="416.8" r="14" fill="#ffffff" fill-opacity="0"><title>d33-1000 (tau = 0.16) · n = 20: 43.7 % ± 2.2 (30 repeticiones)</title></circle>
+<rect x="928.6" y="431.5" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="934.6" cy="437.5" r="14" fill="#ffffff" fill-opacity="0"><title>d33-1000 (tau = 0.16) · n = 50: 38.7 % ± 1.6 (30 repeticiones)</title></circle>
+<rect x="1095.1" y="444.8" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1101.1" cy="450.8" r="14" fill="#ffffff" fill-opacity="0"><title>d33-1000 (tau = 0.16) · n = 100: 35.4 % ± 1.1 (30 repeticiones)</title></circle>
+<rect x="1192.5" y="452.0" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1198.5" cy="458.0" r="14" fill="#ffffff" fill-opacity="0"><title>d33-1000 (tau = 0.16) · n = 150: 33.7 % ± 0.8 (30 repeticiones)</title></circle>
+<polygon points="161.5,296.3 169.5,310.8 153.5,310.8" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="161.5" cy="304.3" r="14" fill="#ffffff" fill-opacity="0"><title>distribuido-cpu (tau = 0.19) · n = 2: 71.1 % ± 6.0 (30 repeticiones)</title></circle>
+<polygon points="381.6,374.0 389.6,388.5 373.6,388.5" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="381.6" cy="382.0" r="14" fill="#ffffff" fill-opacity="0"><title>distribuido-cpu (tau = 0.19) · n = 5: 52.2 % ± 4.7 (30 repeticiones)</title></circle>
+<polygon points="548.1,421.6 556.1,436.1 540.1,436.1" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="548.1" cy="429.6" r="14" fill="#ffffff" fill-opacity="0"><title>distribuido-cpu (tau = 0.19) · n = 10: 40.6 % ± 3.6 (30 repeticiones)</title></circle>
+<polygon points="714.5,452.6 722.5,467.1 706.5,467.1" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="714.5" cy="460.6" r="14" fill="#ffffff" fill-opacity="0"><title>distribuido-cpu (tau = 0.19) · n = 20: 33.0 % ± 2.6 (30 repeticiones)</title></circle>
+<polygon points="934.6,478.3 942.6,492.8 926.6,492.8" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="934.6" cy="486.3" r="14" fill="#ffffff" fill-opacity="0"><title>distribuido-cpu (tau = 0.19) · n = 50: 26.8 % ± 1.7 (30 repeticiones)</title></circle>
+<polygon points="1101.1,497.2 1109.1,511.7 1093.1,511.7" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1101.1" cy="505.2" r="14" fill="#ffffff" fill-opacity="0"><title>distribuido-cpu (tau = 0.19) · n = 100: 22.1 % ± 1.0 (30 repeticiones)</title></circle>
+<polygon points="1198.5,507.1 1206.5,521.6 1190.5,521.6" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1198.5" cy="515.1" r="14" fill="#ffffff" fill-opacity="0"><title>distribuido-cpu (tau = 0.19) · n = 150: 19.7 % ± 0.8 (30 repeticiones)</title></circle>
+<line x1="120.0" x2="148.0" y1="147.0" y2="147.0" stroke="#0072B2" stroke-width="3" stroke-linecap="round"/>
+<circle cx="134.0" cy="147.0" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="158.0" y="154.0" font-size="20" fill="#1a1a1a">ampliado-5000 (tau = 0.19)</text>
+<line x1="483.2" x2="511.2" y1="147.0" y2="147.0" stroke="#D55E00" stroke-width="3" stroke-linecap="round"/>
+<rect x="491.2" y="141.0" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="521.2" y="154.0" font-size="20" fill="#1a1a1a">d33-1000 (tau = 0.16)</text>
+<line x1="790.4" x2="818.4" y1="147.0" y2="147.0" stroke="#009E73" stroke-width="3" stroke-linecap="round"/>
+<polygon points="804.4,139.0 812.4,153.5 796.4,153.5" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="828.4" y="154.0" font-size="20" fill="#1a1a1a">distribuido-cpu (tau = 0.19)</text>
+<text x="120.0" y="668.0" font-size="15" fill="#595959">ampliado-5000: corrida 2026-12-17T02:18:05Z · dataset 472bd63e09a6… · modelo 0e020603229b…</text>
+<text x="120.0" y="687.0" font-size="15" fill="#595959">d33-1000: corrida 2026-12-17T02:18:01Z · dataset 472bd63e09a6… · modelo 5edd481b6724…</text>
+<text x="120.0" y="706.0" font-size="15" fill="#595959">distribuido-cpu: corrida 2026-12-17T02:43:38Z · dataset 472bd63e09a6… · modelo c28e558b0845…</text>
+</svg>

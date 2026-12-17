@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="tit des" font-family="'DejaVu Sans', 'Segoe UI', Verdana, Arial, Helvetica, sans-serif">
+<title id="tit">Exactitud contra el tamaño de la galería</title>
+<desc id="des">Líneas de identificación correcta, exactitud balanceada, rango 1 y balanceada con el mejor tau, en función de n, de 7 tamaños de galería.</desc>
+<rect width="1280" height="720" fill="#ffffff"/>
+<clipPath id="area"><rect x="120.0" y="220.0" width="1120.0" height="354.0"/></clipPath>
+<text x="120.0" y="52.0" font-size="32" font-weight="700" fill="#1a1a1a">Exactitud contra el tamaño de la galería</text>
+<text x="120.0" y="86.0" font-size="20" fill="#595959">tau = 0.1931 (calibrado con pares de estos mismos datos, criterio exactitud) · k = 5 fotos de alta · 30</text>
+<text x="120.0" y="112.0" font-size="20" fill="#595959">repeticiones. Línea: media; banda: ± 1 desviación estándar.</text>
+<line x1="120.0" x2="1240.0" y1="523.4" y2="523.4" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="530.4" font-size="20" text-anchor="end" fill="#595959">40</text>
+<line x1="120.0" x2="1240.0" y1="422.3" y2="422.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="429.3" font-size="20" text-anchor="end" fill="#595959">60</text>
+<line x1="120.0" x2="1240.0" y1="321.1" y2="321.1" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="328.1" font-size="20" text-anchor="end" fill="#595959">80</text>
+<line x1="120.0" x2="1240.0" y1="220.0" y2="220.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="227.0" font-size="20" text-anchor="end" fill="#595959">100</text>
+<line x1="120.0" x2="1240.0" y1="574.0" y2="574.0" stroke="#8c8c8c" stroke-width="1"/>
+<line x1="120.0" x2="120.0" y1="220.0" y2="574.0" stroke="#8c8c8c" stroke-width="1"/>
+<line x1="161.5" x2="161.5" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="161.5" y="605.0" font-size="20" text-anchor="middle" fill="#595959">2</text>
+<line x1="381.6" x2="381.6" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="381.6" y="605.0" font-size="20" text-anchor="middle" fill="#595959">5</text>
+<line x1="548.1" x2="548.1" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="548.1" y="605.0" font-size="20" text-anchor="middle" fill="#595959">10</text>
+<line x1="714.5" x2="714.5" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="714.5" y="605.0" font-size="20" text-anchor="middle" fill="#595959">20</text>
+<line x1="934.6" x2="934.6" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="934.6" y="605.0" font-size="20" text-anchor="middle" fill="#595959">50</text>
+<line x1="1101.1" x2="1101.1" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="1101.1" y="605.0" font-size="20" text-anchor="middle" fill="#595959">100</text>
+<line x1="1198.5" x2="1198.5" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="1198.5" y="605.0" font-size="20" text-anchor="middle" fill="#595959">150</text>
+<text x="680.0" y="646.0" font-size="22" text-anchor="middle" fill="#1a1a1a">n = personas en la galería (escala logarítmica)</text>
+<text transform="translate(34 397.0) rotate(-90)" font-size="22" text-anchor="middle" fill="#1a1a1a">% de sondas, media ± desviación</text>
+<polygon points="161.5,220.0 381.6,220.8 548.1,239.5 714.5,258.6 934.6,288.0 1101.1,316.3 1198.5,330.4 1198.5,347.1 1101.1,333.2 934.6,310.8 714.5,292.0 548.1,282.1 381.6,273.2 161.5,276.8" fill="#0072B2" fill-opacity="0.13" clip-path="url(#area)"/>
+<polygon points="161.5,263.8 381.6,324.1 548.1,398.7 714.5,464.7 934.6,505.1 1101.1,521.0 1198.5,528.1 1198.5,536.4 1101.1,529.4 934.6,516.4 714.5,482.9 548.1,430.1 381.6,364.6 161.5,304.4" fill="#D55E00" fill-opacity="0.13" clip-path="url(#area)"/>
+<polygon points="161.5,220.0 381.6,221.7 548.1,237.1 714.5,258.2 934.6,288.0 1101.1,316.3 1198.5,330.4 1198.5,347.1 1101.1,333.2 934.6,310.8 714.5,291.4 548.1,277.0 381.6,261.4 161.5,260.5" fill="#009E73" fill-opacity="0.13" clip-path="url(#area)"/>
+<polygon points="161.5,234.8 381.6,254.2 548.1,278.1 714.5,300.5 934.6,322.6 1101.1,341.9 1198.5,351.9 1198.5,366.2 1101.1,357.5 934.6,345.0 714.5,324.4 548.1,311.3 381.6,298.6 161.5,286.0" fill="#6a4ce2" fill-opacity="0.13" clip-path="url(#area)"/>
+<path d="M161.5 240.2 L381.6 247.0 L548.1 260.8 L714.5 275.3 L934.6 299.4 L1101.1 324.8 L1198.5 338.8" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#area)"><title>Identificación correcta</title></path>
+<path d="M161.5 284.1 L381.6 344.4 L548.1 414.4 L714.5 473.8 L934.6 510.7 L1101.1 525.2 L1198.5 532.3" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#area)"><title>Exactitud balanceada</title></path>
+<path d="M161.5 231.8 L381.6 241.6 L548.1 257.1 L714.5 274.8 L934.6 299.4 L1101.1 324.8 L1198.5 338.8" fill="none" stroke="#009E73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#area)"><title>Rango 1 (sin umbral)</title></path>
+<path d="M161.5 260.4 L381.6 276.4 L548.1 294.7 L714.5 312.4 L934.6 333.8 L1101.1 349.7 L1198.5 359.0" fill="none" stroke="#6a4ce2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#area)"><title>Balanceada con el mejor tau de cada n (optimista)</title></path>
+<circle cx="161.5" cy="240.2" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="161.5" cy="240.2" r="14" fill="#ffffff" fill-opacity="0"><title>Identificación correcta · n = 2: 96.0 % ± 7.2 (30 repeticiones)</title></circle>
+<circle cx="381.6" cy="247.0" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="381.6" cy="247.0" r="14" fill="#ffffff" fill-opacity="0"><title>Identificación correcta · n = 5: 94.7 % ± 5.2 (30 repeticiones)</title></circle>
+<circle cx="548.1" cy="260.8" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="548.1" cy="260.8" r="14" fill="#ffffff" fill-opacity="0"><title>Identificación correcta · n = 10: 91.9 % ± 4.2 (30 repeticiones)</title></circle>
+<circle cx="714.5" cy="275.3" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="714.5" cy="275.3" r="14" fill="#ffffff" fill-opacity="0"><title>Identificación correcta · n = 20: 89.1 % ± 3.3 (30 repeticiones)</title></circle>
+<circle cx="934.6" cy="299.4" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="934.6" cy="299.4" r="14" fill="#ffffff" fill-opacity="0"><title>Identificación correcta · n = 50: 84.3 % ± 2.3 (30 repeticiones)</title></circle>
+<circle cx="1101.1" cy="324.8" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1101.1" cy="324.8" r="14" fill="#ffffff" fill-opacity="0"><title>Identificación correcta · n = 100: 79.3 % ± 1.7 (30 repeticiones)</title></circle>
+<circle cx="1198.5" cy="338.8" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1198.5" cy="338.8" r="14" fill="#ffffff" fill-opacity="0"><title>Identificación correcta · n = 150: 76.5 % ± 1.6 (30 repeticiones)</title></circle>
+<rect x="155.5" y="278.1" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="161.5" cy="284.1" r="14" fill="#ffffff" fill-opacity="0"><title>Exactitud balanceada · n = 2: 87.3 % ± 4.0 (30 repeticiones)</title></circle>
+<rect x="375.6" y="338.4" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="381.6" cy="344.4" r="14" fill="#ffffff" fill-opacity="0"><title>Exactitud balanceada · n = 5: 75.4 % ± 4.0 (30 repeticiones)</title></circle>
+<rect x="542.1" y="408.4" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="548.1" cy="414.4" r="14" fill="#ffffff" fill-opacity="0"><title>Exactitud balanceada · n = 10: 61.6 % ± 3.1 (30 repeticiones)</title></circle>
+<rect x="708.5" y="467.8" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="714.5" cy="473.8" r="14" fill="#ffffff" fill-opacity="0"><title>Exactitud balanceada · n = 20: 49.8 % ± 1.8 (30 repeticiones)</title></circle>
+<rect x="928.6" y="504.7" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="934.6" cy="510.7" r="14" fill="#ffffff" fill-opacity="0"><title>Exactitud balanceada · n = 50: 42.5 % ± 1.1 (30 repeticiones)</title></circle>
+<rect x="1095.1" y="519.2" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1101.1" cy="525.2" r="14" fill="#ffffff" fill-opacity="0"><title>Exactitud balanceada · n = 100: 39.7 % ± 0.8 (30 repeticiones)</title></circle>
+<rect x="1192.5" y="526.3" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1198.5" cy="532.3" r="14" fill="#ffffff" fill-opacity="0"><title>Exactitud balanceada · n = 150: 38.3 % ± 0.8 (30 repeticiones)</title></circle>
+<polygon points="161.5,223.8 169.5,238.3 153.5,238.3" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="161.5" cy="231.8" r="14" fill="#ffffff" fill-opacity="0"><title>Rango 1 (sin umbral) · n = 2: 97.7 % ± 5.7 (30 repeticiones)</title></circle>
+<polygon points="381.6,233.6 389.6,248.1 373.6,248.1" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="381.6" cy="241.6" r="14" fill="#ffffff" fill-opacity="0"><title>Rango 1 (sin umbral) · n = 5: 95.7 % ± 3.9 (30 repeticiones)</title></circle>
+<polygon points="548.1,249.1 556.1,263.6 540.1,263.6" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="548.1" cy="257.1" r="14" fill="#ffffff" fill-opacity="0"><title>Rango 1 (sin umbral) · n = 10: 92.7 % ± 3.9 (30 repeticiones)</title></circle>
+<polygon points="714.5,266.8 722.5,281.3 706.5,281.3" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="714.5" cy="274.8" r="14" fill="#ffffff" fill-opacity="0"><title>Rango 1 (sin umbral) · n = 20: 89.2 % ± 3.3 (30 repeticiones)</title></circle>
+<polygon points="934.6,291.4 942.6,305.9 926.6,305.9" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="934.6" cy="299.4" r="14" fill="#ffffff" fill-opacity="0"><title>Rango 1 (sin umbral) · n = 50: 84.3 % ± 2.3 (30 repeticiones)</title></circle>
+<polygon points="1101.1,316.8 1109.1,331.3 1093.1,331.3" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1101.1" cy="324.8" r="14" fill="#ffffff" fill-opacity="0"><title>Rango 1 (sin umbral) · n = 100: 79.3 % ± 1.7 (30 repeticiones)</title></circle>
+<polygon points="1198.5,330.8 1206.5,345.3 1190.5,345.3" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1198.5" cy="338.8" r="14" fill="#ffffff" fill-opacity="0"><title>Rango 1 (sin umbral) · n = 150: 76.5 % ± 1.6 (30 repeticiones)</title></circle>
+<polygon points="161.5,251.4 170.5,260.4 161.5,269.4 152.5,260.4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="161.5" cy="260.4" r="14" fill="#ffffff" fill-opacity="0"><title>Balanceada con el mejor tau para n = 2 (tau = 0.31): 92.0 % ± 5.1 · ident. correcta 90.3 % · falsa aceptación 6.3 %</title></circle>
+<polygon points="381.6,267.4 390.6,276.4 381.6,285.4 372.6,276.4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="381.6" cy="276.4" r="14" fill="#ffffff" fill-opacity="0"><title>Balanceada con el mejor tau para n = 5 (tau = 0.35): 88.8 % ± 4.4 · ident. correcta 86.1 % · falsa aceptación 8.4 %</title></circle>
+<polygon points="548.1,285.7 557.1,294.7 548.1,303.7 539.1,294.7" fill="#6a4ce2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="548.1" cy="294.7" r="14" fill="#ffffff" fill-opacity="0"><title>Balanceada con el mejor tau para n = 10 (tau = 0.40): 85.2 % ± 3.3 · ident. correcta 79.5 % · falsa aceptación 9.1 %</title></circle>
+<polygon points="714.5,303.4 723.5,312.4 714.5,321.4 705.5,312.4" fill="#6a4ce2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="714.5" cy="312.4" r="14" fill="#ffffff" fill-opacity="0"><title>Balanceada con el mejor tau para n = 20 (tau = 0.42): 81.7 % ± 2.4 · ident. correcta 75.4 % · falsa aceptación 12.0 %</title></circle>
+<polygon points="934.6,324.8 943.6,333.8 934.6,342.8 925.6,333.8" fill="#6a4ce2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="934.6" cy="333.8" r="14" fill="#ffffff" fill-opacity="0"><title>Balanceada con el mejor tau para n = 50 (tau = 0.48): 77.5 % ± 2.2 · ident. correcta 65.8 % · falsa aceptación 10.8 %</title></circle>
+<polygon points="1101.1,340.7 1110.1,349.7 1101.1,358.7 1092.1,349.7" fill="#6a4ce2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1101.1" cy="349.7" r="14" fill="#ffffff" fill-opacity="0"><title>Balanceada con el mejor tau para n = 100 (tau = 0.51): 74.4 % ± 1.5 · ident. correcta 59.9 % · falsa aceptación 11.2 %</title></circle>
+<polygon points="1198.5,350.0 1207.5,359.0 1198.5,368.0 1189.5,359.0" fill="#6a4ce2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1198.5" cy="359.0" r="14" fill="#ffffff" fill-opacity="0"><title>Balanceada con el mejor tau para n = 150 (tau = 0.53): 72.5 % ± 1.4 · ident. correcta 56.3 % · falsa aceptación 11.2 %</title></circle>
+<line x1="120.0" x2="148.0" y1="147.0" y2="147.0" stroke="#0072B2" stroke-width="3" stroke-linecap="round"/>
+<circle cx="134.0" cy="147.0" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="158.0" y="154.0" font-size="20" fill="#1a1a1a">Identificación correcta</text>
+<line x1="449.6" x2="477.6" y1="147.0" y2="147.0" stroke="#D55E00" stroke-width="3" stroke-linecap="round"/>
+<rect x="457.6" y="141.0" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="487.6" y="154.0" font-size="20" fill="#1a1a1a">Exactitud balanceada</text>
+<line x1="745.6" x2="773.6" y1="147.0" y2="147.0" stroke="#009E73" stroke-width="3" stroke-linecap="round"/>
+<polygon points="759.6,139.0 767.6,153.5 751.6,153.5" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="783.6" y="154.0" font-size="20" fill="#1a1a1a">Rango 1 (sin umbral)</text>
+<line x1="120.0" x2="148.0" y1="181.0" y2="181.0" stroke="#6a4ce2" stroke-width="3" stroke-linecap="round"/>
+<polygon points="134.0,172.0 143.0,181.0 134.0,190.0 125.0,181.0" fill="#6a4ce2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="158.0" y="188.0" font-size="20" fill="#1a1a1a">Balanceada con el mejor tau de cada n (optimista)</text>
+<text x="120.0" y="687.0" font-size="15" fill="#595959">corrida 2026-12-17T02:18:05Z · dataset 472bd63e09a6… · modelo 0e020603229b…</text>
+<text x="120.0" y="706.0" font-size="15" fill="#595959">200 identidades, 2000 fotos · semilla 1 · vectores: controller · exactitudn.Principal</text>
+</svg>

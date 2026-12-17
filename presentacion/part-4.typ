@@ -4,7 +4,7 @@
 #import "theme.typ": *
 
 // ---- local helpers (not in theme.typ) ------------------------------------------------------------
-#let pend = text(fill: rgb("#c0541a"), style: "italic")[pending]
+#let pend = todo
 
 // A labelled box inside a cetz canvas.
 #let node(c, p0, p1, label, bg: none, size: 11pt, weight: "bold") = {
@@ -135,7 +135,7 @@
       + Each worker returns the *sum* of its gradients.
       + Barrier: the controller waits for all, adds them in sub-batch order, divides by the batch size and applies SGD with momentum.
       + A worker that dies or goes silent: its sub-batch goes to another.
-      #callout[Controller test with simulated workers: one killed and another mute mid-run, and the weights still match the sequential run within 10#super[−4]. The real controller and C++ worker pair has only trained on synthetic data so far.]
+      #callout[Controller test with simulated workers: one killed and another mute mid-run, and the weights still match the sequential run within 10#super[−4]. With the real controller and C++ workers, 25 epochs of `emb-v1` ran on one PC; a worker killed in epoch 12 left 3 to finish it, and it rejoined.]
     ],
     [
       === Every epoch ends with a checkpoint
@@ -178,43 +178,54 @@
 ]
 
 // ---- 5. Benchmarks ------------------------------------------------------------------------------
-#slide[Benchmarks: the method is ready, the multi-PC numbers are pending][
-  // src: docs/decisiones.md D-8, D-20, D-32; bench/ia/{LEEME.md,main.go,inferencia.go,entrenar.go,local.go};
-  //      aiworker-cpp/herramientas/tensor.cpp; report 06 "Compute needs"; report 04 finding 8.
-  //      NO result file exists (no bench/ia/data/*.csv anywhere): every measurement cell is a placeholder.
-  #set text(size: 14pt)
-  #grid(columns: (1fr, 1.08fr), column-gutter: 14pt,
+#slide[Benchmarks: workers speed up inference, not one-PC training][
+  // src: inference: bench/resultados/2026-12-17-wifi/inferencia/inferencia.csv and its LEEME.md §2 (Wi-Fi, 4 PCs, 17 Dec).
+  //      training: aicontroller-go/modelos/entrega/detalles.zip: cpu-tiempos/entrenamiento.csv, cpu-tiempos/local/*/metricas/*.csv,
+  //      sistema/{entrenamiento.csv,controller.log,A/metricas/*.csv} (one PC, i7-13700, 24 threads, loopback, 16 Dec), recomputed.
+  //      models: docs/decisiones.md D-38; evaluacion/*/resumen.txt of detalles.zip. D-8, D-20, D-32; bench/ia/*.go for the definitions
+  //      ("s / epoch" = epoch 2, with validation and checkpoint; efficiency = speed-up / total threads).
+  //      The 25- and 80-epoch columns of RESUMEN.md are projections and are left out on purpose.
+  #set text(size: 12pt)
+  #grid(columns: (1.08fr, 1fr), column-gutter: 12pt,
     [
-      === Inference modes (D-20)
-      #table(columns: (auto, 1fr, auto, auto),
-        th([Mode], [Setup], [crops/s], [p50 / p99]),
-        [Sequential], [1 worker, 1 thread], pend, pend,
-        [Parallel], [1 worker, all threads], pend, pend,
-        [Data], [2 and 4 workers], pend, pend,
-        [Tensor], [filters split across nodes, barrier per layer], pend, pend,
+      === Inference over Wi-Fi, 4 PCs (D-20)
+      #table(columns: (1fr, auto, auto, auto, auto), inset: (x: 4pt, y: 3pt),
+        table.header(
+          table.cell(rowspan: 2, align: horizon)[*Mode*],
+          table.cell(colspan: 2)[*Batch 1 · 16 in flight*], table.cell(colspan: 2)[*Batch 8 · 32 in flight*],
+          [*crops/s*], [*p50 / p99 ms*], [*crops/s*], [*p50 / p99 ms*]),
+        [Parallel: 1 worker], [504], [29 / 125], [909], [280 / 301],
+        [Data: 2 workers], [575], [26 / 52], [1 489], [169 / 204],
+        [Data: 3 workers], [581], [26 / 54], [1 995], [124 / 203],
+        [Sequential: 1 thread], table.cell(colspan: 4, pend),
+        [Data: 4 workers], table.cell(colspan: 4, pend),
+        [Tensor (D-8)], table.cell(colspan: 4, pend),
       )
-      #v(0.2em)
-      #note[`bancoia inferencia` (closed loop, 16 `EMBED` in flight, 20 s) and `tensor medir`. Tensor is only a comparison (D-8).]
+      #v(0.1em)
+      #note[Workers with all their cores (16, 16, 8: PC2, PC3, PC1); closed loop, 20 s per point, one run, random crops; no `BUSY`, no failures. Batch 1: 16 ÷ 26 ms ≈ 615/s caps it, so the limit is the Wi-Fi round trip (not measured apart), not the workers. Batch 8 scales: ×1.6 with 2 workers, ×2.2 with 3.]
     ],
     [
-      === Sequential vs distributed training (D-32)
-      #table(columns: (1fr, auto, auto, auto),
-        th([Configuration], [s / epoch], [Speed-up], [Efficiency]),
-        [1 worker, 1 thread], pend, [1.00], [1.00],
-        [1 worker, all threads], pend, pend, pend,
-        [2 and 4 workers, 1 PC], pend, pend, pend,
-        [1 worker per PC, 2 and 4 PCs], pend, pend, pend,
+      === Training (D-32): 1 PC, loopback, 24 threads
+      #table(columns: (1fr, auto, auto, auto, auto, auto), inset: (x: 4pt, y: 3pt),
+        th([Configuration], [s / epoch], [Speed-up], [Eff.], [Wait ms], [MB / step]),
+        [1 worker, 1 thread], [273.9], [1.00], [1.00], [0], [1.95],
+        [1 worker, 24 threads], [46.2], [5.93], [0.25], [0], [1.95],
+        [2 workers × 12 thr.], [49.6], [5.52], [0.23], [8.2], [3.91],
+        [4 workers × 6 thr.], [49.1], [5.58], [0.23], [25.8], [7.81],
+        [1 worker/PC: 2, 4 PCs], table.cell(colspan: 5, pend),
       )
-      #v(0.2em)
-      #note[Same model, weights, dataset and global batch in every row; barrier wait, bytes per step and final accuracy are also logged. LAN and Wi-Fi in separate tables.]
+      #v(0.1em)
+      #note[i7-13700, batch 128, 2 epochs per mode, one run; s / epoch is epoch 2 with validation and checkpoint; Eff. = speed-up ÷ 24 threads; Wait = barrier wait per step; MB = gradients of all workers per step. *More workers on one PC do not speed up: they share the same cores.* After 2 epochs the loss is 6.9077 to 6.9078 and accuracy is at chance in every row: these rows measure time, not accuracy.]
     ],
   )
-  #v(0.2em)
-  #warn[Pending measurement][No result file exists yet. The 2- and 4-PC rows and LAN versus Wi-Fi need the real network, and training needs the embeddings dataset, which is not built. An early smoke test (synthetic data, one run, loaded laptop) gave 29.6 s per epoch at 4 threads and 30.2 s at 16: a signal to check, not a result.]
+  #v(0.1em)
+  #callout(filled: true)[#text(size: 12pt)[*Which model.* The official weights come from PyTorch on a GPU, not from this trainer (D-38): 87.5 % pair accuracy on 200 unseen identities. The system's own run (4 workers × 6 threads, 25 epochs, batch 32, 25.2 min; a worker killed in epoch 12 and back later) gives 76.3 %: a flow test, not for production.]]
+  #v(0.1em)
+  #warn[Not measured][#text(size: 11.5pt)[Sequential and tensor inference, 4 workers, and training on 2 and 4 PCs: no run exists. Nothing ran on LAN.]]
 ]
 
 // ---- 6. Conclusions -----------------------------------------------------------------------------
-#let col(title, c, body) = block(width: 100%, height: 8.6cm, inset: 9pt, radius: 4pt, fill: c.lighten(92%),
+#let col(title, c, body) = block(width: 100%, height: 9.6cm, inset: 9pt, radius: 4pt, fill: c.lighten(92%),
   stroke: (left: 3pt + c), { text(weight: "bold", fill: c, title); v(-0.2em); body })
 
 #slide[Conclusions: what the project shows, and what is still open][
@@ -229,14 +240,15 @@
     ],
     col([Verified by a run], muted)[
       - Detector: 7 golden cases at 0 px; the `MainServer` suites pass against the real library.
-      - Android against real 4-JVM clusters: 10 of 12 (VR) and 11 of 12 (Tendermint); the failures are a stale test and a test race. Killing the connected instance in a 3 000-entry burst lost no entry.
+      - Android against real 4-JVM clusters: 15 of 15 cases with each of VR, Tendermint, Narwhal and HotStuff. Killing the connected instance in a 3 000-entry burst lost no entry.
       - AI subsystem: Go 29 of 29, C++ 13 of 13 and 6 of 6.
+      - 4 C++ workers trained `emb-v1` for 25 epochs; 3 workers served 1 995 crops/s over Wi-Fi (batch 8).
     ],
     col([Still open], rgb("#c0541a"))[
-      - No embeddings model is trained: accuracy against n has no number yet.
+      - Embeddings accuracy with our own cameras and more people: only a first webcam test (D-38).
       - No end-to-end run with real detector, controller and cameras; nothing tried on a phone; the demo list is unchecked.
       - Deployment does not yet locate the detector library and model.
-      - D-32 and inference numbers need the multi-PC network.
+      - Sequential and tensor inference, 4 workers, training on 2 and 4 PCs and every LAN run: not measured.
       - Worker model loader not hardened; nothing compiled on Windows.
     ],
   )

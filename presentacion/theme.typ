@@ -22,8 +22,8 @@
 #let authors = ("Ángel Aarón Flores Alberca", "Jose Estalin Muñoz Diaz",
   "Jarem Alexssander Villalobos Palomino", "Amir Abants Canto Gamboa")
 // Presenter of each part, in order I–IV (none = not shown on the part cover).
-#let presenters = ("Ángel Aarón Flores Alberca", "Amir Abants Canto Gamboa",
-  "Jarem Alexssander Villalobos Palomino", "Jose Estalin Muñoz Diaz")
+#let presenters = ("Jarem Alexssander Villalobos Palomino", "Amir Abants Canto Gamboa",
+  "Ángel Aarón Flores Alberca", "Jose Estalin Muñoz Diaz")
 
 #let current-part = state("current-part", 0)
 #let part-titles = ("System, architecture and cameras", "Detector, Android and accuracy",
@@ -179,6 +179,11 @@
   fill: rgb("#fdf1e8"), stroke: (left: 3pt + rgb("#c0541a")), {
     text(weight: "bold", fill: rgb("#c0541a"), title); v(-0.2em); body
   })
+
+// A value that has not been measured yet. Yellow and dashed on purpose: it must never go unnoticed.
+// `./compilar.sh final` refuses to produce the delivery PDF while any of these is left (see RELLENAR.md).
+#let todo = box(fill: rgb("#fff3bf"), stroke: (paint: rgb("#c58a00"), dash: "dashed", thickness: 0.8pt),
+  inset: (x: 3pt, y: 0pt), outset: (y: 2pt), radius: 2pt, text(size: 0.78em, weight: "bold", fill: rgb("#7a5600"))[FILL])
 
 // Headline figure: large value and a short description.
 #let stat(value, desc) = context block(width: 100%, inset: (x: 8pt, y: 7pt), radius: 4pt,

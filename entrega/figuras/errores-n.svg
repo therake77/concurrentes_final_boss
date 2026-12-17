@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="tit des" font-family="'DejaVu Sans', 'Segoe UI', Verdana, Arial, Helvetica, sans-serif">
+<title id="tit">Errores contra el tamaño de la galería</title>
+<desc id="des">Falsa aceptación, falso rechazo y confusión entre personas en función de n.</desc>
+<rect width="1280" height="720" fill="#ffffff"/>
+<clipPath id="area"><rect x="120.0" y="220.0" width="1120.0" height="354.0"/></clipPath>
+<text x="120.0" y="52.0" font-size="32" font-weight="700" fill="#1a1a1a">Errores contra el tamaño de la galería</text>
+<text x="120.0" y="86.0" font-size="20" fill="#595959">tau = 0.1931 (calibrado con pares de estos mismos datos, criterio exactitud) · k = 5 · 30 repeticiones.</text>
+<text x="120.0" y="112.0" font-size="20" fill="#595959">Más abajo es mejor.</text>
+<line x1="120.0" x2="1240.0" y1="574.0" y2="574.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="581.0" font-size="20" text-anchor="end" fill="#595959">0</text>
+<line x1="120.0" x2="1240.0" y1="456.0" y2="456.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="463.0" font-size="20" text-anchor="end" fill="#595959">50</text>
+<line x1="120.0" x2="1240.0" y1="338.0" y2="338.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="345.0" font-size="20" text-anchor="end" fill="#595959">100</text>
+<line x1="120.0" x2="1240.0" y1="220.0" y2="220.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="108.0" y="227.0" font-size="20" text-anchor="end" fill="#595959">150</text>
+<line x1="120.0" x2="1240.0" y1="574.0" y2="574.0" stroke="#8c8c8c" stroke-width="1"/>
+<line x1="120.0" x2="120.0" y1="220.0" y2="574.0" stroke="#8c8c8c" stroke-width="1"/>
+<line x1="161.5" x2="161.5" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="161.5" y="605.0" font-size="20" text-anchor="middle" fill="#595959">2</text>
+<line x1="381.6" x2="381.6" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="381.6" y="605.0" font-size="20" text-anchor="middle" fill="#595959">5</text>
+<line x1="548.1" x2="548.1" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="548.1" y="605.0" font-size="20" text-anchor="middle" fill="#595959">10</text>
+<line x1="714.5" x2="714.5" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="714.5" y="605.0" font-size="20" text-anchor="middle" fill="#595959">20</text>
+<line x1="934.6" x2="934.6" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="934.6" y="605.0" font-size="20" text-anchor="middle" fill="#595959">50</text>
+<line x1="1101.1" x2="1101.1" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="1101.1" y="605.0" font-size="20" text-anchor="middle" fill="#595959">100</text>
+<line x1="1198.5" x2="1198.5" y1="574.0" y2="581.0" stroke="#8c8c8c" stroke-width="1"/>
+<text x="1198.5" y="605.0" font-size="20" text-anchor="middle" fill="#595959">150</text>
+<text x="680.0" y="646.0" font-size="22" text-anchor="middle" fill="#1a1a1a">n = personas en la galería (escala logarítmica)</text>
+<text transform="translate(34 397.0) rotate(-90)" font-size="22" text-anchor="middle" fill="#1a1a1a">% de sondas, media ± desviación</text>
+<polygon points="161.5,513.7 381.6,458.9 548.1,401.1 714.5,356.3 934.6,338.3 1101.1,337.9 1198.5,338.0 1198.5,338.0 1101.1,338.2 934.6,341.1 714.5,369.6 548.1,422.1 381.6,482.1 161.5,533.6" fill="#0072B2" fill-opacity="0.13" clip-path="url(#area)"/>
+<polygon points="161.5,553.9 381.6,562.4 548.1,566.0 714.5,570.3 934.6,573.8 1101.1,574.0 1198.5,574.0 1198.5,574.0 1101.1,574.0 934.6,574.0 714.5,574.0 548.1,573.8 381.6,574.0 161.5,574.0" fill="#D55E00" fill-opacity="0.13" clip-path="url(#area)"/>
+<polygon points="161.5,560.6 381.6,556.5 548.1,549.7 714.5,542.4 934.6,531.7 1101.1,521.2 1198.5,514.7 1198.5,522.5 1101.1,529.0 934.6,542.3 714.5,557.5 548.1,568.4 381.6,574.0 161.5,574.0" fill="#009E73" fill-opacity="0.13" clip-path="url(#area)"/>
+<path d="M161.5 523.6 L381.6 470.5 L548.1 411.6 L714.5 362.9 L934.6 339.7 L1101.1 338.0 L1198.5 338.0" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#area)"><title>Falsa aceptación (desconocido aceptado)</title></path>
+<path d="M161.5 567.7 L381.6 569.3 L548.1 569.9 L714.5 572.3 L934.6 574.0 L1101.1 574.0 L1198.5 574.0" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#area)"><title>Falso rechazo (conocido rechazado)</title></path>
+<path d="M161.5 570.9 L381.6 566.1 L548.1 559.1 L714.5 549.9 L934.6 537.0 L1101.1 525.1 L1198.5 518.6" fill="none" stroke="#009E73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#area)"><title>Confusión (conocido, otra identidad)</title></path>
+<circle cx="161.5" cy="523.6" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="161.5" cy="523.6" r="14" fill="#ffffff" fill-opacity="0"><title>Falsa aceptación (desconocido aceptado) · n = 2: 21.3 % ± 4.2 (30 repeticiones)</title></circle>
+<circle cx="381.6" cy="470.5" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="381.6" cy="470.5" r="14" fill="#ffffff" fill-opacity="0"><title>Falsa aceptación (desconocido aceptado) · n = 5: 43.9 % ± 4.9 (30 repeticiones)</title></circle>
+<circle cx="548.1" cy="411.6" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="548.1" cy="411.6" r="14" fill="#ffffff" fill-opacity="0"><title>Falsa aceptación (desconocido aceptado) · n = 10: 68.8 % ± 4.4 (30 repeticiones)</title></circle>
+<circle cx="714.5" cy="362.9" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="714.5" cy="362.9" r="14" fill="#ffffff" fill-opacity="0"><title>Falsa aceptación (desconocido aceptado) · n = 20: 89.4 % ± 2.8 (30 repeticiones)</title></circle>
+<circle cx="934.6" cy="339.7" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="934.6" cy="339.7" r="14" fill="#ffffff" fill-opacity="0"><title>Falsa aceptación (desconocido aceptado) · n = 50: 99.3 % ± 0.6 (30 repeticiones)</title></circle>
+<circle cx="1101.1" cy="338.0" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1101.1" cy="338.0" r="14" fill="#ffffff" fill-opacity="0"><title>Falsa aceptación (desconocido aceptado) · n = 100: 100.0 % ± 0.1 (30 repeticiones)</title></circle>
+<circle cx="1198.5" cy="338.0" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1198.5" cy="338.0" r="14" fill="#ffffff" fill-opacity="0"><title>Falsa aceptación (desconocido aceptado) · n = 150: 100.0 % ± 0.0 (30 repeticiones)</title></circle>
+<rect x="155.5" y="561.7" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="161.5" cy="567.7" r="14" fill="#ffffff" fill-opacity="0"><title>Falso rechazo (conocido rechazado) · n = 2: 2.7 % ± 5.8 (30 repeticiones)</title></circle>
+<rect x="375.6" y="563.3" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="381.6" cy="569.3" r="14" fill="#ffffff" fill-opacity="0"><title>Falso rechazo (conocido rechazado) · n = 5: 2.0 % ± 2.9 (30 repeticiones)</title></circle>
+<rect x="542.1" y="563.9" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="548.1" cy="569.9" r="14" fill="#ffffff" fill-opacity="0"><title>Falso rechazo (conocido rechazado) · n = 10: 1.7 % ± 1.6 (30 repeticiones)</title></circle>
+<rect x="708.5" y="566.3" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="714.5" cy="572.3" r="14" fill="#ffffff" fill-opacity="0"><title>Falso rechazo (conocido rechazado) · n = 20: 0.7 % ± 0.8 (30 repeticiones)</title></circle>
+<rect x="928.6" y="568.0" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="934.6" cy="574.0" r="14" fill="#ffffff" fill-opacity="0"><title>Falso rechazo (conocido rechazado) · n = 50: 0.0 % ± 0.1 (30 repeticiones)</title></circle>
+<rect x="1095.1" y="568.0" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1101.1" cy="574.0" r="14" fill="#ffffff" fill-opacity="0"><title>Falso rechazo (conocido rechazado) · n = 100: 0.0 % ± 0.0 (30 repeticiones)</title></circle>
+<rect x="1192.5" y="568.0" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1198.5" cy="574.0" r="14" fill="#ffffff" fill-opacity="0"><title>Falso rechazo (conocido rechazado) · n = 150: 0.0 % ± 0.0 (30 repeticiones)</title></circle>
+<polygon points="161.5,562.9 169.5,577.4 153.5,577.4" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="161.5" cy="570.9" r="14" fill="#ffffff" fill-opacity="0"><title>Confusión (conocido, otra identidad) · n = 2: 1.3 % ± 4.3 (30 repeticiones)</title></circle>
+<polygon points="381.6,558.1 389.6,572.6 373.6,572.6" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="381.6" cy="566.1" r="14" fill="#ffffff" fill-opacity="0"><title>Confusión (conocido, otra identidad) · n = 5: 3.3 % ± 4.1 (30 repeticiones)</title></circle>
+<polygon points="548.1,551.1 556.1,565.6 540.1,565.6" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="548.1" cy="559.1" r="14" fill="#ffffff" fill-opacity="0"><title>Confusión (conocido, otra identidad) · n = 10: 6.3 % ± 4.0 (30 repeticiones)</title></circle>
+<polygon points="714.5,541.9 722.5,556.4 706.5,556.4" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="714.5" cy="549.9" r="14" fill="#ffffff" fill-opacity="0"><title>Confusión (conocido, otra identidad) · n = 20: 10.2 % ± 3.2 (30 repeticiones)</title></circle>
+<polygon points="934.6,529.0 942.6,543.5 926.6,543.5" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="934.6" cy="537.0" r="14" fill="#ffffff" fill-opacity="0"><title>Confusión (conocido, otra identidad) · n = 50: 15.7 % ± 2.2 (30 repeticiones)</title></circle>
+<polygon points="1101.1,517.1 1109.1,531.6 1093.1,531.6" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1101.1" cy="525.1" r="14" fill="#ffffff" fill-opacity="0"><title>Confusión (conocido, otra identidad) · n = 100: 20.7 % ± 1.7 (30 repeticiones)</title></circle>
+<polygon points="1198.5,510.6 1206.5,525.1 1190.5,525.1" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1198.5" cy="518.6" r="14" fill="#ffffff" fill-opacity="0"><title>Confusión (conocido, otra identidad) · n = 150: 23.5 % ± 1.6 (30 repeticiones)</title></circle>
+<line x1="120.0" x2="148.0" y1="147.0" y2="147.0" stroke="#0072B2" stroke-width="3" stroke-linecap="round"/>
+<circle cx="134.0" cy="147.0" r="6.5" fill="#0072B2" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="158.0" y="154.0" font-size="20" fill="#1a1a1a">Falsa aceptación (desconocido aceptado)</text>
+<line x1="628.8" x2="656.8" y1="147.0" y2="147.0" stroke="#D55E00" stroke-width="3" stroke-linecap="round"/>
+<rect x="636.8" y="141.0" width="12" height="12" fill="#D55E00" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="666.8" y="154.0" font-size="20" fill="#1a1a1a">Falso rechazo (conocido rechazado)</text>
+<line x1="120.0" x2="148.0" y1="181.0" y2="181.0" stroke="#009E73" stroke-width="3" stroke-linecap="round"/>
+<polygon points="134.0,173.0 142.0,187.5 126.0,187.5" fill="#009E73" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+<text x="158.0" y="188.0" font-size="20" fill="#1a1a1a">Confusión (conocido, otra identidad)</text>
+<text x="120.0" y="687.0" font-size="15" fill="#595959">corrida 2026-12-17T02:18:05Z · dataset 472bd63e09a6… · modelo 0e020603229b…</text>
+<text x="120.0" y="706.0" font-size="15" fill="#595959">200 identidades, 2000 fotos · semilla 1 · vectores: controller · exactitudn.Principal</text>
+</svg>
