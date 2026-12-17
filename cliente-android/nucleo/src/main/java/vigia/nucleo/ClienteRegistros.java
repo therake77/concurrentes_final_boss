@@ -84,7 +84,7 @@ public final class ClienteRegistros {
         try {
             while ((!cola.isEmpty() || !enVuelo.isEmpty()) && !cancelado.getAsBoolean()) {
                 if (System.nanoTime() - avance > plazos.sinAvance * 1_000_000L) {
-                    progreso.aviso("El clúster no responde; quedan registros pendientes.");
+                    progreso.aviso("El clúster no responde; quedan ocurrencias pendientes.");
                     break;
                 }
                 try {

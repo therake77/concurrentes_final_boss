@@ -5,10 +5,13 @@ import android.content.Context;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,9 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 import vigia.nucleo.Entradas;
 
-/** Cliente de registros (D-16): {@code MANUAL_ENTRY} de a uno o en masa. */
+/**
+ * Ocurrencias (D-16): {@code MANUAL_ENTRY} de a una o en masa. Cabecera simple fija y, debajo, el contenido con
+ * desplazamiento: texto y «Anotar ocurrencia», la sección «En masa», el resumen, la barra de progreso y el historial.
+ */
 @SuppressLint({"ViewConstructor", "SetTextI18n"})
-final class PantallaRegistros extends ScrollView implements Pantalla {
+final class PantallaRegistros extends LinearLayout implements Pantalla {
     private static final int MAX_MASA = 10_000;
 
     private final AplicacionVigia app;
@@ -28,53 +34,76 @@ final class PantallaRegistros extends ScrollView implements Pantalla {
     private final Button uno;
     private final Button copias;
     private final Button lineas;
+    private final LinearLayout control;
     private final Button cancelar;
     private final Button reintentar;
     private final TextView resumen;
-    private final TextView registro;
+    private final TextView nota;
+    private final ProgressBar barra;
+    private final LinearLayout historial;
+    private final List<TextView> filas = new ArrayList<>();
     private long visto = -1;
 
     PantallaRegistros(Context c, AplicacionVigia app) {
         super(c);
         this.app = app;
+        setOrientation(VERTICAL);
+        setBackgroundColor(Tema.BLANCO);
+        addView(Tema.cabecera(c, "Ocurrencias"), new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
         LinearLayout col = Tema.columna(c);
-        int m = Tema.dp(c, 16);
+        int m = Tema.dp(c, Tema.ESP_L);
         col.setPadding(m, m, m, m);
 
-        col.addView(Tema.titulo(c, "Ocurrencias"));
+        // Una ocurrencia
         texto = Tema.campo(c, "Texto de la ocurrencia",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        texto.setMinLines(2);
+        texto.setGravity(Gravity.TOP | Gravity.START);
+        texto.setMinLines(3);
         texto.setMaxLines(6);
-        col.addView(texto, Tema.ancho(c, 4));
-        contador = Tema.texto(c, "0 / 500 bytes", 12, Tema.GRIS, false);
-        col.addView(contador);
-        uno = Tema.botonVerde(c, "Anotar ocurrencia");
-        col.addView(uno, Tema.ancho(c, 8));
+        col.addView(texto, Tema.ancho(c, 0));
+        contador = Tema.texto(c, "0 / 500 bytes", Tema.Estilo.ETIQUETA_SM, Tema.GRIS);
+        contador.setGravity(Gravity.END);
+        col.addView(contador, Tema.ancho(c, Tema.ESP_XS));
+        uno = Tema.botonPrincipal(c, "Anotar ocurrencia");
+        col.addView(uno, Tema.ancho(c, Tema.ESP_S));
 
-        col.addView(Tema.texto(c, "En masa", 16, Tema.AZUL_OSCURO, true), Tema.ancho(c, 20));
-        LinearLayout masa = Tema.fila(c);
-        cantidad = Tema.campo(c, "cantidad", InputType.TYPE_CLASS_NUMBER);
+        View linea = Tema.divisor(c);
+        ((LayoutParams) linea.getLayoutParams()).topMargin = Tema.dp(c, Tema.ESP_L);
+        col.addView(linea);
+
+        // En masa
+        col.addView(Tema.texto(c, "En masa", Tema.Estilo.TITULO_MD, Tema.TEXTO), Tema.ancho(c, Tema.ESP_L));
+        col.addView(Tema.etiquetaCampo(c, "cantidad"), Tema.ancho(c, Tema.ESP_S));
+        cantidad = Tema.campoMono(c, "", InputType.TYPE_CLASS_NUMBER);
         cantidad.setText("100");
-        masa.addView(cantidad, new LinearLayout.LayoutParams(Tema.dp(c, 96), LinearLayout.LayoutParams.WRAP_CONTENT));
-        copias = Tema.botonClaro(c, "Enviar copias numeradas");
-        masa.addView(copias, Tema.parte(c, 4));
-        col.addView(masa, Tema.ancho(c, 4));
-        lineas = Tema.botonClaro(c, "Enviar cada línea como una ocurrencia");
-        col.addView(lineas, Tema.ancho(c, 8));
+        col.addView(cantidad, Tema.ancho(c, 0));
+        copias = Tema.botonSecundario(c, "Enviar copias numeradas");
+        col.addView(copias, Tema.ancho(c, Tema.ESP_M));
+        lineas = Tema.botonSecundario(c, "Enviar cada línea como una ocurrencia");
+        col.addView(lineas, Tema.ancho(c, Tema.ESP_S));
 
-        LinearLayout control = Tema.fila(c);
-        cancelar = Tema.botonClaro(c, "Cancelar");
-        reintentar = Tema.botonVerde(c, "Reintentar pendientes");
-        control.addView(cancelar, Tema.parte(c, 0));
-        control.addView(reintentar, Tema.parte(c, 0));
-        col.addView(control, Tema.ancho(c, 12));
+        control = Tema.fila(c);
+        cancelar = Tema.botonSecundario(c, "Cancelar");
+        reintentar = Tema.botonPrincipal(c, "Reintentar pendientes");
+        control.addView(cancelar, columna(c, 0, Tema.ESP_XS));
+        control.addView(reintentar, columna(c, Tema.ESP_XS, 0));
+        col.addView(control, Tema.ancho(c, Tema.ESP_M));
 
-        resumen = Tema.texto(c, "", 14, Tema.TEXTO, true);
-        col.addView(resumen, Tema.ancho(c, 8));
-        registro = Tema.texto(c, "", 12, Tema.GRIS, false);
-        col.addView(registro, Tema.ancho(c, 8));
-        addView(col);
+        // Resumen, progreso e historial
+        resumen = Tema.texto(c, "", Tema.Estilo.TITULO_SM, Tema.TEXTO);
+        col.addView(resumen, Tema.ancho(c, Tema.ESP_L));
+        nota = Tema.texto(c, "", Tema.Estilo.CUERPO_SM, Tema.NARANJA);
+        col.addView(nota, Tema.ancho(c, Tema.ESP_XS));
+        barra = Tema.progreso(c);
+        col.addView(barra, Tema.ancho(c, Tema.ESP_S));
+        historial = Tema.columna(c);
+        col.addView(historial, Tema.ancho(c, Tema.ESP_S));
+
+        ScrollView desliza = new ScrollView(c);
+        desliza.addView(col);
+        addView(desliza, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         texto.addTextChangedListener(new TextWatcher() {
             @Override
@@ -108,6 +137,14 @@ final class PantallaRegistros extends ScrollView implements Pantalla {
         cancelar.setOnClickListener(v -> app.registros.cancelar());
         reintentar.setOnClickListener(v -> app.registros.reintentar());
         refrescar();
+    }
+
+    /** Media fila de alto parejo (el botón principal mide 44 dp y el secundario 40). */
+    private static LayoutParams columna(Context c, int izquierdaDp, int derechaDp) {
+        LayoutParams p = new LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+        p.leftMargin = Tema.dp(c, izquierdaDp);
+        p.rightMargin = Tema.dp(c, derechaDp);
+        return p;
     }
 
     private void enviarCopias() {
@@ -161,13 +198,46 @@ final class PantallaRegistros extends ScrollView implements Pantalla {
         long cambios = t.cambios();
         boolean ocupada = t.ocupada();
         if (cambios == visto && !ocupada) return;
-        visto = cambios;
+        int total = t.total();
+        // Mientras envía, el tiempo y el ritmo cambian aunque no llegue ninguna respuesta.
         resumen.setText(t.resumen());
-        registro.setText(t.registro());
+        resumen.setVisibility(total > 0 ? VISIBLE : GONE);
+        if (cambios == visto) return;
+        visto = cambios;
+        String n = t.nota();
+        nota.setText(n);
+        nota.setVisibility(n.isEmpty() ? GONE : VISIBLE);
+        barra.setMax(Math.max(1, total));
+        barra.setProgress(t.resueltos());
+        barra.setVisibility(total > 0 ? VISIBLE : GONE);
+        pintarHistorial(t.historial());
         Tema.activar(uno, !ocupada);
         Tema.activar(copias, !ocupada);
         Tema.activar(lineas, !ocupada);
-        cancelar.setVisibility(ocupada ? View.VISIBLE : View.GONE);
-        reintentar.setVisibility(!ocupada && t.pendientes() > 0 ? View.VISIBLE : View.GONE);
+        control.setVisibility(total > 0 ? VISIBLE : GONE);
+        Tema.activar(cancelar, ocupada);
+        Tema.activar(reintentar, !ocupada && t.pendientes() > 0);
+    }
+
+    /** Una fila mono-sm por línea, cada una con su divisor arriba; las filas se reutilizan. */
+    private void pintarHistorial(List<String> l) {
+        Context c = getContext();
+        while (filas.size() < l.size()) {
+            historial.addView(Tema.divisor(c));
+            TextView f = Tema.texto(c, "", Tema.Estilo.MONO_SM, Tema.GRIS);
+            int r = Tema.dp(c, Tema.ESP_XS);
+            f.setPadding(0, r, 0, r);
+            historial.addView(f, Tema.ancho(c, 0));
+            filas.add(f);
+        }
+        for (int i = 0; i < filas.size(); i++) {
+            TextView f = filas.get(i);
+            boolean hay = i < l.size();
+            if (hay) f.setText(l.get(i));
+            int v = hay ? VISIBLE : GONE;
+            f.setVisibility(v);
+            historial.getChildAt(2 * i).setVisibility(v);
+        }
+        historial.setVisibility(l.isEmpty() ? GONE : VISIBLE);
     }
 }
