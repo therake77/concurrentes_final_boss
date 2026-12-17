@@ -21,7 +21,8 @@ import vigia.nucleo.ErrorRemoto;
  * El borrador del alta y su envío. Las fotos ya preparadas se guardan como archivos, así sobreviven si Android cierra
  * la app mientras está abierta la cámara.
  *
- * <p><b>Hilos:</b> uno, {@code alta}, que prepara las fotos y hace el {@code ENROLL}. <b>Candado:</b> el monitor de la
+ * <p><b>Hilos:</b> uno, {@code alta}, que prepara las fotos, toma las ráfagas de una cámara del sistema y hace el
+ * {@code ENROLL}. <b>Candado:</b> el monitor de la
  * instancia protege el estado que lee la interfaz; no se toma durante la red ni al procesar imágenes.
  */
 final class TareaAlta {
@@ -92,6 +93,48 @@ final class TareaAlta {
                     cambios++;
                 }
                 if (despues != null) despues.run();
+            }
+        });
+    }
+
+    /**
+     * Ráfaga: toma hasta {@code n} fotos de una cámara del sistema ({@code GET /shot.jpg}), una cada
+     * {@code intervaloMs}, hasta completar {@link ClienteAlta#MAX_FOTOS}. La persona se mueve entre una y otra: con
+     * fotos variadas se la reconoce desde más ángulos. Una foto que falla se salta.
+     */
+    void rafaga(String url, int n, long intervaloMs) {
+        synchronized (this) {
+            preparando++;
+            fotoSenalada = 0;
+            cambios++;
+        }
+        hilo.execute(() -> {
+            int tomadas = 0;
+            int fallidas = 0;
+            String ultimoError = null;
+            try {
+                for (int k = 1; k <= n && fotos().size() < ClienteAlta.MAX_FOTOS; k++) {
+                    if (k > 1) Thread.sleep(intervaloMs);
+                    informar("Foto " + k + " de " + n + ": mira a la cámara y cambia de ángulo…", false);
+                    try {
+                        byte[] jpeg = vigia.nucleo.FotoCamara.tomar(url, 3000);
+                        guardar(Fotos.preparar(new java.io.ByteArrayInputStream(jpeg)));
+                        tomadas++;
+                    } catch (IOException | RuntimeException | OutOfMemoryError e) {
+                        fallidas++;
+                        ultimoError = e.getMessage();
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally {
+                synchronized (this) {
+                    preparando--;
+                    cambios++;
+                }
+                if (tomadas == 0) informar("No se pudo tomar fotos de la cámara: " + ultimoError, true);
+                else informar(tomadas + " fotos tomadas" + (fallidas > 0 ? " (" + fallidas + " fallaron)" : "")
+                        + ". Revisa que en todas salga solo esa persona.", false);
             }
         });
     }

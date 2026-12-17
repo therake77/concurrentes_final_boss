@@ -30,6 +30,8 @@ public final class ModeloVigilante {
     private final ArrayDeque<Fila> filas = new ArrayDeque<>(); // la más reciente al frente
     private final Map<Integer, String> personas = new HashMap<>();
     private final Map<Integer, String> camaras = new HashMap<>();
+    /** URL de cada cámara del catálogo vigente (para tomar fotos de alta desde ella). */
+    private final Map<Integer, String> urls = new HashMap<>();
     /** Nombres vistos en entradas {@code CAMERA_ADD}, para filas de cámaras que ya no están en el catálogo. */
     private final Map<Integer, String> camarasVistas = new HashMap<>();
     private boolean iniciado;
@@ -62,7 +64,10 @@ public final class ModeloVigilante {
         this.versionEmbeddings = c.versionEmbeddings;
         this.versionDetector = c.versionDetector;
         personas.putAll(c.personas);
-        for (Mensajes.Camara k : c.camaras) camaras.put(k.id, k.nombre);
+        for (Mensajes.Camara k : c.camaras) {
+            camaras.put(k.id, k.nombre);
+            urls.put(k.id, k.url);
+        }
         cambios++;
     }
 
@@ -71,6 +76,7 @@ public final class ModeloVigilante {
         filas.clear();
         personas.clear();
         camaras.clear();
+        urls.clear();
         camarasVistas.clear();
         iniciado = false;
         corrida = "";
@@ -106,13 +112,18 @@ public final class ModeloVigilante {
                 case Entradas.CAMERA_ADD: {
                     Mensajes.Camara k = Entradas.altaCamara(s.cuerpo);
                     camarasVistas.put(k.id, k.nombre);
-                    if (posterior) camaras.put(k.id, k.nombre);
+                    if (posterior) {
+                        camaras.put(k.id, k.nombre);
+                        urls.put(k.id, k.url);
+                    }
                     cambios++;
                     break;
                 }
                 case Entradas.CAMERA_REMOVE:
                     if (posterior) {
-                        camaras.remove(Entradas.bajaCamara(s.cuerpo));
+                        int baja = Entradas.bajaCamara(s.cuerpo);
+                        camaras.remove(baja);
+                        urls.remove(baja);
                         cambios++;
                     }
                     break;
@@ -182,6 +193,11 @@ public final class ModeloVigilante {
 
     public synchronized Map<Integer, String> personas() {
         return new HashMap<>(personas);
+    }
+
+    /** Copia de las URL de las cámaras vigentes, por número. */
+    public synchronized Map<Integer, String> urlsCamaras() {
+        return new java.util.TreeMap<>(urls);
     }
 
     public synchronized Map<Integer, String> camaras() {

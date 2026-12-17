@@ -22,7 +22,71 @@ final class PruebasUtiles {
         return b;
     }
 
+    /** Cámara falsa de un solo pedido: guarda la primera línea recibida y responde {@code respuesta}. */
+    private static java.net.ServerSocket camaraFalsa(byte[] respuesta, String[] linea) throws java.io.IOException {
+        java.net.ServerSocket ss = new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress());
+        Thread t = new Thread(() -> {
+            try (java.net.Socket s = ss.accept()) {
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
+                        s.getInputStream(), java.nio.charset.StandardCharsets.US_ASCII));
+                linea[0] = r.readLine();
+                while (true) {
+                    String l = r.readLine();
+                    if (l == null || l.isEmpty()) break;
+                }
+                s.getOutputStream().write(respuesta);
+            } catch (java.io.IOException e) {
+                // la prueba lo nota
+            }
+        });
+        t.setDaemon(true);
+        t.start();
+        return ss;
+    }
+
+    private static byte[] respuestaHttp(String estado, byte[] cuerpo) {
+        byte[] cab = ("HTTP/1.0 " + estado + "\r\nContent-Type: image/jpeg\r\n\r\n")
+                .getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        byte[] r = java.util.Arrays.copyOf(cab, cab.length + cuerpo.length);
+        System.arraycopy(cuerpo, 0, r, cab.length, cuerpo.length);
+        return r;
+    }
+
     static void correr() {
+        T.caso("foto de alta desde una cámara: GET /shot.jpg aunque la URL sea /video", () -> {
+            byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, 1, 2, 3, (byte) 0xFF, (byte) 0xD9};
+            String[] linea = new String[1];
+            try (java.net.ServerSocket ss = camaraFalsa(respuestaHttp("200 OK", jpeg), linea)) {
+                byte[] r = vigia.nucleo.FotoCamara.tomar("http://127.0.0.1:" + ss.getLocalPort() + "/video", 2000);
+                T.igual(jpeg, r, "cuerpo");
+                T.igual("GET /shot.jpg HTTP/1.0", linea[0], "pedido");
+            }
+        });
+
+        T.caso("foto de alta desde una cámara: 503, cuerpo que no es JPEG y URL sin http://", () -> {
+            String[] linea = new String[1];
+            try (java.net.ServerSocket ss = camaraFalsa(respuestaHttp("503 Service Unavailable", new byte[] {'n'}),
+                    linea)) {
+                vigia.nucleo.FotoCamara.tomar("http://127.0.0.1:" + ss.getLocalPort(), 2000);
+                throw new AssertionError("aceptó un 503");
+            } catch (java.io.IOException e) {
+                T.igual(true, e.getMessage().contains("503"), "menciona el 503: " + e.getMessage());
+            }
+            try (java.net.ServerSocket ss = camaraFalsa(respuestaHttp("200 OK", new byte[] {'h', 'o', 'l', 'a'}),
+                    linea)) {
+                vigia.nucleo.FotoCamara.tomar("http://127.0.0.1:" + ss.getLocalPort() + "/shot.jpg", 2000);
+                throw new AssertionError("aceptó algo que no es JPEG");
+            } catch (java.io.IOException e) {
+                T.igual(true, e.getMessage().contains("JPEG"), "no es JPEG: " + e.getMessage());
+            }
+            try {
+                vigia.nucleo.FotoCamara.tomar("rtsp://1.2.3.4/x", 2000);
+                throw new AssertionError("aceptó rtsp://");
+            } catch (java.io.IOException e) {
+                T.igual(true, e.getMessage().contains("http://"), "solo http://");
+            }
+        });
+
         T.caso("FILE_PUT y FILE_GET, ERROR 10, SHA-256 comprobado y otra instancia si la actual cae", () -> {
             try (ServidorDesarrollo s = new ServidorDesarrollo(3, 0);
                     CanalArchivos c = new CanalArchivos(s.direcciones(), T.plazosCortos())) {

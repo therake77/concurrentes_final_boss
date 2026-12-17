@@ -84,8 +84,10 @@ final class PruebasModelo {
             T.igual("{1=Ana, 2=Beto}", m.personas().toString(), "alta en vivo");
             T.igual("Beto", m.filas().get(0).nombre(), "nombre nuevo");
             T.igual("Sala", m.filas().get(0).camara, "cámara nueva");
+            T.igual("{4=http://y}", m.urlsCamaras().toString(), "URL de la cámara en vivo (la 3 era anterior)");
             m.aplicar(14, sobre(Entradas.CAMERA_REMOVE, new Escritor().u16(4).aBytes()));
             T.igual("{}", m.camaras().toString(), "cámara quitada en vivo");
+            T.igual("{}", m.urlsCamaras().toString(), "y su URL");
         });
 
         T.caso("la tabla no crece sin límite y 32 cajas dan 32 filas distintas", () -> {

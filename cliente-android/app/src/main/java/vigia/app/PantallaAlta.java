@@ -37,6 +37,7 @@ final class PantallaAlta extends ScrollView implements Pantalla {
     private final TextView cuenta;
     private final Button camara;
     private final Button archivos;
+    private final Button rafaga;
     private final Button alta;
     private final TextView estado;
     private long visto = -1;
@@ -69,17 +70,21 @@ final class PantallaAlta extends ScrollView implements Pantalla {
         p.leftMargin = Tema.dp(c, 8);
         origen.addView(archivos, p);
         col.addView(origen, Tema.ancho(c, 12));
+        rafaga = Tema.botonClaro(c, "10 fotos de una cámara del sistema");
+        col.addView(rafaga, Tema.ancho(c, 8));
 
         alta = Tema.botonVerde(c, "Dar de alta");
         col.addView(alta, Tema.ancho(c, 12));
         estado = Tema.texto(c, "", 14, Tema.TEXTO, false);
         col.addView(estado, Tema.ancho(c, 12));
         col.addView(Tema.texto(c, "Usa fotos donde salga solo esa persona, de frente y con buena luz. "
-                + "Toca una foto para quitarla.", 12, Tema.GRIS, false), Tema.ancho(c, 12));
+                + "Toca una foto para quitarla. Con una cámara del sistema, la persona se pone frente a ella y "
+                + "gira la cabeza o se acerca entre foto y foto.", 12, Tema.GRIS, false), Tema.ancho(c, 12));
         addView(col);
 
         camara.setOnClickListener(v -> fuentes.tomarFoto());
         archivos.setOnClickListener(v -> fuentes.elegirFotos());
+        rafaga.setOnClickListener(v -> elegirCamara());
         alta.setOnClickListener(v -> {
             app.alta.darDeAlta(nombre.getText().toString().trim());
             refrescar();
@@ -136,6 +141,32 @@ final class PantallaAlta extends ScrollView implements Pantalla {
         Tema.activar(alta, motivo == null && !t.ocupada());
         Tema.activar(camara, n < ClienteAlta.MAX_FOTOS && !t.ocupada());
         Tema.activar(archivos, n < ClienteAlta.MAX_FOTOS && !t.ocupada());
+        Tema.activar(rafaga, n < ClienteAlta.MAX_FOTOS && !t.ocupada() && !t.preparando());
+    }
+
+    /** Elige una de las cámaras del catálogo y toma con ella las fotos que falten, una por segundo. */
+    private void elegirCamara() {
+        Context c = getContext();
+        java.util.Map<Integer, String> urls = app.modelo.urlsCamaras();
+        java.util.Map<Integer, String> nombres = app.modelo.camaras();
+        if (urls.isEmpty()) {
+            new AlertDialog.Builder(c).setMessage("No hay cámaras registradas. Ábrelo después de conectar el "
+                    + "vigilante, o registra una cámara.").setPositiveButton("Entendido", null).show();
+            return;
+        }
+        Integer[] ids = urls.keySet().toArray(new Integer[0]);
+        String[] etiquetas = new String[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            String nom = nombres.get(ids[i]);
+            etiquetas[i] = ids[i] + "  " + (nom == null ? "" : nom) + "\n" + urls.get(ids[i]);
+        }
+        int faltan = ClienteAlta.MAX_FOTOS - app.alta.fotos().size();
+        new AlertDialog.Builder(c).setTitle(faltan + " fotos, una por segundo: ¿de qué cámara?")
+                .setItems(etiquetas, (d, w) -> {
+                    app.alta.rafaga(urls.get(ids[w]), faltan, 1000);
+                    refrescar();
+                })
+                .setNegativeButton("Cancelar", null).show();
     }
 
     private void fotos() {
