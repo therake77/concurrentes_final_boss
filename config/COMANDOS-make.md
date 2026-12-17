@@ -1,9 +1,9 @@
 # Comandos por integrante con el Makefile (prueba con 4 PCs)
 
-Lo mismo que `config/COMANDOS.md`, pero con los objetivos del `Makefile` de la raíz. Todo desde la raíz del repo,
+Comandos con los objetivos del `Makefile` de la raíz. Todo desde la raíz del repo,
 después de `git pull`. El Makefile reconoce la PC por su IP (`node.<id>` de `config/cluster.properties`) y sabe qué
 corre cada una; `make` sin argumentos muestra la PC detectada y los objetivos. Estalin: Git Bash con `make`
-(sin probar en Windows; si falla, usar `config/COMANDOS.md`).
+(sin probar en Windows; si falla, el comando equivalente de cada objetivo está en `config/LEEME.md`).
 
 Dos formas de correr cada proceso:
 
@@ -11,7 +11,7 @@ Dos formas de correr cada proceso:
 - **Segundo plano** (`make arriba-<rol>` o `make arriba` para todos los de la PC): pid y log en `data/run/`;
   `make estado`, `make log-<rol>`, `make parar-<rol>` y `make parar`.
 
-Mismas fases que `COMANDOS.md`; nadie empieza una fase hasta que los cuatro terminaron la anterior.
+Nadie empieza una fase hasta que los cuatro terminaron la anterior.
 
 | Fase | Qué |
 | --- | --- |
