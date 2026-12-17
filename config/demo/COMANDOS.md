@@ -118,13 +118,7 @@ anterior.
 
 ---
 
-## PC4: acecom (192.168.1.116, Ubuntu)
-
-Reemplaza a la PC de Estalin (17 dic). Es lenta: corre solo el MainServer 4. Se maneja por SSH desde la PC1:
-Java con `sudo apt-get install -y openjdk-21-jdk-headless`, el repo copiado con `git archive` y
-`libdetector.so` copiada de la PC1 (misma glibc). Luego, `(cd mainserver-java && ./build.sh)` y la fase C.
-
-## Estalin (PC con Windows, 192.168.1.151): ya no se usa en esta prueba
+## Estalin (PC4, 192.168.1.151, Windows, Git Bash)
 
 **A. Compilar y firewall**
 

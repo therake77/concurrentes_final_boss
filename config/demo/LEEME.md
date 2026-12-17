@@ -8,7 +8,10 @@ Configuración: `config/demo/cluster.properties` (la misma en las 4 PCs: `git pu
 | PC1 | Jarem | 192.168.1.187 | Fedora | MainServer 1, pasarela web, cámara |
 | PC2 | Aaron | 192.168.1.210 | Fedora | MainServer 2, AIController A, AIWorker |
 | PC3 | Amir | 192.168.1.162 | CachyOS | MainServer 3, AIController B, AIWorker |
-| PC4 | acecom (reemplaza a la de Estalin) | 192.168.1.116 | Ubuntu | MainServer 4 (PC lenta: sin worker ni cámara) |
+| PC4 | Estalin | 192.168.1.151 | Windows | MainServer 4, AIWorker |
+
+Mientras la PC de Estalin no tenga SSH, las métricas usan `cluster-acecom.properties`: el nodo 4 en acecom
+(192.168.1.116, Ubuntu, PC lenta, solo el MainServer 4).
 
 Si una IP cambia, se corrige en `cluster.properties` en las 4 PCs y se vuelve a arrancar todo.
 
