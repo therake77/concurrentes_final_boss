@@ -66,9 +66,11 @@ public final class PipelineSmoke {
         byte[] shaDet = Hashes.sha256(detector);
         Path modelos = Files.createDirectories(dir.resolve("modelos"));
         Files.write(modelos.resolve(Hex.of(shaDet) + ".cubw"), detector);
-        byte[] shaEmb = Hashes.sha256("embeddings-falso".getBytes(StandardCharsets.US_ASCII));
+        byte[] emb = "embeddings-falso".getBytes(StandardCharsets.US_ASCII);
+        byte[] shaEmb = Hashes.sha256(emb);
 
         ControladorFalso ia = new ControladorFalso("A");
+        ia.modelos.put(Hex.of(shaEmb), emb); // como tras «aicontroller importar»: MODEL_ACTIVATE lo comprueba
         Camara cam = new Camara(jpeg(160, 120, 40, 40));
         List<Node> nodes = new ArrayList<>();
         StringBuilder props = new StringBuilder();

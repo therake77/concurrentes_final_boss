@@ -20,12 +20,14 @@ import mainserver.wire.WireWriter;
  * Cambio de modelo (D-11, interfaces.md §2.6) y entrenamiento:
  *
  * <ul>
- *   <li>{@code MODEL_ACTIVATE} de un cliente o {@code MODEL_READY} de un controller: con el detector, comprueba que
- *       el archivo se consigue y propone {@code MODEL_ACTIVE}; con embeddings, recalcula la galería (pide
- *       {@code EMBED} de los recortes de alta de todas las personas con el modelo nuevo) y la propone junto con el
- *       modelo. Origen {@code modelo-<16 hex del sha>} y {@code seq} = intento: si varias instancias lo hacen a la
- *       vez, solo una entrada tiene efecto. Con {@code 35 GALERÍA_DESACTUALIZADA} (alguien se dio de alta en medio)
- *       se repite con el intento siguiente.
+ *   <li>{@code MODEL_ACTIVATE} de un cliente o {@code MODEL_READY} de un controller: primero comprueba que el archivo
+ *       del modelo se consigue (de los dos tipos: con embeddings y la galería vacía nadie más lo comprobaría), y si
+ *       no, {@code ERROR 10} (o {@code 23} si no hay controllers). Con el detector propone {@code MODEL_ACTIVE}; con
+ *       embeddings, recalcula la galería (pide {@code EMBED} de los recortes de alta de todas las personas con el
+ *       modelo nuevo) y la propone junto con el modelo. Origen {@code modelo-<16 hex del sha>-v<versión que tendrá>}
+ *       y {@code seq} = intento: si varias instancias lo hacen a la vez (ven la misma versión vigente), solo una
+ *       entrada tiene efecto; y volver más tarde a un modelo anterior es otra versión, otra clave. Con
+ *       {@code 35 GALERÍA_DESACTUALIZADA} (alguien se dio de alta en medio) se repite con el intento siguiente.
  *   <li>Al aplicarse un {@code TRAIN_REQUEST} después de arrancar, envía {@code TRAIN} al controller (§3).
  * </ul>
  *
@@ -121,17 +123,23 @@ final class Activaciones implements ClienteIA.Oyente {
         if (tipo != MaquinaEstados.MODELO_DETECTOR && tipo != MaquinaEstados.MODELO_EMBEDDINGS) {
             throw new Altas.Falla(31, "tipoModelo " + tipo);
         }
-        String origen = "modelo-" + HexFormat.of().formatHex(sha, 0, 8);
+        // El archivo tiene que conseguirse: si no, ninguna instancia podría detectar ni calcular embeddings con él.
+        if (Altas.esperar(archivos.obtener(tipo, sha), 60_000) == null) {
+            if (ia == null || !ia.disponible()) throw new Altas.Falla(23, Applier.errorText(23));
+            throw new Altas.Falla(10, "ningún AIController tiene el modelo " + HexFormat.of().formatHex(sha, 0, 8)
+                    + "…; hay que importarlo antes (aicontroller importar)");
+        }
         for (int intento = 1; intento <= INTENTOS; intento++) {
-            WireWriter w = new WireWriter().u8(tipo).bytes(sha);
-            if (tipo == MaquinaEstados.MODELO_DETECTOR) {
-                // El archivo tiene que conseguirse: si no, ninguna instancia podría detectar con él.
-                if (Altas.esperar(archivos.obtener(tipo, sha), 60_000) == null) {
-                    throw new Altas.Falla(23, "el modelo no se consigue en los controllers");
-                }
-            } else {
-                galeria(w, sha);
+            long siguiente;
+            synchronized (node.sm) {
+                siguiente = (tipo == MaquinaEstados.MODELO_DETECTOR ? node.sm.versionDetector()
+                        : node.sm.versionEmbeddings()) + 1L;
             }
+            // La versión que tendrá forma parte de la clave: la misma activación concurrente choca (una sola tiene
+            // efecto), pero reactivar este modelo después de otro es una entrada nueva.
+            String origen = "modelo-" + HexFormat.of().formatHex(sha, 0, 8) + "-v" + siguiente;
+            WireWriter w = new WireWriter().u8(tipo).bytes(sha);
+            if (tipo == MaquinaEstados.MODELO_EMBEDDINGS) galeria(w, sha);
             Proponedor.Aplicada a = Altas.esperar(node.proponedor().proponer(
                     new Sobre(MaquinaEstados.MODEL_ACTIVE, origen, intento, w.toBytes())), 30_000);
             if (a == null) throw new Altas.Falla(5, Applier.errorText(5));

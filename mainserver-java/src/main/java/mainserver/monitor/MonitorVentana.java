@@ -21,6 +21,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import javax.imageio.ImageIO;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
@@ -70,7 +71,18 @@ public final class MonitorVentana {
 
   private void armar() {
     JFrame f = new JFrame("MainServer " + fuente.idInstancia());
-    f.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE); // cerrar la ventana no apaga el nodo
+    // Cerrar la ventana es detener la instancia (como Ctrl+C), pero se pregunta antes: la ventana es solo la vista de
+    // un nodo que sigue en el clúster.
+    f.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+    f.addWindowListener(new java.awt.event.WindowAdapter() {
+      @Override
+      public void windowClosing(java.awt.event.WindowEvent e) {
+        int r = JOptionPane.showConfirmDialog(f,
+            "¿Detener la instancia " + fuente.idInstancia() + "? Las demás siguen; sus cámaras pasan a otra instancia.",
+            "Cerrar MainServer " + fuente.idInstancia(), JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (r == JOptionPane.YES_OPTION) System.exit(0);
+      }
+    });
     JTabbedPane tabs = new JTabbedPane();
 
     JPanel log = new JPanel(new BorderLayout());
