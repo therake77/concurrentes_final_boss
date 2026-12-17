@@ -1,0 +1,5 @@
+algoritmo,archivos,lineas_codigo,lineas_totales,razon_vs_vr
+vr,2,613,722,1.000
+tendermint,2,649,759,1.059
+narwhal,4,767,978,1.251
+hotstuff,5,888,1068,1.449

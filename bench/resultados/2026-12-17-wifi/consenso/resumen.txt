@@ -1,0 +1,234 @@
+== vr | red wifi | carga 1000 | 8 conexiones × ventana 64 | 2026-12-17T12:31:31 ==
+  confirmadas      1000 de 1000 en 0.103 s  (completa)
+  throughput       9745.3 commits/s
+  latencia         p50 44.726 ms, p99 77.942 ms (SUBMIT → SUBMIT_OK)
+  por commit       0.46 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  9.3 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 6
+
+== vr | red wifi | carga 10000 | 8 conexiones × ventana 64 | 2026-12-17T12:31:32 ==
+  confirmadas      10000 de 10000 en 0.499 s  (completa)
+  throughput       20035.8 commits/s
+  latencia         p50 24.166 ms, p99 35.592 ms (SUBMIT → SUBMIT_OK)
+  por commit       0.27 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  19.3 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 6
+
+== vr | red wifi | carga 10000 | 8 conexiones × ventana 64 | 2026-12-17T12:31:34 ==
+  confirmadas      10000 de 10000 en 0.450 s  (completa)
+  throughput       22242.9 commits/s
+  latencia         p50 21.578 ms, p99 35.442 ms (SUBMIT → SUBMIT_OK)
+  por commit       n/d tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  14.9 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 6
+
+== vr | red wifi | carga 1000 | 8 conexiones × ventana 64 | 2026-12-17T12:32:08 ==
+  confirmadas      1000 de 1000 en 0.170 s  (completa)
+  throughput       5879.2 commits/s
+  latencia         p50 70.487 ms, p99 99.169 ms (SUBMIT → SUBMIT_OK)
+  por commit       0.16 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  32.8 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 6
+
+== vr | red wifi | carga 10000 | 8 conexiones × ventana 64 | 2026-12-17T12:32:09 ==
+  confirmadas      10000 de 10000 en 1.194 s  (completa)
+  throughput       8374.0 commits/s
+  latencia         p50 53.436 ms, p99 159.447 ms (SUBMIT → SUBMIT_OK)
+  por commit       0.19 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  107.2 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 6
+
+== vr | red wifi | carga 100000 | 8 conexiones × ventana 64 | 2026-12-17T12:32:17 ==
+  confirmadas      100000 de 100000 en 7.192 s  (completa)
+  throughput       13904.9 commits/s
+  latencia         p50 35.836 ms, p99 65.157 ms (SUBMIT → SUBMIT_OK)
+  por commit       0.26 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  31.1 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 6
+
+== vr | red wifi | carga 1000000 | 8 conexiones × ventana 64 | 2026-12-17T12:33:27 ==
+  confirmadas      1000000 de 1000000 en 68.962 s  (completa)
+  throughput       14500.7 commits/s
+  latencia         p50 32.664 ms, p99 71.790 ms (SUBMIT → SUBMIT_OK)
+  por commit       0.26 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  80.6 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 6
+
+== vr | red wifi | carga 200000 | 8 conexiones × ventana 64 | 2026-12-17T12:34:29 ==
+  confirmadas      200000 de 200000 en 30.887 s  (completa)
+  throughput       6475.2 commits/s
+  latencia         p50 67.213 ms, p99 256.696 ms (SUBMIT → SUBMIT_OK)
+  por commit       n/d tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      sin-converger
+  recuperación     34.0 ms desde la falla hasta el primer commit
+  silencio máximo  1613.2 ms entre dos commits seguidos
+  rechazadas 0, reintentos 6848, reconexiones 204
+
+== tendermint | red wifi | carga 1000 | 8 conexiones × ventana 64 | 2026-12-17T12:34:52 ==
+  confirmadas      1000 de 1000 en 0.260 s  (completa)
+  throughput       3853.2 commits/s
+  latencia         p50 112.302 ms, p99 148.367 ms (SUBMIT → SUBMIT_OK)
+  por commit       3.21 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  63.3 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== tendermint | red wifi | carga 10000 | 8 conexiones × ventana 64 | 2026-12-17T12:34:54 ==
+  confirmadas      10000 de 10000 en 1.767 s  (completa)
+  throughput       5659.5 commits/s
+  latencia         p50 82.085 ms, p99 136.603 ms (SUBMIT → SUBMIT_OK)
+  por commit       3.12 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  52.5 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== tendermint | red wifi | carga 100000 | 8 conexiones × ventana 64 | 2026-12-17T12:35:13 ==
+  confirmadas      100000 de 100000 en 18.187 s  (completa)
+  throughput       5498.5 commits/s
+  latencia         p50 86.098 ms, p99 202.509 ms (SUBMIT → SUBMIT_OK)
+  por commit       3.11 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  134.1 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== tendermint | red wifi | carga 1000000 | 8 conexiones × ventana 64 | 2026-12-17T12:38:33 ==
+  confirmadas      1000000 de 1000000 en 199.735 s  (completa)
+  throughput       5006.6 commits/s
+  latencia         p50 94.445 ms, p99 239.139 ms (SUBMIT → SUBMIT_OK)
+  por commit       3.12 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  921.2 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== tendermint | red wifi | carga 200000 | 8 conexiones × ventana 64 | 2026-12-17T12:44:05 ==
+  confirmadas      200000 de 200000 en 299.036 s  (completa)
+  throughput       668.8 commits/s
+  latencia         p50 119.210 ms, p99 1747.568 ms (SUBMIT → SUBMIT_OK)
+  por commit       n/d tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      sin-converger
+  recuperación     42.5 ms desde la falla hasta el primer commit
+  silencio máximo  1754.7 ms entre dos commits seguidos
+  rechazadas 0, reintentos 128, reconexiones 2
+
+== narwhal | red wifi | carga 1000 | 8 conexiones × ventana 64 | 2026-12-17T12:44:17 ==
+  confirmadas      1000 de 1000 en 0.296 s  (completa)
+  throughput       3375.5 commits/s
+  latencia         p50 122.089 ms, p99 239.750 ms (SUBMIT → SUBMIT_OK)
+  por commit       0.21 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  57.7 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== narwhal | red wifi | carga 10000 | 8 conexiones × ventana 64 | 2026-12-17T12:44:20 ==
+  confirmadas      10000 de 10000 en 2.659 s  (completa)
+  throughput       3760.7 commits/s
+  latencia         p50 127.411 ms, p99 271.792 ms (SUBMIT → SUBMIT_OK)
+  por commit       0.11 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  72.9 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== narwhal | red wifi | carga 100000 | 8 conexiones × ventana 64 | 2026-12-17T12:44:46 ==
+  confirmadas      100000 de 100000 en 25.049 s  (completa)
+  throughput       3992.1 commits/s
+  latencia         p50 118.360 ms, p99 275.089 ms (SUBMIT → SUBMIT_OK)
+  por commit       0.10 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  129.7 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== narwhal | red wifi | carga 1000000 | 8 conexiones × ventana 64 | 2026-12-17T12:49:08 ==
+  confirmadas      1000000 de 1000000 en 260.684 s  (completa)
+  throughput       3836.1 commits/s
+  latencia         p50 122.372 ms, p99 297.969 ms (SUBMIT → SUBMIT_OK)
+  por commit       0.10 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  1126.0 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== narwhal | red wifi | carga 200000 | 8 conexiones × ventana 64 | 2026-12-17T12:50:44 ==
+  confirmadas      200000 de 200000 en 64.779 s  (completa)
+  throughput       3087.4 commits/s
+  latencia         p50 162.905 ms, p99 310.980 ms (SUBMIT → SUBMIT_OK)
+  por commit       n/d tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      sin-converger
+  recuperación     1248.2 ms desde la falla hasta el primer commit
+  silencio máximo  1150.2 ms entre dos commits seguidos
+  rechazadas 0, reintentos 128, reconexiones 2
+
+== hotstuff | red wifi | carga 1000 | 8 conexiones × ventana 64 | 2026-12-17T12:50:56 ==
+  confirmadas      1000 de 1000 en 0.430 s  (completa)
+  throughput       2327.4 commits/s
+  latencia         p50 157.691 ms, p99 233.523 ms (SUBMIT → SUBMIT_OK)
+  por commit       3.17 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  107.7 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== hotstuff | red wifi | carga 10000 | 8 conexiones × ventana 64 | 2026-12-17T12:51 ==
+  confirmadas      10000 de 10000 en 3.216 s  (completa)
+  throughput       3109.4 commits/s
+  latencia         p50 151.248 ms, p99 249.876 ms (SUBMIT → SUBMIT_OK)
+  por commit       3.10 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  160.1 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== hotstuff | red wifi | carga 100000 | 8 conexiones × ventana 64 | 2026-12-17T12:51:34 ==
+  confirmadas      100000 de 100000 en 33.047 s  (completa)
+  throughput       3026.0 commits/s
+  latencia         p50 162.336 ms, p99 302.478 ms (SUBMIT → SUBMIT_OK)
+  por commit       3.09 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  246.6 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== hotstuff | red wifi | carga 1000000 | 8 conexiones × ventana 64 | 2026-12-17T12:57:07 ==
+  confirmadas      1000000 de 1000000 en 332.363 s  (completa)
+  throughput       3008.8 commits/s
+  latencia         p50 157.521 ms, p99 350.010 ms (SUBMIT → SUBMIT_OK)
+  por commit       3.09 tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      OK
+  silencio máximo  983.8 ms entre dos commits seguidos
+  rechazadas 0, reintentos 0, reconexiones 0
+
+== hotstuff | red wifi | carga 200000 | 8 conexiones × ventana 64 | 2026-12-17T13:02:09 ==
+  confirmadas      200000 de 200000 en 270.454 s  (completa)
+  throughput       739.5 commits/s
+  latencia         p50 285.580 ms, p99 1323.865 ms (SUBMIT → SUBMIT_OK)
+  por commit       n/d tramas nodo↔nodo enviadas, n/d bytes
+  recursos         n/d (instancias no locales o PIDs no dados)
+  verificador      sin-converger
+  recuperación     227.2 ms desde la falla hasta el primer commit
+  silencio máximo  3756.8 ms entre dos commits seguidos
+  rechazadas 0, reintentos 128, reconexiones 2
+
