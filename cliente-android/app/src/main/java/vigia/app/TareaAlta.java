@@ -42,6 +42,8 @@ final class TareaAlta {
     private boolean enviando;
     private String estado = "";
     private boolean esError;
+    /** El estado es el aviso de que la persona quedó agregada (la pantalla lo marca con un ícono). */
+    private boolean exito;
     private String errorDialogo;
     private int fotoSenalada;
     private long altas;
@@ -132,7 +134,7 @@ final class TareaAlta {
                     preparando--;
                     cambios++;
                 }
-                if (tomadas == 0) informar("No se pudo tomar fotos de la cámara: " + ultimoError, true);
+                if (tomadas == 0) informar("No se pudieron tomar fotos de la cámara: " + ultimoError, true);
                 else informar(tomadas + " fotos tomadas" + (fallidas > 0 ? " (" + fallidas + " fallaron)" : "")
                         + ". Revisa que en todas salga solo esa persona.", false);
             }
@@ -175,6 +177,7 @@ final class TareaAlta {
         errorDialogo = null;
         estado = "Preparando…";
         esError = false;
+        exito = false;
         cambios++;
         hilo.execute(() -> {
             try {
@@ -188,8 +191,11 @@ final class TareaAlta {
                 synchronized (this) {
                     ultima = null;
                     altas++;
+                    estado = "Se agregó a " + nombre + " como persona " + r.personaId + " (índice " + r.indice + ").";
+                    esError = false;
+                    exito = true;
+                    cambios++;
                 }
-                informar(nombre + " quedó agregada como persona " + r.personaId + " (índice " + r.indice + ").", false);
             } catch (ErrorRemoto e) {
                 int n = ClienteAlta.fotoSenalada(e);
                 synchronized (this) {
@@ -234,6 +240,7 @@ final class TareaAlta {
     private synchronized void informar(String texto, boolean error) {
         estado = texto;
         esError = error;
+        exito = false;
         cambios++;
     }
 
@@ -255,6 +262,11 @@ final class TareaAlta {
 
     synchronized boolean esError() {
         return esError;
+    }
+
+    /** {@code true} si el estado es el aviso de que la última persona quedó agregada. */
+    synchronized boolean exito() {
+        return exito;
     }
 
     /** El mensaje de un error aún no mostrado en un diálogo, o {@code null}. */

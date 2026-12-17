@@ -144,7 +144,7 @@ public final class ClienteAlta {
             }
         }
         if (remoto != null) throw remoto;
-        throw corte != null ? corte : new IOException("el clúster no respondió al alta");
+        throw corte != null ? corte : new IOException("el clúster no respondió");
     }
 
     private static void pausar(int ms) {
