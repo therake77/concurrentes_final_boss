@@ -18,6 +18,7 @@ archivos de `config/lan/` y `config/wifi/` traen marcadores `192.168.X.PCn` y lo
 | `abrir-puertos.ps1` | regla de entrada del firewall de Windows (TCP 7001–7208, 7601–7603, 7900, 8080–8081); una vez por laptop, como administrador |
 | `PruebaRed.java` | `java despliegue/PruebaRed.java escuchar\|probar [--config f] [--id n]`: PING/PONG a los puertos de las demás PCs |
 | `HumoUnaPc.java` | `java despliegue/HumoUnaPc.java <vr\|tendermint\|narwhal\|hotstuff>`: 4 MainServer en 127.0.0.1, entradas, caída del líder, reinicio y comparación del `hashHistorial` |
+| `Admin.java` | `java despliegue/Admin.java [--config f] estado\|catalogo\|camara-agregar <n> <nombre> <url>\|camara-quitar <n>\|modelo <detector\|embeddings> <sha\|archivo>`: cliente de administración por línea de comandos (lo mismo que el panel del cliente web) |
 | `lib.sh` | funciones comunes y la tabla de ejecutables de cada proceso (la usa `arrancar.sh`) |
 
 ## Compilar antes de arrancar
