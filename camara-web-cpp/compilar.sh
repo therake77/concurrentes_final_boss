@@ -10,7 +10,7 @@ FLAGS="-std=c++17 -O2 -pthread -Wall -Wextra"
 LIBS=""
 case "$(uname -s 2>/dev/null)" in
   MINGW*|MSYS*|CYGWIN*)
-    LIBS="-lws2_32 -lmfplat -lmf -lmfreadwrite -lmfuuid -lole32 -loleaut32 -lwindowscodecs" ;;
+    LIBS="-lws2_32 -liphlpapi -lmfplat -lmf -lmfreadwrite -lmfuuid -lole32 -loleaut32 -lwindowscodecs" ;;
 esac
 mkdir -p build
 FUENTES="src/jpeg.cpp src/servidor.cpp src/fuente_carpeta.cpp src/fuente_v4l2.cpp src/fuente_mf.cpp"

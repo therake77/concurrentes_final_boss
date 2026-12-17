@@ -53,5 +53,14 @@ int puertoEscuchado();
 void servir(Ultimo& ultimo, const OpcionesServidor& op);
 void detener();
 
+// Direcciones IPv4 de esta máquina con las que otras PCs pueden alcanzarla (interfaces activas, sin la de
+// loopback ni, en Linux, los puentes virtuales docker*, br-*, veth* y virbr*), para imprimir la URL de la cámara.
+// Linux: getifaddrs; Windows: GetAdaptersAddresses. Vacía si no hay.
+std::vector<std::string> direccionesLocales();
+
+// URLs de la cámara para el CAMERA_ADD: con host 0.0.0.0 (o vacío), una por dirección de direccionesLocales() (o
+// 127.0.0.1 si no hay ninguna); con otro host, solo ese. ruta es "/video" o "/shot.jpg".
+std::vector<std::string> urlsCamara(const std::string& host, int puerto, const std::string& ruta);
+
 // Partes del pedido HTTP, para las pruebas: método y ruta sin la consulta (?…). false si la línea no es válida.
 bool lineaPedido(const std::string& cabecera, std::string& metodo, std::string& ruta);

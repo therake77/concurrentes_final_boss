@@ -3,7 +3,9 @@
 //   camara-web [--dispositivo /dev/video0 | 0] [--ancho 640] [--alto 480] [--fps 15] [--calidad 80]
 //              [--puerto 8081] [--host 0.0.0.0] [--carpeta DIR] [--listar]
 //
-// URL para el CAMERA_ADD: http://<ip de la laptop>:8081/video (MJPEG) o /shot.jpg (instantánea).
+// URL para el CAMERA_ADD: http://<ip de la laptop>:8081/video (MJPEG) o /shot.jpg (instantánea). Al arrancar se
+// imprime una línea «url: http://<ip>:<puerto>/video» por cada dirección IPv4 de la PC (no la 0.0.0.0 en que escucha,
+// que no sirve para conectarse desde otra máquina).
 //
 // Hilos: el principal acepta conexiones (servidor.cpp); "captura" lee la cámara y publica cada frame en Ultimo
 // (servidor.h); uno por cliente conectado. Si la cámara falla, captura la reabre cada 2 s sin cortar el servidor:
@@ -27,7 +29,7 @@ void uso() {
       "  --dispositivo  Linux: /dev/video0 por omisión; Windows: índice de la cámara (0 por omisión)\n"
       "  --carpeta      sirve en bucle los JPEG de una carpeta en lugar de la cámara (pruebas)\n"
       "  --listar       muestra las cámaras del sistema y termina\n"
-      "  --calidad      calidad JPEG en Windows (en Linux el JPEG sale de la cámara tal cual)\n");
+      "  --calidad      calidad JPEG en Windows y en Linux con cámaras sin MJPEG (el MJPEG sale tal cual)\n");
 }
 
 int entero(const char* nombre, const char* v, int min, int max) {
@@ -108,6 +110,8 @@ int main(int argc, char** argv) {
     return 1;
   }
   std::printf("camara-web: escuchando en %s:%d  (/video MJPEG, /shot.jpg)\n", srv.host.c_str(), puertoEscuchado());
+  // Una línea «url: …» por dirección de esta PC: la que se registra en el panel de administración (CAMERA_ADD).
+  for (const auto& u : urlsCamara(srv.host, puertoEscuchado(), "/video")) std::printf("url: %s\n", u.c_str());
   std::fflush(stdout);
   Ultimo ultimo;
   std::thread(capturar, cam, carpeta, &ultimo).detach();

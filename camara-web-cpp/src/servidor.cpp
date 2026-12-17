@@ -10,8 +10,10 @@
 #endif
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <iphlpapi.h>  // después de winsock2.h
 #ifdef _MSC_VER
 #pragma comment(lib, "ws2_32.lib")
+#pragma comment(lib, "iphlpapi.lib")
 #endif
 using Socket = SOCKET;
 const Socket kInvalido = INVALID_SOCKET;
@@ -19,6 +21,8 @@ static void cerrarSocket(Socket s) { closesocket(s); }
 static const int kSinSenal = 0;
 #else
 #include <arpa/inet.h>
+#include <ifaddrs.h>
+#include <net/if.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <sys/socket.h>
@@ -239,4 +243,57 @@ void detener() {
     cerrarSocket(escucha);
     escucha = kInvalido;
   }
+}
+
+std::vector<std::string> direccionesLocales() {
+  std::vector<std::string> salida;
+  char texto[INET_ADDRSTRLEN];
+#ifdef _WIN32
+  ULONG tam = 16 * 1024;
+  std::vector<unsigned char> buf(tam);
+  const ULONG banderas = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER;
+  ULONG r = GetAdaptersAddresses(AF_INET, banderas, nullptr, reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buf.data()), &tam);
+  if (r == ERROR_BUFFER_OVERFLOW) {
+    buf.resize(tam);
+    r = GetAdaptersAddresses(AF_INET, banderas, nullptr, reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buf.data()), &tam);
+  }
+  if (r != NO_ERROR) return salida;
+  for (auto* a = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(buf.data()); a != nullptr; a = a->Next) {
+    if (a->OperStatus != IfOperStatusUp || a->IfType == IF_TYPE_SOFTWARE_LOOPBACK) continue;
+    for (auto* u = a->FirstUnicastAddress; u != nullptr; u = u->Next) {
+      auto* dir = reinterpret_cast<sockaddr_in*>(u->Address.lpSockaddr);
+      if (dir->sin_family != AF_INET) continue;
+      if (inet_ntop(AF_INET, &dir->sin_addr, texto, sizeof texto) != nullptr) salida.emplace_back(texto);
+    }
+  }
+#else
+  ifaddrs* lista = nullptr;
+  if (getifaddrs(&lista) != 0) return salida;
+  for (ifaddrs* i = lista; i != nullptr; i = i->ifa_next) {
+    if (i->ifa_addr == nullptr || i->ifa_addr->sa_family != AF_INET) continue;
+    if ((i->ifa_flags & IFF_UP) == 0 || (i->ifa_flags & IFF_LOOPBACK) != 0) continue;
+    // Puentes virtuales de Docker y libvirt: otras PCs no los alcanzan.
+    const std::string nombre = i->ifa_name ? i->ifa_name : "";
+    bool virtual_ = false;
+    for (const char* p : {"docker", "br-", "veth", "virbr"}) virtual_ = virtual_ || nombre.rfind(p, 0) == 0;
+    if (virtual_) continue;
+    auto* dir = reinterpret_cast<sockaddr_in*>(i->ifa_addr);
+    if (inet_ntop(AF_INET, &dir->sin_addr, texto, sizeof texto) != nullptr) salida.emplace_back(texto);
+  }
+  freeifaddrs(lista);
+#endif
+  return salida;
+}
+
+std::vector<std::string> urlsCamara(const std::string& host, int puerto, const std::string& ruta) {
+  std::vector<std::string> hosts;
+  if (host.empty() || host == "0.0.0.0") {
+    hosts = direccionesLocales();
+    if (hosts.empty()) hosts.emplace_back("127.0.0.1");
+  } else {
+    hosts.push_back(host);
+  }
+  std::vector<std::string> urls;
+  for (const auto& h : hosts) urls.push_back("http://" + h + ":" + std::to_string(puerto) + ruta);
+  return urls;
 }

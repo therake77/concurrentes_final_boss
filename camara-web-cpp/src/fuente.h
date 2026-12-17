@@ -13,7 +13,7 @@ struct OpcionesCamara {
   int ancho = 640;
   int alto = 480;
   int fps = 15;
-  int calidad = 80;  // solo Windows (WIC); en Linux el JPEG viene de la cámara sin recomprimir
+  int calidad = 80;  // Windows (WIC) y, en Linux, cámaras sin MJPEG (YUYV comprimido aquí); el MJPEG no se recomprime
 };
 
 class Fuente {

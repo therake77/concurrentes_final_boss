@@ -1,5 +1,6 @@
-// Cámara por V4L2 (Linux), pidiendo el formato MJPEG de la cámara: el JPEG se sirve tal cual, sin recomprimir
-// (D-28). Búferes por mmap, 4 en la cola del controlador.
+// Cámara por V4L2 (Linux). Se pide primero el formato MJPEG de la cámara: el JPEG se sirve tal cual, sin recomprimir
+// (D-28). Si la cámara no lo ofrece (muchas solo dan YUYV crudo), se captura YUYV y cada frame se comprime aquí con
+// codificarYuyv (jpeg.h) a la calidad de --calidad. Búferes por mmap, 4 en la cola del controlador.
 #ifdef __linux__
 
 #include <errno.h>
@@ -68,17 +69,20 @@ class FuenteV4l2 : public Fuente {
     nombre_ = reinterpret_cast<const char*>(cap.card);
 
     v4l2_format fmt{};
-    fmt.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-    fmt.fmt.pix.width = static_cast<unsigned>(op.ancho);
-    fmt.fmt.pix.height = static_cast<unsigned>(op.alto);
-    fmt.fmt.pix.pixelformat = V4L2_PIX_FMT_MJPEG;
-    fmt.fmt.pix.field = V4L2_FIELD_ANY;
-    if (xioctl(fd_, VIDIOC_S_FMT, &fmt) == -1) return falla(error, std::string("VIDIOC_S_FMT: ") + std::strerror(errno));
+    if (!pedirFormato(op, V4L2_PIX_FMT_MJPEG, fmt, error)) return false;
     if (fmt.fmt.pix.pixelformat != V4L2_PIX_FMT_MJPEG && fmt.fmt.pix.pixelformat != V4L2_PIX_FMT_JPEG) {
-      return falla(error, "la cámara no ofrece MJPEG (formatos: " + formatos(fd_) + ")");
+      // Sin MJPEG: YUYV crudo, comprimido aquí.
+      if (!pedirFormato(op, V4L2_PIX_FMT_YUYV, fmt, error)) return false;
+      if (fmt.fmt.pix.pixelformat != V4L2_PIX_FMT_YUYV) {
+        return falla(error, "la cámara no ofrece MJPEG ni YUYV (formatos: " + formatos(fd_) + ")");
+      }
+      yuyv_ = true;
+      calidad_ = op.calidad;
     }
     ancho_ = static_cast<int>(fmt.fmt.pix.width);
     alto_ = static_cast<int>(fmt.fmt.pix.height);
+    stride_ = static_cast<int>(fmt.fmt.pix.bytesperline);
+    if (stride_ < 2 * ancho_) stride_ = 2 * ancho_;
 
     v4l2_streamparm parm{};  // fps: lo que la cámara acepte
     parm.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
@@ -131,12 +135,21 @@ class FuenteV4l2 : public Fuente {
       }
       const unsigned char* p = static_cast<const unsigned char*>(bufs_[b.index].inicio);
       bool corrupto = (b.flags & V4L2_BUF_FLAG_ERROR) != 0 || b.bytesused < 4;
-      if (!corrupto) jpeg.assign(p, p + b.bytesused);
+      if (yuyv_) {
+        // Se comprime directo desde el búfer del controlador, antes de devolverlo a la cola.
+        corrupto = corrupto || b.bytesused < static_cast<unsigned>(stride_) * static_cast<unsigned>(alto_ - 1) +
+                                                    2u * static_cast<unsigned>(ancho_);
+        if (!corrupto) jpeg = codificarYuyv(p, ancho_, alto_, stride_, calidad_);
+        corrupto = corrupto || jpeg.empty();
+      } else if (!corrupto) {
+        jpeg.assign(p, p + b.bytesused);
+      }
       if (xioctl(fd_, VIDIOC_QBUF, &b) == -1) {
         error = std::string("VIDIOC_QBUF: ") + std::strerror(errno);
         return false;
       }
       if (corrupto) continue;
+      if (yuyv_) return true;
       recortarTrasEoi(jpeg);
       if (completarTablasHuffman(jpeg)) return true;
       // frame corrupto (pasa al arrancar algunas cámaras): se descarta
@@ -147,7 +160,8 @@ class FuenteV4l2 : public Fuente {
 
   std::string descripcion() const override {
     char t[64];
-    std::snprintf(t, sizeof t, " %dx%d MJPEG", ancho_, alto_);
+    if (yuyv_) std::snprintf(t, sizeof t, " %dx%d YUYV comprimido a JPEG (calidad %d)", ancho_, alto_, calidad_);
+    else std::snprintf(t, sizeof t, " %dx%d MJPEG", ancho_, alto_);
     std::string s = disp_ + " (" + nombre_ + ")" + t;
     if (fps_ > 0) {
       std::snprintf(t, sizeof t, " a %.0f fps", fps_);
@@ -162,6 +176,17 @@ class FuenteV4l2 : public Fuente {
     size_t largo;
   };
 
+  bool pedirFormato(const OpcionesCamara& op, unsigned formato, v4l2_format& fmt, std::string& error) {
+    fmt = v4l2_format{};
+    fmt.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+    fmt.fmt.pix.width = static_cast<unsigned>(op.ancho);
+    fmt.fmt.pix.height = static_cast<unsigned>(op.alto);
+    fmt.fmt.pix.pixelformat = formato;
+    fmt.fmt.pix.field = V4L2_FIELD_ANY;
+    if (xioctl(fd_, VIDIOC_S_FMT, &fmt) == -1) return falla(error, std::string("VIDIOC_S_FMT: ") + std::strerror(errno));
+    return true;
+  }
+
   bool falla(std::string& error, const std::string& motivo) {
     error = disp_ + ": " + motivo;
     return false;
@@ -169,7 +194,9 @@ class FuenteV4l2 : public Fuente {
 
   std::string disp_, nombre_;
   int fd_ = -1;
-  int ancho_ = 0, alto_ = 0;
+  int ancho_ = 0, alto_ = 0, stride_ = 0;
+  bool yuyv_ = false;  // la cámara no da MJPEG: se comprime aquí
+  int calidad_ = 80;
   double fps_ = 0;
   std::vector<Buf> bufs_;
 };
@@ -194,8 +221,9 @@ void listarCamaras() {
       if (caps & V4L2_CAP_VIDEO_CAPTURE) {
         std::string f = formatos(fd);
         bool mjpeg = f.find("MJPG") != std::string::npos || f.find("JPEG") != std::string::npos;
+        bool yuyv = f.find("YUYV") != std::string::npos;
         std::printf("%s  %s  formatos: %s%s\n", disp.c_str(), reinterpret_cast<const char*>(cap.card), f.c_str(),
-                    mjpeg ? "" : "  (sin MJPEG: no sirve)");
+                    mjpeg ? "" : yuyv ? "  (sin MJPEG: se comprime YUYV a JPEG)" : "  (sin MJPEG ni YUYV: no sirve)");
         ++vistas;
       }
     }
