@@ -26,7 +26,7 @@ Variables útiles: `ALG=vr|tendermint|narwhal|hotstuff` (por omisión `vr`), `CO
 
 ---
 
-## Jarem (PC1, 192.168.1.187, Fedora)
+## Jarem (PC1, 10.16.197.66, Fedora)
 
 **A.** `make compilar firewall APLICAR=1`
 
@@ -41,16 +41,16 @@ Variables útiles: `ALG=vr|tendermint|narwhal|hotstuff` (por omisión `vr`), `CO
 1. `make estado-cluster` (las 4 activas y con el mismo hash)
 2. `make modelos` (detector y embeddings)
 3. `make camara-propia CAM=1 NOMBRE="Laptop Jarem"`
-4. Por cada integrante, frente a la cámara: `make alta PERSONA=Jarem CAMARA=http://192.168.1.187:8081`
+4. Por cada integrante, frente a la cámara: `make alta PERSONA=Jarem CAMARA=http://10.16.197.66:8081`
    (luego `PERSONA=Aaron`, `PERSONA=Amir`, `PERSONA=Estalin`, misma URL)
 5. `make catalogo`
-6. Ver: ventana del MainServer 1, pestaña Video; y `http://192.168.1.187:8080/` en el navegador.
+6. Ver: ventana del MainServer 1, pestaña Video; y `http://10.16.197.66:8080/` en el navegador.
 
 Todo de una vez en segundo plano (en vez de C y E): `make arriba` (MainServer, cámara y pasarela).
 
 ---
 
-## Aaron (PC2, 192.168.1.210, Fedora)
+## Aaron (PC2, 10.16.197.136, Fedora)
 
 **A.** `make compilar firewall APLICAR=1`
 
@@ -66,7 +66,7 @@ Todo de una vez en segundo plano (C, D y E): `make arriba`.
 
 ---
 
-## Amir (PC3, 192.168.1.162, CachyOS)
+## Amir (PC3, 10.16.197.126, CachyOS)
 
 **A.** `make compilar firewall APLICAR=1`
 
@@ -80,7 +80,7 @@ Todo de una vez, con su cámara web y desde cero (compilar, firewall, MainServer
 
 ---
 
-## Estalin (PC4, 192.168.1.151, Windows, Git Bash)
+## Estalin (PC4, 10.16.197.231, Windows, Git Bash)
 
 **A.** `make compilar`; firewall en PowerShell **como administrador**:
 `powershell -ExecutionPolicy Bypass -File despliegue\abrir-puertos.ps1`
