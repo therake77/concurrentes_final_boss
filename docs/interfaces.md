@@ -1,6 +1,6 @@
 # Interfaces entre módulos
 
-Estado: **CONGELADO v1 (7 dic).** Códigos de tipo, orden de campos y ejemplos en hexadecimal fijados. Un cambio
+Estado: **CONGELADO v1 (7 dic); v1.1 (17 dic): comprobación y origen de `MODEL_ACTIVATE` (§2.6).** Códigos de tipo, orden de campos y ejemplos en hexadecimal fijados. Un cambio
 se acuerda en el equipo, sube la versión de este documento y actualiza los ejemplos y las pruebas de **los dos
 lados** de la interfaz. Los ejemplos se copian a las pruebas unitarias de cada módulo (`AGENTS.md`). Las reglas
 de cada entrada del log están en `maquina-estados.md`.
@@ -160,10 +160,12 @@ de subirla.
 
 ### 2.6 Activación de un modelo (`MODEL_ACTIVATE`)
 
-Para un modelo ya guardado en los controllers (importado o entrenado). Con embeddings, el nodo recalcula la
-galería (pide `EMBED` de los recortes de alta de todas las personas con el modelo nuevo) y propone
-`MODEL_ACTIVE`. Origen `modelo-<primeros 16 hex del sha>` y `seq` = número de intento, de modo que si varias
-instancias lo intentan a la vez solo una entrada tiene efecto. Al recibir `MODEL_READY` (§3), cada instancia hace
+Para un modelo ya guardado en los controllers (importado o entrenado). El nodo comprueba primero que el archivo
+se consiga en los controllers (`GET_MODEL`), de los dos tipos: si no, `ERROR 10`, o `ERROR 23` si no hay
+controllers. Con embeddings, el nodo recalcula la galería (pide `EMBED` de los recortes de alta de todas las
+personas con el modelo nuevo) y propone `MODEL_ACTIVE`. Origen `modelo-<primeros 16 hex del sha>-v<versión que
+tendrá>` y `seq` = número de intento (`maquina-estados.md` §1, v1.1), de modo que si varias instancias lo
+intentan a la vez solo una entrada tiene efecto, y volver más tarde a un modelo anterior sí se aplica. Al recibir `MODEL_READY` (§3), cada instancia hace
 lo mismo sin que nadie lo pida.
 
 ### 2.7 Ejemplos

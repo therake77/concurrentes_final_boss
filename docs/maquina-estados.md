@@ -1,6 +1,6 @@
 # Máquina de estados de `MainServer`
 
-Estado: **CONGELADO v1 (7 dic).** Contrato de las entradas del log: formato, reglas de aplicación, resultados,
+Estado: **CONGELADO v1 (7 dic); v1.1 (17 dic): origen de la activación de modelos (§1).** Contrato de las entradas del log: formato, reglas de aplicación, resultados,
 forma canónica del estado y kit de prueba. Lo aplican las 4 instancias y lo leen los clientes (Android y web).
 Una implementación es correcta si reproduce el kit (§7). Decisiones de fondo: D-3, D-10, D-11, D-12, D-15.
 
@@ -12,7 +12,12 @@ largo). Formatos de `interfaces.md` §1.
 - `origen + seq` es la clave de idempotencia. Formato de `origen`:
   - instancias: `ms<id>-<arranqueMs>`, `seq` desde 1 por arranque (un reinicio cambia el origen);
   - clientes: `<idCliente>-<arranqueMs>` (`interfaces.md` §2.1);
-  - activación de modelos: `modelo-<primeros 16 hex del sha>`, `seq` = número de intento.
+  - activación de modelos: `modelo-<primeros 16 hex del sha>-v<versión que tendrá el modelo>`, `seq` = número de
+    intento. Las instancias que activan el mismo modelo a la vez ven la misma versión vigente y chocan (una sola
+    entrada tiene efecto); volver más tarde a un modelo anterior es otra versión y otra clave. (v1.1, 17 dic: sin
+    `-v…` la clave dependía solo del sha y un modelo ya activado nunca más podía reactivarse: el reintento se
+    tomaba por repetido. Las entradas del kit de §7 con el formato anterior siguen valiendo: la máquina de estados
+    no interpreta el origen.)
 - `origen` mide de 1 a 64 B; si no, el sobre cuenta como ilegible (`1 MAL_FORMADA`). Se compara byte a byte en
   UTF-8, sin signo.
 
