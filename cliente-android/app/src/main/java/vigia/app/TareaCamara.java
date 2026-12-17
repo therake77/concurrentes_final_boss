@@ -131,7 +131,7 @@ final class TareaCamara {
     private boolean escuchando;
     private boolean capturando;
     private boolean perdida;
-    private String fase = "Detenida.";
+    private String fase = "Cámara detenida.";
     private String error;
     private List<String> urlsVideo = Collections.emptyList();
     private List<String> urlsFoto = Collections.emptyList();
@@ -209,7 +209,7 @@ final class TareaCamara {
             capturando = false;
             perdida = false;
             error = null;
-            fase = "Abriendo el puerto " + puerto + "…";
+            fase = "Preparando la transmisión…";
             urlsVideo = urlsFoto = Collections.emptyList();
             reiniciarMedidas();
         }
@@ -226,7 +226,7 @@ final class TareaCamara {
             capturando = false;
             perdida = false;
             error = null;
-            fase = "Detenida.";
+            fase = "Cámara detenida.";
             urlsVideo = urlsFoto = Collections.emptyList();
             reiniciarMedidas();
         }
@@ -294,7 +294,7 @@ final class TareaCamara {
         capturando = false;
         perdida = false;
         error = null;
-        fase = "Abriendo la cámara…";
+        fase = "Encendiendo la cámara…";
         reiniciarMedidas();
     }
 
@@ -320,7 +320,7 @@ final class TareaCamara {
         capturando = false;
         perdida = false;
         error = motivo;
-        fase = "Detenida.";
+        fase = "Cámara detenida.";
     }
 
     private synchronized void enMarcha(Servicio s) {
@@ -328,7 +328,7 @@ final class TareaCamara {
         capturando = true;
         perdida = false;
         error = null;
-        fase = "Sirviendo la cámara " + (frontal ? "frontal." : "trasera.");
+        fase = "Transmitiendo con la cámara " + (frontal ? "frontal." : "trasera.");
     }
 
     private synchronized void cortada(Servicio s, String motivo) {
@@ -336,7 +336,7 @@ final class TareaCamara {
         capturando = false;
         perdida = true;
         error = motivo;
-        fase = "Sin cámara; el servidor sigue escuchando.";
+        fase = "Sin imagen: se cortó la cámara. Las direcciones siguen activas.";
         reiniciarMedidas();
     }
 
