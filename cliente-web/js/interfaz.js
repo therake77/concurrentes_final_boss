@@ -1,5 +1,7 @@
-// Interfaz del vigilante (solo navegador): tabla en vivo, miniaturas recortadas en el cliente, frame ampliado con la
-// caja marcada, estado de la conexión, catálogo y registros manuales (D-30).
+// Interfaz del vigilante (solo navegador): tabla de Detecciones en vivo, miniaturas recortadas en el cliente, detalle
+// de una detección con el frame y la caja marcada, estado de la conexión, catálogo y Ocurrencias (D-30). La jerga
+// técnica (instancia, líder, índice, algoritmo, corrida) va en segundo plano: primero una línea simple y debajo, más
+// pequeño, el detalle.
 //
 // Memoria acotada: el modelo conserva como mucho MAX_FILAS filas; cada fila lleva una miniatura (JPEG de 64×64 como
 // data URL, unos 2 KB); los frames completos viven en una caché LRU de CACHE_FRAMES entradas y CACHE_BYTES bytes y
@@ -14,12 +16,36 @@ const CACHE_FRAMES = 40;
 const CACHE_BYTES = 12 * 1024 * 1024;
 const SIMULTANEOS = 4;
 const REINTENTOS_MINIATURA = [1000, 3000, 8000];
+const NEON = '#39ff14';
 
 function el(nombre, clase, texto) {
   const e = document.createElement(nombre);
   if (clase) e.className = clase;
   if (texto !== undefined) e.textContent = texto;
   return e;
+}
+
+/** El modelo usa null para «desconocido»; la mayúscula se pone aquí. */
+function nombreVisible(nombre) {
+  return nombre === null ? 'Desconocido' : nombre;
+}
+
+/** Nombre en negrita, o la etiqueta naranja «Desconocido». */
+function etiquetaPersona(nombre) {
+  return nombre === null ? el('span', 'etiqueta desconocido', 'Desconocido') : el('span', 'nombre', nombre);
+}
+
+/** Pares `<div><dt><dd>` de una lista de definiciones; `v` puede ser un texto o un nodo. */
+function pares(dl, filas) {
+  dl.textContent = '';
+  for (const [k, v] of filas) {
+    const par = el('div');
+    const dd = el('dd');
+    if (typeof v === 'string') dd.textContent = v;
+    else dd.appendChild(v);
+    par.append(el('dt', null, k), dd);
+    dl.appendChild(par);
+  }
 }
 
 export class Interfaz {
@@ -103,6 +129,7 @@ export class Interfaz {
   _pintar() {
     // descartadas primero: así una fila que entra y sale en el mismo cuadro no llega a dibujarse
     for (const f of this.descartadas) this._quitarFila(f);
+    const huboFilas = this.añadidas.length > 0 || this.descartadas.length > 0;
     const descartadas = new Set(this.descartadas.map((f) => f.clave));
     const frag = document.createDocumentFragment();
     for (const f of this.añadidas) {
@@ -116,7 +143,8 @@ export class Interfaz {
     this.añadidas = [];
     this.descartadas = [];
     this.vacio.hidden = this.filasDom.size > 0;
-    if (this.pendienteCatalogo) this._pintarEstado();
+    document.getElementById('contador').textContent = String(this.filasDom.size);
+    if (this.pendienteCatalogo || huboFilas) this._pintarEstado(); // la línea simple lleva la cuenta
     if (this.pendienteManual) this._pintarManuales();
     this.pendienteCatalogo = false;
     this.pendienteManual = false;
@@ -145,14 +173,11 @@ export class Interfaz {
     const tdFoto = el('td', 'celda-rostro');
     tdFoto.appendChild(this._imagenMiniatura(f));
     const tdNombre = el('td', 'celda-persona');
-    if (f.nombre === null) {
-      tdNombre.appendChild(el('span', 'etiqueta desconocido', 'desconocido'));
-    } else {
-      tdNombre.appendChild(el('span', 'nombre', f.nombre));
-    }
+    tdNombre.appendChild(etiquetaPersona(f.nombre));
     tdNombre.appendChild(el('small', 'similitud', `similitud ${(f.caja.similitud * 100).toFixed(0)}%`));
-    tr.append(tdFoto, tdNombre, el('td', 'celda-camara', f.camara), el('td', 'celda-fecha', fecha), el('td', 'celda-hora', hora));
-    tr.setAttribute('aria-label', `${f.nombre === null ? 'desconocido' : f.nombre}, ${f.camara}, ${fecha} ${hora}. Abrir frame`);
+    const horaCorta = hora.slice(0, 8); // HH:MM:SS; los milisegundos van en el detalle
+    tr.append(tdFoto, tdNombre, el('td', 'celda-camara', f.camara), el('td', 'celda-fecha', fecha), el('td', 'celda-hora', horaCorta));
+    tr.setAttribute('aria-label', `${nombreVisible(f.nombre)}, ${f.camara}, ${fecha} ${horaCorta}. Ver el detalle`);
     return tr;
   }
 
@@ -276,8 +301,11 @@ export class Interfaz {
     this.dialogo = document.getElementById('vista');
     this.lienzo = document.getElementById('lienzo');
     this.detalle = document.getElementById('detalle');
+    this.detalleTecnico = document.getElementById('detalle-tecnico');
     this.mensajeVista = document.getElementById('mensaje-vista');
+    this.pieFrame = document.getElementById('pie-frame');
     document.getElementById('cerrar-vista').addEventListener('click', () => this.dialogo.close());
+    document.getElementById('cerrar-vista-pie').addEventListener('click', () => this.dialogo.close());
     this.dialogo.addEventListener('click', (ev) => {
       if (ev.target === this.dialogo) this.dialogo.close(); // clic fuera de la tarjeta
     });
@@ -300,20 +328,20 @@ export class Interfaz {
   async abrirVista(f) {
     this.vistaAbierta = f;
     const { fecha, hora } = fechaHora(f.deteccion.horaMs);
-    this.detalle.textContent = '';
-    const filas = [
-      ['Persona', f.nombre === null ? 'desconocido' : f.nombre],
-      ['Similitud', `${(f.caja.similitud * 100).toFixed(1)}%`],
+    document.getElementById('indice-vista').textContent = `#${f.indice}`;
+    document.getElementById('hora-frame').textContent = `${fecha} ${hora.slice(0, 8)}`;
+    this.pieFrame.textContent = 'Frame completo';
+    pares(this.detalle, [
+      ['Persona', etiquetaPersona(f.nombre)],
       ['Cámara', f.camara],
-      ['Captura', `${fecha} ${hora}`],
+      ['Fecha y hora', el('span', 'mono', `${fecha} ${hora}`)],
+    ]);
+    pares(this.detalleTecnico, [
+      ['Similitud', `${(f.caja.similitud * 100).toFixed(1)} %`],
       ['Instancia', String(f.deteccion.instancia)],
-      ['Entrada del log', `#${f.indice}`],
-    ];
-    for (const [k, v] of filas) {
-      const par = el('div');
-      par.append(el('dt', null, k), el('dd', null, v));
-      this.detalle.appendChild(par);
-    }
+      ['Índice', `#${f.indice}`],
+      ['Modelo', `v${f.deteccion.versionModelo}`],
+    ]);
     this.mensajeVista.textContent = 'Cargando el frame…';
     this.mensajeVista.hidden = false;
     this.lienzo.hidden = true;
@@ -336,8 +364,10 @@ export class Interfaz {
     }
     try {
       if (this.vistaAbierta !== f) return;
-      const maxAncho = Math.max(240, Math.min(window.innerWidth - 64, 1100));
-      const maxAlto = Math.max(200, window.innerHeight - 260);
+      // el frame ocupa su columna (8/12 del diálogo) y deja lugar a la cabecera y al pie
+      const columna = this.lienzo.parentElement.clientWidth;
+      const maxAncho = Math.max(240, Math.min(columna || window.innerWidth - 64, 1100));
+      const maxAlto = Math.max(200, window.innerHeight - 240);
       const escala = escalaAjustada(bitmap.width, bitmap.height, maxAncho, maxAlto, 2);
       const w = Math.round(bitmap.width * escala);
       const h = Math.round(bitmap.height * escala);
@@ -346,6 +376,7 @@ export class Interfaz {
       const ctx = this.lienzo.getContext('2d');
       ctx.drawImage(bitmap, 0, 0, w, h);
       this._dibujarCajas(ctx, f, escala, bitmap.width, bitmap.height);
+      this.pieFrame.textContent = `Frame completo · ${bitmap.width}×${bitmap.height}`;
       this.mensajeVista.hidden = true;
       this.lienzo.hidden = false;
     } finally {
@@ -363,56 +394,62 @@ export class Interfaz {
       const caja = d.cajas[k];
       const elegida = k === f.k;
       const r = cajaEnLienzo(recortarCaja(caja, anchoImg, altoImg), escala);
-      const color = caja.persona === 0 ? '#f5a524' : '#2fc27d';
+      // la caja elegida en neón; las otras caras, en blanco translúcido
+      const color = elegida ? NEON : 'rgba(255, 255, 255, 0.75)';
       ctx.save();
       ctx.lineWidth = elegida ? 3 : 1.5;
       ctx.strokeStyle = color;
-      ctx.globalAlpha = elegida ? 1 : 0.7;
-      if (!elegida) ctx.setLineDash([6, 4]);
       ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.ancho, r.alto);
       ctx.restore();
       if (elegida) {
-        const texto = f.nombre === null ? 'desconocido' : f.nombre;
+        const texto = nombreVisible(f.nombre);
         const ancho = ctx.measureText(texto).width + 10;
         const y = r.y - 20 >= 0 ? r.y - 20 : r.y + r.alto + 2;
         ctx.fillStyle = color;
         ctx.fillRect(r.x, y, ancho, 18);
-        ctx.fillStyle = '#10151c';
+        ctx.fillStyle = '#0b0e14';
         ctx.fillText(texto, r.x + 5, y + 2);
       }
     }
   }
 
-  // ------------------------------------------------------------------ estado, catálogo, registros manuales
+  // ------------------------------------------------------------------ estado, catálogo y Ocurrencias
 
   _pintarEstado() {
     const e = this.sesion.estado;
     const m = this.modelo;
-    const punto = document.getElementById('punto');
-    const texto = document.getElementById('estado-texto');
-    punto.className = `punto ${e.conectado ? 'ok' : 'espera'}`;
-    texto.textContent = e.conectado ? 'Conectado' : e.detalle || 'Conectando…';
-    const datos = document.getElementById('estado-datos');
-    datos.textContent = '';
-    const par = (k, v) => datos.append(el('dt', null, k), el('dd', null, v));
-    par('Instancia', e.conectado ? String(e.nodo) : '—');
-    par('Líder', e.lider ? String(e.lider) : 'desconocido');
-    par('Confirmado', e.indiceConfirmado ? `#${e.indiceConfirmado}` : '—');
-    par('Recibido', m.iniciado ? `#${m.ultimo}` : '—');
-    par('Algoritmo', e.algoritmo || '—');
-    par('Corrida', m.corrida || '—');
-    par('Modelos', m.iniciado ? `detector v${m.versionDetector} · embeddings v${m.versionEmbeddings}` : '—');
-    if (m.sinteticas > 0) par('Sintéticas', `${m.sinteticas} (banco de pruebas, no se listan)`);
-    document.getElementById('contador').textContent = String(this.filasDom.size);
+    const n = this.filasDom.size;
+    const detecciones = `${n} ${n === 1 ? 'detección' : 'detecciones'}`;
+    document.getElementById('punto').className = `punto ${e.conectado ? 'ok' : 'espera'}`;
+    document.getElementById('estado-texto').textContent = e.conectado ? `Conectado a la instancia ${e.nodo}` : 'Conectando…';
+    document.getElementById('conexion-simple').textContent = e.conectado
+      ? `Conectado a la instancia ${e.nodo} · ${detecciones}`
+      : `Sin conexión · ${detecciones}`;
+
+    // detalle técnico, más pequeño: «Líder 2 · Confirmado #1532 · Recibido #1532 · …»
+    const partes = [];
+    if (!e.conectado && e.detalle) partes.push(e.detalle.charAt(0).toUpperCase() + e.detalle.slice(1));
+    partes.push(`Líder ${e.lider ? e.lider : 'desconocido'}`);
+    partes.push(`Confirmado ${e.indiceConfirmado ? `#${e.indiceConfirmado}` : '—'}`);
+    partes.push(`Recibido ${m.iniciado ? `#${m.ultimo}` : '—'}`);
+    partes.push(`Algoritmo ${e.algoritmo || '—'}`);
+    partes.push(`Corrida ${m.corrida || '—'}`);
+    partes.push(`Modelos ${m.iniciado ? `detector v${m.versionDetector} · embeddings v${m.versionEmbeddings}` : '—'}`);
+    if (m.sinteticas > 0) partes.push(`Sintéticas ${m.sinteticas} (banco de pruebas, no se listan)`);
+    document.getElementById('estado-datos').textContent = partes.join(' · ');
 
     const cams = document.getElementById('camaras');
     cams.textContent = '';
-    for (const [id, nombre] of [...m.camaras].sort((a, b) => a[0] - b[0])) cams.appendChild(el('li', null, `${nombre} (cámara ${id})`));
-    if (m.camaras.size === 0) cams.appendChild(el('li', 'tenue', 'ninguna'));
+    for (const [id, nombre] of [...m.camaras].sort((a, b) => a[0] - b[0])) cams.appendChild(el('li', null, `${id} · ${nombre}`));
+    if (m.camaras.size === 0) cams.appendChild(el('li', 'tenue', 'Ninguna'));
     const pers = document.getElementById('personas');
     pers.textContent = '';
-    for (const [id, nombre] of [...m.personas].sort((a, b) => a[0] - b[0])) pers.appendChild(el('li', null, `${nombre} (persona ${id})`));
-    if (m.personas.size === 0) pers.appendChild(el('li', 'tenue', 'ninguna'));
+    for (const [id, nombre] of [...m.personas].sort((a, b) => a[0] - b[0])) {
+      const li = el('li');
+      li.append(el('span', null, nombre), el('span', 'id', `#${id}`));
+      pers.appendChild(li);
+    }
+    if (m.personas.size === 0) pers.appendChild(el('li', 'tenue', 'Ninguna'));
   }
 
   _pintarManuales() {
@@ -420,9 +457,9 @@ export class Interfaz {
     lista.textContent = '';
     for (const r of this.modelo.manuales) {
       const li = el('li');
-      li.append(el('span', 'indice', `#${r.indice}`), el('span', null, r.texto));
+      li.append(el('span', 'indice', `#${r.indice} ·`), el('span', null, r.texto));
       lista.appendChild(li);
     }
-    if (this.modelo.manuales.length === 0) lista.appendChild(el('li', 'tenue', 'ninguno'));
+    if (this.modelo.manuales.length === 0) lista.appendChild(el('li', 'tenue', 'Ninguna'));
   }
 }

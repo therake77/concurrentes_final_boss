@@ -1,4 +1,4 @@
-// Panel de administración (solo navegador): registrar y quitar cámaras y activar un modelo. Las acciones las hace
+// Panel de administración (solo navegador): agregar y quitar cámaras y activar un modelo. Las acciones las hace
 // Administrador (administracion.js); el estado (cámaras y versiones vigentes) sale del modelo del vigilante, que se
 // actualiza solo con los EVENT, así que lo que se confirma aparece aquí y en la tabla sin recargar.
 //
@@ -8,12 +8,22 @@ import { Administrador, TipoModelo, explicarError, cabeceraCubw, siguienteCamara
 import { ErrorRemoto } from './mensajes.js';
 import { aHex, deHex } from './trama.js';
 import { sha256 } from './sha256.js';
+import { icono } from './iconos.js';
 
 function el(nombre, clase, texto) {
   const e = document.createElement(nombre);
   if (clase) e.className = clase;
   if (texto !== undefined) e.textContent = texto;
   return e;
+}
+
+/** Para el aviso: la explicación arriba y lo que dijo el nodo («ERROR c: mensaje») debajo, más pequeño. */
+function describirAviso(e) {
+  if (e instanceof ErrorRemoto) {
+    const t = explicarError(e.codigo);
+    return { texto: t.charAt(0).toUpperCase() + t.slice(1) + '.', detalle: `El nodo respondió ${e.message}` };
+  }
+  return describir(e);
 }
 
 function describir(e) {
@@ -78,20 +88,26 @@ export class PanelAdmin {
     const camaras = [...m.camaras].sort((a, b) => a[0] - b[0]);
     for (const [id, nombre] of camaras) {
       const li = el('li', 'camara-admin');
-      const texto = el('div');
-      texto.append(el('strong', null, `${id} · ${nombre}`), el('code', null, m.urlsCamaras.get(id) || ''));
-      const quitar = el('button', 'peligro', 'Quitar');
+      const url = m.urlsCamaras.get(id) || '';
+      const codigo = el('code', null, url);
+      codigo.title = url;
+      const quitar = el('button', 'boton-texto peligro', 'Quitar');
       quitar.type = 'button';
       quitar.dataset.camara = String(id);
       quitar.dataset.nombre = nombre;
       quitar.disabled = this.ocupado;
-      li.append(texto, quitar);
+      quitar.setAttribute('aria-label', `Quitar la cámara ${id} · ${nombre}`);
+      li.append(el('span', 'numero', String(id)), el('span', 'nombre', nombre), codigo, quitar);
       lista.appendChild(li);
     }
     if (camaras.length === 0) lista.appendChild(el('li', 'tenue', m.iniciado ? 'Todavía no hay cámaras.' : 'Esperando el catálogo…'));
-    this.$('versiones-admin').textContent = m.iniciado
-      ? `Vigentes: detector v${m.versionDetector} · embeddings v${m.versionEmbeddings}`
-      : 'Esperando el catálogo…';
+    const versiones = this.$('versiones-admin');
+    versiones.textContent = '';
+    if (m.iniciado) {
+      versiones.append('En uso: ', el('strong', null, `detector v${m.versionDetector} · embeddings v${m.versionEmbeddings}`));
+    } else {
+      versiones.textContent = 'Esperando el catálogo…';
+    }
   }
 
   _sugerirNumero() {
@@ -104,10 +120,19 @@ export class PanelAdmin {
     for (const b of this.dialogo.querySelectorAll('button:not(#cerrar-admin), input, select')) b.disabled = si;
   }
 
+  /**
+   * Aviso verde (ok), naranja (error) o gris (espera). `texto` puede ser `{texto, detalle}`: el detalle técnico (la
+   * entrada del log, el código del nodo) va debajo, más pequeño.
+   */
   _informar(texto, tipo) {
     const r = this.$('resultado-admin');
-    r.textContent = texto;
-    r.className = `resultado ${tipo}`;
+    const { texto: principal, detalle } = typeof texto === 'string' ? { texto, detalle: '' } : texto;
+    r.textContent = '';
+    if (tipo === 'ok') r.appendChild(icono('check_circle'));
+    const cuerpo = el('div', null, principal);
+    if (detalle) cuerpo.appendChild(el('small', null, detalle));
+    r.appendChild(cuerpo);
+    r.className = `aviso ${tipo}`;
     r.hidden = false;
   }
 
@@ -118,7 +143,7 @@ export class PanelAdmin {
     try {
       this._informar(await hacer(), 'ok');
     } catch (e) {
-      this._informar(describir(e), 'error');
+      this._informar(describirAviso(e), 'error');
     } finally {
       this._ocupar(false);
       this.pintar();
@@ -140,7 +165,10 @@ export class PanelAdmin {
       this.$('nombre-camara').value = '';
       this.$('url-camara').value = '';
       this._sugerirNumero();
-      return `Cámara ${id} (${nombre}) agregada en la entrada #${indice}. La instancia que le toca empieza a leerla.`;
+      return {
+        texto: `Cámara ${id} (${nombre}) agregada. La instancia que le toca empieza a leerla.`,
+        detalle: `Entrada #${indice} del log`,
+      };
     });
   }
 
@@ -148,7 +176,7 @@ export class PanelAdmin {
     if (!window.confirm(`¿Quitar la cámara ${id} (${nombre})? Las instancias dejan de leerla.`)) return;
     await this._accion(`Quitando la cámara ${id}…`, async () => {
       const indice = await this.admin.quitarCamara(id);
-      return `Cámara ${id} quitada en la entrada #${indice}.`;
+      return { texto: `Cámara ${id} (${nombre}) quitada.`, detalle: `Entrada #${indice} del log` };
     });
   }
 
@@ -186,9 +214,16 @@ export class PanelAdmin {
       sha = deHex(texto);
     }
     const nombre = tipo === TipoModelo.DETECTOR ? 'detector' : 'embeddings';
-    await this._accion(`Activando el modelo de ${nombre}… (con embeddings, las instancias recalculan la galería)`, async () => {
+    const enCurso = {
+      texto: `Activando el modelo de ${nombre}…`,
+      detalle: tipo === TipoModelo.EMBEDDINGS ? 'Las instancias recalculan la galería con el modelo nuevo.' : '',
+    };
+    await this._accion(enCurso, async () => {
       const r = await this.admin.activarModelo(tipo, sha);
-      return `Modelo de ${nombre} ${aHex(sha).slice(0, 12)}… activo: versión ${r.version} (entrada #${r.indice}).`;
+      return {
+        texto: `Modelo de ${nombre} activo: versión ${r.version}.`,
+        detalle: `SHA-256 ${aHex(sha).slice(0, 12)}… · entrada #${r.indice} del log`,
+      };
     });
   }
 }

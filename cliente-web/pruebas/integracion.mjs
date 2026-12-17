@@ -226,7 +226,7 @@ async function ejecutar(tmp) {
     return r.text();
   }
   const html = await servido('/', /text\/html/);
-  assert.match(html, /<title>Vigilante<\/title>/);
+  assert.match(html, /<title>Vigía · Detecciones<\/title>/);
   await servido('/estilos.css', /text\/css/);
   // todos los módulos importados, de forma transitiva, a partir de principal.js
   const pendientes = ['/js/principal.js'];
