@@ -143,6 +143,10 @@ configuración del sistema) y el **modo**. La aplicación reconoce qué PC es po
 - **Suplente** (las demás): corre el agente de su PC y muestra si está conectado a la líder, sus roles y lo que la
   líder le ordena. Reconecta solo si la líder se reinicia. Cerrar la ventana detiene sus procesos.
 
+La líder no entra a las otras PCs: cada integrante abre la aplicación en la suya y su agente se conecta a la líder
+por TCP 7900; todas las órdenes van por esa conexión. Sin clics: `consola.sh --modo lider` o
+`consola.sh --modo suplente` (con `--sin-ventana` si la PC no tiene sesión gráfica).
+
 El archivo de red es el `cluster.properties` de MainServer con `consola.lider=<id>` y `consola.token=<texto>`
 (opcionales `consola.ventanas=false`, `consola.workers=1,2,3`, `consola.camaras=1,2,3`). La configuración de cada
 agente y el despliegue por etapas se generan en `data/consola/red/` al iniciar (`consola.app.Red`); los archivos

@@ -61,10 +61,60 @@ public final class App {
         archivo.setText(inicial);
     }
 
-    public static void main(String[] args) {
+    /**
+     * {@code App [archivo-de-red] [--modo lider|suplente] [--sin-ventana]}. Con {@code --modo} arranca sin esperar el
+     * clic; con {@code --sin-ventana} (o sin entorno gráfico) el suplente corre solo el agente y escribe en la salida.
+     */
+    public static void main(String[] args) throws Exception {
         Path raiz = Path.of("").toAbsolutePath();
-        String inicial = args.length > 0 ? args[0] : "config/cluster.properties";
-        SwingUtilities.invokeLater(() -> new App(raiz, inicial).mostrar());
+        String inicial = "config/cluster.properties", modo = null;
+        boolean sinVentana = false;
+        for (int i = 0; i < args.length; i++) {
+            switch (args[i]) {
+                case "--modo" -> modo = args[++i];
+                case "--sin-ventana" -> sinVentana = true;
+                default -> inicial = args[i];
+            }
+        }
+        if (modo != null && !modo.equals("lider") && !modo.equals("suplente")) {
+            System.err.println("--modo debe ser lider o suplente");
+            System.exit(2);
+        }
+        if (java.awt.GraphicsEnvironment.isHeadless()) sinVentana = true;
+        if (sinVentana) {
+            if (!"suplente".equals(modo)) {
+                System.err.println("sin ventana solo se puede correr como suplente (--modo suplente)");
+                System.exit(2);
+            }
+            suplenteSinVentana(raiz, inicial);
+            return;
+        }
+        String m = modo, f = inicial;
+        SwingUtilities.invokeLater(() -> {
+            App app = new App(raiz, f);
+            app.mostrar();
+            if (m != null) {
+                (m.equals("lider") ? app.lider : app.suplente).setSelected(true);
+                app.iniciar();
+            }
+        });
+    }
+
+    private static void suplenteSinVentana(Path raiz, String archivo) throws Exception {
+        Path f = Path.of(archivo);
+        Red r = Red.cargar(f.isAbsolute() ? f : raiz.resolve(f), raiz);
+        if (r.yo == 0) throw new IOException("ninguna IP de " + archivo + " es de esta PC");
+        if (r.yo == r.lider) throw new IOException("esta PC es la líder (consola.lider=" + r.lider + ")");
+        Path gen = raiz.resolve("data/consola/red");
+        Files.createDirectories(gen);
+        Properties pa = r.agente(r.yo);
+        guardar(pa, gen.resolve("agente-pc" + r.yo + ".properties"));
+        Agente a = new Agente(ConfigAgente.desde(pa), m -> System.out.println(LocalTime.now().format(HORA) + " " + m));
+        Runtime.getRuntime().addShutdownHook(new Thread(a::cerrar, "cierre-agente"));
+        System.out.println("suplente PC " + r.yo + " (" + r.ip(r.yo) + "), sin ventana; líder " + r.ip(r.lider)
+                + ":7900; roles " + a.gestor().rolesPermitidos());
+        a.iniciar();
+        a.esperar();
     }
 
     private void mostrar() {
