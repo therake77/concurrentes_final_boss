@@ -57,6 +57,10 @@ public final class ServidorMjpeg implements AutoCloseable {
     t.start();
   }
 
+  public int id() {
+    return id;
+  }
+
   public int puerto() {
     return servidor.getLocalPort();
   }

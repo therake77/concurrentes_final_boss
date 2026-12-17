@@ -9,9 +9,14 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -66,7 +71,14 @@ public final class CamaraSim {
     for (int i = 0; i < camaras; i++) {
       ServidorMjpeg s = new ServidorMjpeg(i + 1, host, puertoBase + i, frames, fps);
       servidores.add(s);
-      System.out.println("cámara " + (i + 1) + ": http://" + host + ":" + s.puerto() + "/video");
+    }
+    // Una línea «url: …» por cámara y por dirección de esta PC: la que se registra en el panel de administración
+    // (CAMERA_ADD). Nunca 0.0.0.0, que solo dice en qué interfaces se escucha.
+    List<String> hosts = host.equals("0.0.0.0") ? direccionesLocales() : List.of(host);
+    for (ServidorMjpeg s : servidores) {
+      for (String h : hosts) {
+        System.out.println("url: http://" + h + ":" + s.puerto() + "/video   (cámara " + s.id() + ")");
+      }
     }
     Runtime.getRuntime().addShutdownHook(new Thread(() -> {
       for (ServidorMjpeg s : servidores) {
@@ -78,6 +90,36 @@ public final class CamaraSim {
       }
     }));
     Thread.currentThread().join();
+  }
+
+  /**
+   * Direcciones IPv4 de las interfaces activas de esta PC, sin loopback ni puentes virtuales (docker*, br-*, veth*,
+   * virbr*), con las que otras PCs pueden alcanzarla; 127.0.0.1 si no hay ninguna.
+   */
+  static List<String> direccionesLocales() {
+    List<String> salida = new ArrayList<>();
+    try {
+      for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+        if (!ni.isUp() || ni.isLoopback() || ni.isVirtual()) {
+          continue;
+        }
+        String n = ni.getName();
+        if (n.startsWith("docker") || n.startsWith("br-") || n.startsWith("veth") || n.startsWith("virbr")) {
+          continue;
+        }
+        for (InetAddress d : Collections.list(ni.getInetAddresses())) {
+          if (d instanceof Inet4Address) {
+            salida.add(d.getHostAddress());
+          }
+        }
+      }
+    } catch (SocketException e) {
+      System.err.println("no se pudieron leer las interfaces de red: " + e.getMessage());
+    }
+    if (salida.isEmpty()) {
+      salida.add("127.0.0.1");
+    }
+    return salida;
   }
 
   private static void uso() {
