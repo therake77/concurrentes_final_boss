@@ -104,7 +104,9 @@ case "$ROL" in
     LOG="$DATA/$CORRIDA/nodo-$ID.log"
     echo "mainserver $ID ($ALG, corrida $CORRIDA) en $HOST: clientes $P_CLI, consenso $P_CON, archivos $P_ARC" >&2
     echo "salida de error también en $LOG; Ctrl+C para detenerlo" >&2
-    java -cp "$CLASES_MS" mainserver.node.Main --config "$(ruta_abs "$CONFIG")" --id "$ID" --algorithm "$ALG" \
+    # El detector (biblioteca de Rust) se carga de detector-rust/target/release si detector.lib está vacío.
+    java --enable-native-access=ALL-UNNAMED -Djava.library.path="$(ruta_abs detector-rust/target/release)" \
+      -cp "$CLASES_MS" mainserver.node.Main --config "$(ruta_abs "$CONFIG")" --id "$ID" --algorithm "$ALG" \
       --run "$CORRIDA" --data "$(ruta_abs "$DATA")" ${EXTRA[@]+"${EXTRA[@]}"} 2> >(tee -a "$LOG" >&2)
     ;;
   # ===================================================================================================================

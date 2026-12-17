@@ -28,6 +28,8 @@ import java.util.TreeMap;
  * java despliegue/Admin.java [--config f] camara-agregar &lt;número&gt; &lt;nombre&gt; &lt;url&gt;
  * java despliegue/Admin.java [--config f] camara-quitar &lt;número&gt;
  * java despliegue/Admin.java [--config f] modelo &lt;detector|embeddings&gt; &lt;sha256 | archivo.cubw&gt;
+ * java despliegue/Admin.java [--config f] alta &lt;nombre&gt; &lt;foto.jpg&gt;...
+ * java despliegue/Admin.java [--config f] alta &lt;nombre&gt; --camara http://ip:puerto [--fotos n] [--intervalo s]
  * </pre>
  *
  * <ul>
@@ -38,6 +40,10 @@ import java.util.TreeMap;
  *       {@code http://<ip>:<puerto>/video} (MJPEG) o {@code /shot.jpg} (JPEG).</li>
  *   <li>{@code modelo}: {@code MODEL_ACTIVATE} (§2.6) de un modelo ya importado en los AIController
  *       ({@code aicontroller importar}). Con un archivo, el SHA-256 se calcula de él.</li>
+ *   <li>{@code alta}: alta de una persona (§2.5, papel 3): {@code FILE_PUT} de cada foto al puerto de archivos y
+ *       {@code ENROLL} (3 a 10 fotos, cada una con una sola cara). Con {@code --camara} toma las fotos de
+ *       {@code /shot.jpg} de una cámara de camara-web-cpp (por omisión 8 fotos, una cada 2 s: hay que moverse entre
+ *       una y otra, porque las fotos de alta tienen que ser variadas) y las guarda en {@code alta-<nombre>/}.</li>
  * </ul>
  *
  * Un solo archivo, solo el JDK; tramas de docs/interfaces.md §1 escritas a mano. Sale con 0 si la orden tuvo efecto.
@@ -46,10 +52,10 @@ import java.util.TreeMap;
  */
 public final class Admin {
     static final int ERROR = 0x01, STATE_REQ = 0x04, STATE_RESP = 0x05, REDIRECT = 0x12, SUBMIT = 0x13,
-            SUBMIT_OK = 0x14, MODEL_ACTIVATE = 0x1C, MODEL_ACTIVATE_OK = 0x1D, CATALOG_REQ = 0x1E, CATALOG = 0x1F;
+            SUBMIT_OK = 0x14, ENROLL = 0x1A, ENROLL_OK = 0x1B, FILE_PUT = 0x70, FILE_PUT_OK = 0x71, MODEL_ACTIVATE = 0x1C, MODEL_ACTIVATE_OK = 0x1D, CATALOG_REQ = 0x1E, CATALOG = 0x1F;
     static final int CAMERA_ADD = 6, CAMERA_REMOVE = 7;
 
-    record Nodo(int id, String host, int clientes) {}
+    record Nodo(int id, String host, int clientes, int archivos) {}
 
     record Respuesta(int tipo, byte[] carga) {
         DataInputStream lector() {
@@ -122,6 +128,7 @@ public final class Admin {
                     byte[] sha = sha(a.get(2));
                     activar(nodos, tipo, sha);
                 }
+                case "alta" -> alta(nodos, a);
                 default -> uso();
             }
         } catch (Rechazo r) {
@@ -141,7 +148,10 @@ public final class Admin {
                   catalogo                                       personas, cámaras y versiones de los modelos
                   camara-agregar <número> <nombre> <url>          CAMERA_ADD (url http://ip:puerto/video o /shot.jpg)
                   camara-quitar <número>                         CAMERA_REMOVE
-                  modelo <detector|embeddings> <sha256|archivo>  MODEL_ACTIVATE de un modelo ya importado en los AIController""");
+                  modelo <detector|embeddings> <sha256|archivo>  MODEL_ACTIVATE de un modelo ya importado en los AIController
+                  alta <nombre> <foto.jpg>...                    ENROLL con 3 a 10 fotos (una sola cara en cada una)
+                  alta <nombre> --camara http://ip:puerto [--fotos 8] [--intervalo 2]
+                                                                 toma las fotos de /shot.jpg de la cámara y hace el alta""");
         System.exit(2);
     }
 
@@ -273,6 +283,138 @@ public final class Admin {
         return pedir(nodos, SUBMIT, pb.toByteArray(), SUBMIT_OK, 20000).lector().readLong();
     }
 
+    // ---------------------------------------------------------------- alta de una persona
+
+    static void alta(List<Nodo> nodos, List<String> a) throws Exception {
+        if (a.size() < 3) uso();
+        String nombre = a.get(1);
+        List<byte[]> fotos = new ArrayList<>();
+        if (a.get(2).equals("--camara")) {
+            if (a.size() < 4) uso();
+            String url = a.get(3);
+            int n = 8;
+            double intervalo = 2;
+            for (int k = 4; k + 1 < a.size(); k += 2) {
+                switch (a.get(k)) {
+                    case "--fotos" -> n = Integer.parseInt(a.get(k + 1));
+                    case "--intervalo" -> intervalo = Double.parseDouble(a.get(k + 1));
+                    default -> uso();
+                }
+            }
+            if (n < 3 || n > 10) throw new IOException("--fotos va de 3 a 10");
+            Path dir = Files.createDirectories(Paths.get("alta-" + nombre.replaceAll("[^A-Za-z0-9._-]", "_")));
+            System.out.println("tomando " + n + " fotos de " + url + ", una cada " + intervalo
+                    + " s: mirar a la cámara y cambiar de ángulo y distancia entre una y otra");
+            for (int k = 1; k <= n; k++) {
+                if (k > 1) Thread.sleep((long) (intervalo * 1000));
+                byte[] jpg = foto(url);
+                Files.write(dir.resolve("foto" + k + ".jpg"), jpg);
+                System.out.println("  foto " + k + "/" + n + " (" + jpg.length / 1024 + " KB)");
+                fotos.add(jpg);
+            }
+            System.out.println("fotos guardadas en " + dir.toAbsolutePath());
+        } else {
+            for (String f : a.subList(2, a.size())) fotos.add(Files.readAllBytes(Paths.get(f)));
+        }
+        if (fotos.size() < 3 || fotos.size() > 10) throw new IOException("el alta lleva de 3 a 10 fotos");
+
+        List<byte[]> shas = new ArrayList<>();
+        for (int k = 0; k < fotos.size(); k++) {
+            byte[] d = fotos.get(k);
+            if (d.length > 262_144) throw new IOException("la foto " + (k + 1) + " pasa de 256 KiB");
+            byte[] sha = MessageDigest.getInstance("SHA-256").digest(d);
+            subir(nodos, sha, d);
+            shas.add(sha);
+        }
+        // Una foto sin rostro (ERROR 20) o con varios (21) se descarta y se repite con las demás, si quedan 3.
+        List<Integer> numeros = new ArrayList<>();
+        for (int k = 1; k <= shas.size(); k++) numeros.add(k);
+        for (;;) {
+            byte[] r = new byte[4];
+            new SecureRandom().nextBytes(r);
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            DataOutputStream c = new DataOutputStream(b);
+            str(c, "admin-alta-" + hex(r) + "-" + System.currentTimeMillis());
+            c.writeLong(1);
+            str(c, nombre);
+            c.writeShort(shas.size());
+            for (byte[] s : shas) bytes(c, s);
+            try {
+                // El nodo calcula los embeddings de cada foto antes de proponer: plazo largo.
+                DataInputStream l = pedir(nodos, ENROLL, b.toByteArray(), ENROLL_OK, 120000).lector();
+                long idx = l.readLong();
+                long persona = l.readInt() & 0xFFFFFFFFL;
+                System.out.println(nombre + " dado de alta con " + shas.size() + " fotos: persona " + persona
+                        + ", índice " + idx);
+                return;
+            } catch (Rechazo e) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("foto (\\d+)").matcher(e.getMessage());
+                if ((e.codigo != 20 && e.codigo != 21) || !m.find()) throw e;
+                int k = Integer.parseInt(m.group(1)) - 1;
+                if (k < 0 || k >= shas.size()) throw e;
+                System.out.println("  se descarta la foto " + numeros.get(k) + ": " + e.getMessage());
+                shas.remove(k);
+                numeros.remove(k);
+                if (shas.size() < 3) throw new IOException("quedan menos de 3 fotos con una sola cara: repetir el alta");
+            }
+        }
+    }
+
+    /** FILE_PUT al puerto de archivos del primer nodo que lo acepte (el almacén replica por quórum). */
+    static void subir(List<Nodo> nodos, byte[] sha, byte[] datos) throws Exception {
+        IOException ultimo = null;
+        for (Nodo n : nodos) {
+            if (n.archivos == 0) continue;
+            try (Conexion c = new Conexion(n.host, n.archivos)) {
+                ByteArrayOutputStream b = new ByteArrayOutputStream();
+                DataOutputStream d = new DataOutputStream(b);
+                d.writeLong(1);
+                bytes(d, sha);
+                bytes(d, datos);
+                c.socket.setSoTimeout(10000);
+                c.enviar(FILE_PUT, b.toByteArray());
+                c.esperar(FILE_PUT_OK, 1);
+                return;
+            } catch (Rechazo e) {
+                ultimo = new IOException("nodo " + n.id + ": ERROR " + e.codigo + " " + e.getMessage());
+            } catch (IOException e) {
+                ultimo = new IOException("nodo " + n.id + ": " + e.getMessage());
+            }
+        }
+        throw new IOException("ningún nodo guardó la foto" + (ultimo == null ? "" : "; último: " + ultimo.getMessage()));
+    }
+
+    /** GET de {@code <url>/shot.jpg} escrito a mano sobre un socket (HTTP/1.0, sin bibliotecas de HTTP). */
+    static byte[] foto(String url) throws IOException {
+        String u = url.replaceFirst("^http://", "");
+        int barra = u.indexOf('/');
+        String hp = barra < 0 ? u : u.substring(0, barra);
+        int dp = hp.lastIndexOf(':');
+        String host = dp < 0 ? hp : hp.substring(0, dp);
+        int puerto = dp < 0 ? 80 : Integer.parseInt(hp.substring(dp + 1));
+        try (Socket s = new Socket()) {
+            s.connect(new InetSocketAddress(host, puerto), 2000);
+            s.setSoTimeout(5000);
+            s.getOutputStream().write(("GET /shot.jpg HTTP/1.0\r\nHost: " + hp + "\r\n\r\n")
+                    .getBytes(StandardCharsets.US_ASCII));
+            byte[] todo = s.getInputStream().readAllBytes();
+            int fin = -1;
+            for (int k = 0; k + 3 < todo.length; k++) {
+                if (todo[k] == '\r' && todo[k + 1] == '\n' && todo[k + 2] == '\r' && todo[k + 3] == '\n') {
+                    fin = k + 4;
+                    break;
+                }
+            }
+            String cab = fin < 0 ? "" : new String(todo, 0, fin, StandardCharsets.ISO_8859_1);
+            if (fin < 0 || !cab.matches("(?s)HTTP/1\\.[01] 200.*")) {
+                throw new IOException("la cámara no devolvió una foto: " + cab.lines().findFirst().orElse("(vacío)"));
+            }
+            byte[] jpg = new byte[todo.length - fin];
+            System.arraycopy(todo, fin, jpg, 0, jpg.length);
+            return jpg;
+        }
+    }
+
     // ---------------------------------------------------------------- petición con failover
 
     /**
@@ -400,7 +542,7 @@ public final class Admin {
                 System.out.println(archivo + ": " + k + " no tiene host:puerto válidos (" + p.getProperty(k) + ")");
                 System.exit(2);
             }
-            m.put(id, new Nodo(id, v[0], Integer.parseInt(v[1])));
+            m.put(id, new Nodo(id, v[0], Integer.parseInt(v[1]), v.length >= 4 ? Integer.parseInt(v[3]) : 0));
         }
         if (m.isEmpty()) {
             System.out.println(archivo + " no tiene claves node.<id>");
