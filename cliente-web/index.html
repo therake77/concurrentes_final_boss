@@ -8,21 +8,44 @@
 </head>
 <body>
   <header class="barra">
-    <h1>Detecciones</h1>
-    <div class="estado" role="status" aria-live="polite">
-      <span id="punto" class="punto espera" aria-hidden="true"></span>
-      <span id="estado-texto">Conectando…</span>
+    <div class="barra-izquierda">
+      <h1 class="marca">Vigía</h1>
+      <div class="pildora" role="status" aria-live="polite">
+        <span id="punto" class="punto espera" aria-hidden="true"></span>
+        <span id="estado-texto">Conectando…</span>
+      </div>
     </div>
-    <button id="abrir-admin" type="button" title="Agregar cámaras y activar modelos">Administración</button>
-    <button id="recargar" type="button" title="Vuelve a cargar el catálogo y el historial reciente">Recargar</button>
+    <nav class="vistas" aria-label="Vistas">
+      <button type="button" class="vista-boton" data-vista="detecciones" aria-current="page">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+        <span class="texto-boton">Detecciones</span>
+      </button>
+      <button type="button" class="vista-boton" data-vista="camaras" aria-current="false">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z"/></svg>
+        <span class="texto-boton">Cámaras</span>
+      </button>
+    </nav>
+    <div class="barra-acciones">
+      <button id="abrir-admin" type="button" class="boton secundario" title="Agregar cámaras y activar modelos">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span class="texto-boton">Administración</span>
+      </button>
+      <button id="recargar" type="button" class="boton primario" title="Vuelve a cargar el catálogo y el historial reciente">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        <span class="texto-boton">Recargar</span>
+      </button>
+    </div>
   </header>
 
-  <p id="falla" class="falla" role="alert" hidden></p>
+  <p id="falla" class="aviso error falla" role="alert" hidden></p>
 
-  <main class="contenido">
+  <main id="vista-detecciones" class="contenido">
     <section class="principal" aria-labelledby="titulo-tabla">
-      <h2 id="titulo-tabla">Detecciones <span class="cuenta">(<span id="contador">0</span>)</span></h2>
-      <div class="tabla-marco">
+      <div class="encabezado-seccion">
+        <h2 id="titulo-tabla">Detecciones <span class="cuenta">(<span id="contador">0</span>)</span></h2>
+        <p class="nota-encabezado">Ordenado por más reciente</p>
+      </div>
+      <div class="tarjeta tabla-marco">
         <table class="tabla">
           <thead>
             <tr>
@@ -41,72 +64,112 @@
     </section>
 
     <aside class="lateral" aria-label="Estado y catálogo">
-      <section>
-        <h2>Conexión</h2>
-        <dl id="estado-datos" class="datos"></dl>
-        <p class="tenue">Cliente <code id="id-cliente">—</code></p>
+      <section class="tarjeta tarjeta-lateral" aria-labelledby="titulo-conexion">
+        <h2 id="titulo-conexion">Conexión</h2>
+        <p id="conexion-simple" class="conexion-simple">Conectando…</p>
+        <div class="caja-tecnica">
+          <p id="estado-datos"></p>
+          <p class="cliente">Cliente <span id="id-cliente">—</span></p>
+        </div>
       </section>
-      <section>
-        <h2>Cámaras</h2>
+      <section class="tarjeta tarjeta-lateral" aria-labelledby="titulo-camaras">
+        <h2 id="titulo-camaras">Cámaras</h2>
         <ul id="camaras" class="lista"></ul>
       </section>
-      <section>
-        <h2>Personas</h2>
+      <section class="tarjeta tarjeta-lateral" aria-labelledby="titulo-personas">
+        <h2 id="titulo-personas">Personas</h2>
         <ul id="personas" class="lista"></ul>
       </section>
-      <section>
-        <h2>Ocurrencias</h2>
+      <section class="tarjeta tarjeta-lateral" aria-labelledby="titulo-ocurrencias">
+        <h2 id="titulo-ocurrencias">Ocurrencias</h2>
         <ul id="manuales" class="lista manuales"></ul>
       </section>
     </aside>
   </main>
 
-  <dialog id="vista" class="vista" aria-label="Frame ampliado">
-    <div class="tarjeta">
-      <button id="cerrar-vista" type="button" class="cerrar" aria-label="Cerrar">×</button>
-      <p id="mensaje-vista" class="mensaje-vista">Cargando el frame…</p>
-      <canvas id="lienzo" hidden></canvas>
-      <dl id="detalle" class="datos detalle"></dl>
+  <main id="vista-camaras" class="contenido-muro" hidden>
+    <div class="encabezado-seccion">
+      <h2>Cámaras <span class="cuenta">(<span id="cuenta-camaras">0</span>)</span></h2>
+      <p class="nota-encabezado">Video en vivo · clic en una cámara para verla grande</p>
     </div>
+    <div id="muro" class="muro"></div>
+    <p id="muro-vacio" class="tarjeta vacio">Esperando el catálogo…</p>
+  </main>
+
+  <dialog id="vista" class="dialogo dialogo-detalle" aria-labelledby="titulo-vista">
+    <header class="dialogo-cabecera">
+      <h2 id="titulo-vista">Detalle de una detección</h2>
+      <span id="indice-vista" class="insignia"></span>
+      <button id="cerrar-vista" type="button" class="boton-icono" aria-label="Cerrar">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </header>
+    <div class="dialogo-cuerpo detalle-cuerpo">
+      <figure class="detalle-frame">
+        <div class="lienzo-marco">
+          <p id="mensaje-vista" class="mensaje-vista">Cargando el frame…</p>
+          <canvas id="lienzo" hidden></canvas>
+        </div>
+        <figcaption class="pie-frame">
+          <span id="pie-frame">Frame completo</span>
+          <span id="hora-frame" class="mono"></span>
+        </figcaption>
+      </figure>
+      <section class="tarjeta datos-deteccion" aria-labelledby="titulo-datos">
+        <h3 id="titulo-datos">Datos de la detección</h3>
+        <dl id="detalle" class="pares"></dl>
+        <h4>Detalle técnico</h4>
+        <dl id="detalle-tecnico" class="pares tecnico"></dl>
+      </section>
+    </div>
+    <footer class="dialogo-pie">
+      <button id="cerrar-vista-pie" type="button" class="boton secundario">Cerrar</button>
+    </footer>
   </dialog>
 
-  <dialog id="admin" class="vista admin" aria-labelledby="titulo-admin">
-    <div class="tarjeta tarjeta-admin">
-      <button id="cerrar-admin" type="button" class="cerrar" aria-label="Cerrar">×</button>
+  <dialog id="admin" class="dialogo dialogo-admin" aria-labelledby="titulo-admin">
+    <header class="dialogo-cabecera">
       <h2 id="titulo-admin">Administración</h2>
-      <p id="resultado-admin" class="resultado" role="status" aria-live="polite" hidden></p>
+      <button id="cerrar-admin" type="button" class="boton-icono" aria-label="Cerrar">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </header>
+    <div class="dialogo-cuerpo">
+      <div id="resultado-admin" class="aviso" role="status" aria-live="polite" hidden></div>
 
-      <section aria-labelledby="titulo-camaras-admin">
+      <section class="seccion-admin" aria-labelledby="titulo-camaras-admin">
         <h3 id="titulo-camaras-admin">Cámaras</h3>
         <ul id="lista-camaras-admin" class="lista-admin"></ul>
-        <form id="form-camara" class="form-admin">
+        <form id="form-camara" class="form-camara">
           <label>Número <input id="numero-camara" type="number" min="1" max="65535" required></label>
           <label>Nombre <input id="nombre-camara" type="text" maxlength="60" placeholder="Puerta" required></label>
-          <label class="ancho">URL <input id="url-camara" type="text" maxlength="200"
+          <label>URL <input id="url-camara" class="mono" type="text" maxlength="200" spellcheck="false"
               placeholder="http://192.168.50.21:8081/video" required></label>
-          <button type="submit" class="primario">Agregar cámara</button>
+          <button type="submit" class="boton accion">Agregar cámara</button>
         </form>
-        <p class="tenue">La URL es la que imprime el programa de la cámara al arrancar (MJPEG en /video o JPEG en
-          /shot.jpg). La instancia a la que le toca la cámara se conecta a ella.</p>
+        <p class="nota">Usa la URL que muestra la cámara al arrancar: <code>/video</code> para video continuo o
+          <code>/shot.jpg</code> para fotos. La instancia a la que le toca la cámara se conecta sola.</p>
       </section>
 
-      <section aria-labelledby="titulo-modelos-admin">
-        <h3 id="titulo-modelos-admin">Modelos</h3>
-        <p id="versiones-admin" class="tenue"></p>
-        <form id="form-modelo" class="form-admin">
+      <section class="seccion-admin" aria-labelledby="titulo-modelos-admin">
+        <div class="seccion-cabecera">
+          <h3 id="titulo-modelos-admin">Modelos</h3>
+          <p id="versiones-admin" class="en-uso"></p>
+        </div>
+        <form id="form-modelo" class="form-modelo">
           <label>Tipo
             <select id="tipo-modelo">
               <option value="2">Embeddings</option>
               <option value="1">Detector</option>
             </select>
           </label>
-          <label class="ancho">Archivo .cubw <input id="archivo-modelo" type="file" accept=".cubw"></label>
-          <label class="ancho">o su SHA-256 <input id="sha-modelo" type="text" maxlength="64" spellcheck="false"
+          <label>Archivo .cubw <input id="archivo-modelo" type="file" accept=".cubw"></label>
+          <label>o su SHA-256 <input id="sha-modelo" class="mono" type="text" maxlength="64" spellcheck="false"
               placeholder="64 caracteres hexadecimales"></label>
-          <p id="info-archivo" class="tenue ancho info-archivo"></p>
-          <button type="submit" class="primario">Activar modelo</button>
+          <p id="info-archivo" class="info-archivo"></p>
+          <button type="submit" class="boton accion">Activar modelo</button>
         </form>
-        <p class="tenue">El modelo tiene que estar importado antes en los AIController
+        <p class="nota">El modelo tiene que estar importado antes en los AIController
           (<code>aicontroller importar</code>). El archivo no se sube: aquí solo se calcula su SHA-256.</p>
       </section>
     </div>
