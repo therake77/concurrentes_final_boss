@@ -399,3 +399,144 @@ button:hover {
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------ panel de administración */
+
+.barra button {
+  flex: none;
+}
+
+.tarjeta-admin {
+  justify-items: stretch;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.tarjeta-admin h2 {
+  font-size: 1.1rem;
+  padding-right: 40px;
+}
+
+.tarjeta-admin h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.tarjeta-admin section {
+  border-top: 1px solid var(--borde);
+  padding-top: 12px;
+}
+
+.lista-admin {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.camara-admin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--superficie-2);
+}
+
+.camara-admin div {
+  display: grid;
+  min-width: 0;
+}
+
+.camara-admin code {
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+
+.form-admin {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: end;
+}
+
+.form-admin label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--texto-2);
+}
+
+.form-admin .ancho {
+  grid-column: 1 / -1;
+}
+
+.form-admin input,
+.form-admin select {
+  font: inherit;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+
+.form-admin input[type='file'] {
+  padding: 4px;
+}
+
+.form-admin button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.info-archivo {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+button.primario {
+  background: var(--acento);
+  color: var(--acento-texto);
+  border-color: var(--acento);
+  font-weight: 600;
+}
+
+button.peligro:hover {
+  border-color: #d64545;
+  color: #d64545;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.resultado {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.resultado.ok {
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+}
+
+.resultado.error {
+  background: var(--desconocido-fondo);
+  color: var(--desconocido-texto);
+}
+
+.resultado.espera {
+  background: var(--superficie-2);
+  color: var(--texto-2);
+}
+
+.admin {
+  max-width: min(640px, 100vw - 24px);
+}

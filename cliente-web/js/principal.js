@@ -6,6 +6,7 @@ import { ModeloVigilante } from './modelo.js';
 import { SesionVigilante } from './sesion.js';
 import { CanalArchivos } from './archivos.js';
 import { Interfaz } from './interfaz.js';
+import { Administrador, PanelAdmin } from './panel-admin.js';
 import { aHex } from './trama.js';
 
 const CLAVE_ID = 'vigia.idCliente';
@@ -70,7 +71,17 @@ async function arrancar() {
     plazoMs: Math.max(cfg.plazoPeticionMs, 3000) + 3000,
   });
   ref.ui = new Interfaz({ modelo, canal, sesion });
-  modelo.oyente = (c) => ref.ui.alCambiar(c);
+  const admin = new Administrador({
+    fabrica,
+    nodos: () => sesion.candidatos,
+    preferido: () => sesion.nodoActual(),
+    idCliente,
+  });
+  const panel = new PanelAdmin({ modelo, admin });
+  modelo.oyente = (c) => {
+    ref.ui.alCambiar(c);
+    if (c.catalogo) panel.alCambiar();
+  };
   window.addEventListener('pagehide', () => {
     sesion.cerrar();
     canal.cerrar();

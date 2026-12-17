@@ -23,6 +23,24 @@ export class ClusterFalso {
     this.almacen = new Map(); // shaHex -> bytes
     /** Peticiones recibidas, para las aserciones: {nodo, tipo, ...} */
     this.peticiones = [];
+    // Administración: SUBMIT y MODEL_ACTIVATE.
+    this.lider = 0; // si no es 0, los demás nodos responden REDIRECT hacia él
+    this.sinQuorum = 0; // cuántos SUBMIT/MODEL_ACTIVATE más responden ERROR 5
+    this.claves = new Map(); // `${origen}#${seq}` -> índice (idempotencia)
+    this.modelos = new Set(); // shaHex de los modelos «importados en los AIController»
+  }
+
+  /** Estado de cámaras y versiones al final del log (lo que validaría la máquina de estados). */
+  estadoActual() {
+    const camaras = new Set();
+    const versiones = { 1: 0, 2: 0 };
+    for (const e of this.log) {
+      const s = E.sobre(e);
+      if (s.tipo === E.TipoEntrada.CAMERA_ADD) camaras.add(E.altaCamara(s.cuerpo).id);
+      else if (s.tipo === E.TipoEntrada.CAMERA_REMOVE) camaras.delete(E.bajaCamara(s.cuerpo));
+      else if (s.tipo === E.TipoEntrada.MODEL_ACTIVE) versiones[E.tipoModelo(s.cuerpo)]++;
+    }
+    return { camaras, versiones };
   }
 
   nodo(id) {
@@ -193,6 +211,44 @@ export class NodoFalso {
         t.empujarPendientes();
         break;
       }
+      case Tipos.SUBMIT: {
+        const reqId = l.u64();
+        const entrada = l.bytes();
+        if (this._redirigir(t) || this._sinQuorum(t, reqId)) break;
+        const s = E.sobre(entrada);
+        const clave = `${s.origen}#${s.seq}`;
+        if (this.cluster.claves.has(clave)) {
+          t.responder(Tipos.SUBMIT_OK, new Escritor().u64(reqId).u64(this.cluster.claves.get(clave)).aBytes());
+          break;
+        }
+        const { camaras } = this.cluster.estadoActual();
+        let codigo = 0;
+        if (s.tipo === E.TipoEntrada.CAMERA_ADD && camaras.has(E.altaCamara(s.cuerpo).id)) codigo = 32;
+        else if (s.tipo === E.TipoEntrada.CAMERA_REMOVE && !camaras.has(E.bajaCamara(s.cuerpo))) codigo = 33;
+        if (codigo) {
+          t.responder(Tipos.ERROR, cargaError(codigo, reqId, codigo === 32 ? 'ya existe' : 'no existe'));
+          break;
+        }
+        const indice = this.cluster.agregar(entrada);
+        this.cluster.claves.set(clave, indice);
+        t.responder(Tipos.SUBMIT_OK, new Escritor().u64(reqId).u64(indice).aBytes());
+        break;
+      }
+      case Tipos.MODEL_ACTIVATE: {
+        const reqId = l.u64();
+        const tipo = l.u8();
+        const sha = l.bytes();
+        if (this._redirigir(t) || this._sinQuorum(t, reqId)) break;
+        if (!this.cluster.modelos.has(aHex(sha))) {
+          t.responder(Tipos.ERROR, cargaError(10, reqId, 'modelo no encontrado'));
+          break;
+        }
+        const cuerpo = new Escritor().u8(tipo).bytes(sha).aBytes();
+        const indice = this.cluster.agregar(E.codificarSobre(E.TipoEntrada.MODEL_ACTIVE, `modelo-${aHex(sha).slice(0, 16)}`, 1, cuerpo));
+        const version = this.cluster.estadoActual().versiones[tipo];
+        t.responder(Tipos.MODEL_ACTIVATE_OK, new Escritor().u64(reqId).u64(indice).u32(version).aBytes());
+        break;
+      }
       case Tipos.FILE_GET: {
         const reqId = l.u64();
         const id = l.bytes();
@@ -207,6 +263,20 @@ export class NodoFalso {
       default:
         break;
     }
+  }
+
+  _redirigir(t) {
+    const lider = this.cluster.lider;
+    if (!lider || lider === this.id) return false;
+    t.responder(Tipos.REDIRECT, new Escritor().u8(lider).str('127.0.0.1').u16(7000 + lider).aBytes());
+    return true;
+  }
+
+  _sinQuorum(t, reqId) {
+    if (this.cluster.sinQuorum <= 0) return false;
+    this.cluster.sinQuorum--;
+    t.responder(Tipos.ERROR, cargaError(5, reqId, 'sin quórum'));
+    return true;
   }
 
   /** CATALOG con el estado al último índice visible. */

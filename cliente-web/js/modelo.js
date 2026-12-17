@@ -40,6 +40,8 @@ export class ModeloVigilante {
     this.manuales = [];
     this.personas = new Map();
     this.camaras = new Map();
+    /** URL de cada cámara del catálogo (para el panel de administración). */
+    this.urlsCamaras = new Map();
     /** Nombres vistos en CAMERA_ADD, para filas de cámaras que ya no están en el catálogo. */
     this.camarasVistas = new Map();
     this.iniciado = false;
@@ -76,7 +78,10 @@ export class ModeloVigilante {
     this.versionEmbeddings = catalogo.versionEmbeddings;
     this.versionDetector = catalogo.versionDetector;
     for (const [id, nombre] of catalogo.personas) this.personas.set(id, nombre);
-    for (const c of catalogo.camaras) this.camaras.set(c.id, c.nombre);
+    for (const c of catalogo.camaras) {
+      this.camaras.set(c.id, c.nombre);
+      this.urlsCamaras.set(c.id, c.url);
+    }
     this._avisar({ añadidas: [], descartadas, catalogo: true, manual: true, reinicio: true });
   }
 
@@ -110,13 +115,18 @@ export class ModeloVigilante {
         case E.TipoEntrada.CAMERA_ADD: {
           const c = E.altaCamara(s.cuerpo);
           this.camarasVistas.set(c.id, c.nombre);
-          if (posterior) this.camaras.set(c.id, c.nombre);
+          if (posterior) {
+            this.camaras.set(c.id, c.nombre);
+            this.urlsCamaras.set(c.id, c.url);
+          }
           cambio.catalogo = true;
           break;
         }
         case E.TipoEntrada.CAMERA_REMOVE:
           if (posterior) {
-            this.camaras.delete(E.bajaCamara(s.cuerpo));
+            const id = E.bajaCamara(s.cuerpo);
+            this.camaras.delete(id);
+            this.urlsCamaras.delete(id);
             cambio.catalogo = true;
           }
           break;

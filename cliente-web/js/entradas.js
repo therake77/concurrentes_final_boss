@@ -85,6 +85,10 @@ export function bajaCamara(cuerpo) {
   return id;
 }
 
+export function codificarBajaCamara(id) {
+  return new Escritor().u16(id).aBytes();
+}
+
 /** Tipo de modelo de un `MODEL_ACTIVE` (1 detector, 2 embeddings). */
 export function tipoModelo(cuerpo) {
   return new Lector(cuerpo).u8();

@@ -41,7 +41,8 @@ La pasarela solo sirve `.html`, `.js`, `.css`, `.svg`, `.png` e `.ico`; por eso 
 | `js/conexion.js` | correlación por `reqId`, plazos |
 | `js/sesion.js` | arranque (§2.3) y failover del vigilante |
 | `js/archivos.js` | `FILE_GET` de frames con failover y caché LRU |
-| `js/interfaz.js`, `js/principal.js` | DOM (solo navegador) y arranque |
+| `js/administracion.js` | acciones de administración: `CAMERA_ADD`, `CAMERA_REMOVE` y `MODEL_ACTIVATE`, con failover |
+| `js/interfaz.js`, `js/panel-admin.js`, `js/principal.js` | DOM (solo navegador): vigilante, panel de administración y arranque |
 | `pruebas/` | pruebas y herramientas (ver abajo) |
 
 Todo salvo `interfaz.js` y `principal.js` corre igual en el navegador y en Node.
@@ -85,6 +86,24 @@ node pruebas/nodo-demo.mjs --pasarela 8080 [--cada 2500] [--matar-en 10000]
 Levanta 3 nodos de mentira (protocolo real sobre sockets TCP, frames PNG generados) y la pasarela, y agrega una
 detección cada `--cada` ms. Por la entrada estándar: `matar <id>`, `revivir <id>`, `salir`. Con `--matar-en`, cae
 sola la instancia a la que se conectó el navegador, para ver el failover.
+
+## Panel de administración
+
+El botón **Administración** de la barra abre un panel para lo que ningún otro cliente hace:
+
+- **Cámaras:** lista las registradas con su URL; registra una (número, nombre y la URL que imprime el programa de la
+  cámara al arrancar, `url: http://<ip>:<puerto>/video`) con `SUBMIT` de `CAMERA_ADD`, y quita una con
+  `CAMERA_REMOVE`. La instancia dueña de la cámara (D-12) empieza a leerla sola.
+- **Modelos:** activa un modelo con `MODEL_ACTIVATE`. Se elige el `.cubw` (el tipo sale de su cabecera y el SHA-256
+  se calcula en el navegador; el archivo no se sube) o se pega su SHA-256. El modelo tiene que estar importado antes
+  en los `AIController` (`aicontroller importar`).
+
+El servidor no distingue papeles (`CLIENT_HELLO` no autentica, `interfaces.md` §2.1): el panel es solo una pantalla
+más del mismo cliente. Cada acción usa su propia conexión, sigue los `REDIRECT` y reintenta en otra instancia ante
+`ERROR 5` o una instancia caída, con la misma entrada (misma clave `origen`+`seq`, así que nunca se aplica dos veces).
+Los demás errores (por ejemplo `32`, cámara ya registrada) se muestran sin reintentar. Lo confirmado llega como
+`EVENT` y aparece en el panel y en el catálogo sin recargar. `despliegue/Admin.java` hace lo mismo por línea de
+comandos.
 
 ## Decisiones de interfaz
 

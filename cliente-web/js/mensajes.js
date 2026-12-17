@@ -75,6 +75,11 @@ export function catalogReq(reqId) {
   return new Escritor().u64(reqId).aBytes();
 }
 
+/** `MODEL_ACTIVATE`: u64 reqId, u8 tipoModelo (1 detector, 2 embeddings), sha modelo. */
+export function modelActivate(reqId, tipoModelo, sha) {
+  return new Escritor().u64(reqId).u8(tipoModelo).bytes(sha).aBytes();
+}
+
 export function filePut(reqId, sha, datos) {
   return new Escritor().u64(reqId).bytes(sha).bytes(datos).aBytes();
 }
@@ -138,6 +143,14 @@ export function historyResp(carga) {
   for (let i = 0; i < n; i++) h.entradas.push({ indice: l.u64(), entrada: l.bytes() });
   l.fin();
   return h;
+}
+
+/** `MODEL_ACTIVATE_OK`: reqId, índice de la entrada `MODEL_ACTIVE` y la versión nueva de ese tipo de modelo. */
+export function modelActivateOk(carga) {
+  const l = new Lector(carga);
+  const r = { reqId: l.u64(), indice: l.u64(), version: l.u32() };
+  l.fin();
+  return r;
 }
 
 /** `CATALOG`: estado de personas y cámaras al índice dado. */

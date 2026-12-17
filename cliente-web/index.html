@@ -13,6 +13,7 @@
       <span id="punto" class="punto espera" aria-hidden="true"></span>
       <span id="estado-texto">Conectando…</span>
     </div>
+    <button id="abrir-admin" type="button" title="Registrar cámaras y activar modelos">Administración</button>
     <button id="recargar" type="button" title="Vuelve a cargar el catálogo y el historial reciente">Recargar</button>
   </header>
 
@@ -66,6 +67,48 @@
       <p id="mensaje-vista" class="mensaje-vista">Cargando el frame…</p>
       <canvas id="lienzo" hidden></canvas>
       <dl id="detalle" class="datos detalle"></dl>
+    </div>
+  </dialog>
+
+  <dialog id="admin" class="vista admin" aria-labelledby="titulo-admin">
+    <div class="tarjeta tarjeta-admin">
+      <button id="cerrar-admin" type="button" class="cerrar" aria-label="Cerrar">×</button>
+      <h2 id="titulo-admin">Administración</h2>
+      <p id="resultado-admin" class="resultado" role="status" aria-live="polite" hidden></p>
+
+      <section aria-labelledby="titulo-camaras-admin">
+        <h3 id="titulo-camaras-admin">Cámaras</h3>
+        <ul id="lista-camaras-admin" class="lista-admin"></ul>
+        <form id="form-camara" class="form-admin">
+          <label>Número <input id="numero-camara" type="number" min="1" max="65535" required></label>
+          <label>Nombre <input id="nombre-camara" type="text" maxlength="60" placeholder="Puerta" required></label>
+          <label class="ancho">URL <input id="url-camara" type="text" maxlength="200"
+              placeholder="http://192.168.50.21:8081/video" required></label>
+          <button type="submit" class="primario">Registrar cámara</button>
+        </form>
+        <p class="tenue">La URL es la que imprime el programa de la cámara al arrancar (MJPEG en /video o JPEG en
+          /shot.jpg). La instancia a la que le toca la cámara se conecta a ella.</p>
+      </section>
+
+      <section aria-labelledby="titulo-modelos-admin">
+        <h3 id="titulo-modelos-admin">Modelos</h3>
+        <p id="versiones-admin" class="tenue"></p>
+        <form id="form-modelo" class="form-admin">
+          <label>Tipo
+            <select id="tipo-modelo">
+              <option value="2">Embeddings</option>
+              <option value="1">Detector</option>
+            </select>
+          </label>
+          <label class="ancho">Archivo .cubw <input id="archivo-modelo" type="file" accept=".cubw"></label>
+          <label class="ancho">o su SHA-256 <input id="sha-modelo" type="text" maxlength="64" spellcheck="false"
+              placeholder="64 caracteres hexadecimales"></label>
+          <p id="info-archivo" class="tenue ancho info-archivo"></p>
+          <button type="submit" class="primario">Activar modelo</button>
+        </form>
+        <p class="tenue">El modelo tiene que estar importado antes en los AIController
+          (<code>aicontroller importar</code>). El archivo no se sube: aquí solo se calcula su SHA-256.</p>
+      </section>
     </div>
   </dialog>
 
