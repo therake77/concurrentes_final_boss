@@ -128,6 +128,21 @@ puertos de clientes para `STATE_REQ`. Orden del enunciado: MainServer → AICont
 `mainservers-activos` espera `STATE_RESP` con `estado 1` de todos los MainServer iniciados hasta esa etapa. Antes de
 lanzar nada, `arrancar` comprueba que todos los agentes estén conectados y que cada rol esté en la lista blanca de su PC.
 
+## Despliegue rápido con un solo archivo de red (`red.sh`)
+
+El archivo de red es el `cluster.properties` de MainServer (`node.<id>`, `ai.controller.1/2`) con dos claves más:
+`consola.lider=<id>` y `consola.token=<texto>` (opcionales: `consola.ventanas=false`, `consola.workers=1,2,3`,
+`consola.camaras=1,2,3`). Cada PC se reconoce por su IP.
+
+```
+./consola/red.sh suplente config/demo/cluster.properties   # en cada PC que no es la líder; espera órdenes
+./consola/red.sh lider    config/demo/cluster.properties   # en la líder: abre la consola y su propio agente
+```
+
+La líder genera en `data/consola/red/` el despliegue (MainServer en todas → AIController A y B en las PCs de
+`ai.controller.1/2` → AIWorker → cámara web → pasarela en la líder) y se maneja desde la ventana. Los suplentes
+reconectan solos si la líder se reinicia. En Windows, desde Git Bash.
+
 ## Línea de tiempo (CSV)
 
 `data/consola/<corrida>/linea-de-tiempo.csv`, columnas `evento,timestamp_ms,nodo,detalle` (ms de época del reloj de
