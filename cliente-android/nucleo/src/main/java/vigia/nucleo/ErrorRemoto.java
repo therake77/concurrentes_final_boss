@@ -47,9 +47,9 @@ public final class ErrorRemoto extends Exception {
         switch (codigo) {
             case INTERNO:
                 if (detalle.startsWith("no hay modelo de detector")) {
-                    return "El clúster todavía no tiene un modelo de detector de rostros activo, así que no puede dar de"
-                            + " alta a nadie. Pide que activen uno y reintenta; los registros manuales no se ven"
-                            + " afectados.";
+                    return "El clúster todavía no tiene un modelo de detector de rostros activo, así que no puede"
+                            + " agregar personas. Pide que activen uno y reintenta; las ocurrencias no se ven"
+                            + " afectadas.";
                 }
                 if (detalle.startsWith("detector no disponible")) {
                     return "La instancia no pudo cargar el detector de rostros. Revisa la biblioteca y el modelo del"
@@ -59,11 +59,11 @@ public final class ErrorRemoto extends Exception {
             case VERSION_OBSOLETA:
                 if (detalle.startsWith("no hay modelo de embeddings")) {
                     return "El clúster todavía no tiene un modelo de reconocimiento (embeddings) activo, así que no puede"
-                            + " registrar el rostro. Pide que activen uno y reintenta.";
+                            + " agregar personas. Pide que activen uno y reintenta.";
                 }
                 if (detalle.contains("varias veces")) {
-                    return "El modelo de reconocimiento cambió varias veces mientras se hacía el alta. Vuelve a"
-                            + " intentarlo.";
+                    return "El modelo de reconocimiento cambió varias veces mientras se agregaba la persona. Vuelve"
+                            + " a intentarlo.";
                 }
                 return null;
             case SIN_QUORUM:
@@ -73,7 +73,9 @@ public final class ErrorRemoto extends Exception {
                 }
                 return null;
             case CAMPO_INVALIDO:
-                if (detalle.startsWith("el alta lleva de 3 a 10 fotos")) return "El alta necesita entre 3 y 10 fotos.";
+                if (detalle.startsWith("el alta lleva de 3 a 10 fotos")) {
+                    return "Para agregar una persona se necesitan entre 3 y 10 fotos.";
+                }
                 return null;
             default:
                 return null;
