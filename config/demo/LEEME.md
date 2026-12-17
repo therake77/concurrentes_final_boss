@@ -90,6 +90,17 @@ los nombres. El cliente web muestra los eventos.
 - **Matar un worker o un controller:** Ctrl+C; el reconocimiento sigue con los demás.
 - `$A estado` en cualquier momento: todas con el mismo `hash`.
 
-## 4. Detener
+## 4. Cambiar de algoritmo de consenso
+
+Hay cuatro: `vr`, `tendermint`, `narwhal` y `hotstuff`. Las 4 PCs usan el mismo, y cada algoritmo va en **su propia
+corrida** (el WAL de una corrida es de un solo algoritmo):
+
+1. Ctrl+C en los 4 MainServer (los controllers, workers, cámara y pasarela pueden seguir).
+2. En las 4 PCs, el paso 1 con otro algoritmo y otra corrida, por ejemplo
+   `./despliegue/arrancar.sh mainserver tendermint demo-tm --config config/demo/cluster.properties`.
+3. La corrida nueva empieza con el log vacío: repetir el paso 2 (modelos, cámara y altas). Las fotos de cada alta
+   quedaron en `alta-<nombre>/`, así que no hace falta volver a tomarlas: `$A alta Jarem alta-Jarem/*.jpg`.
+
+## 5. Detener
 
 Ctrl+C en cada terminal, en orden inverso (pasarela, cámara, workers, controllers, MainServers).
