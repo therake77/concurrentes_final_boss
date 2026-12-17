@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,8 +26,11 @@ import vigia.nucleo.Fila;
 import vigia.nucleo.SesionVigilante;
 
 /**
- * La tabla del vigilante (D-30): una fila por cara confirmada, en vivo, con miniatura, nombre o «desconocido», cámara y
- * fecha y hora de la captura. Al tocar una fila se abre el frame ampliado.
+ * Detecciones, la tabla del vigilante (D-30): una fila por cara confirmada, en vivo, con miniatura, nombre o
+ * «Desconocido», cámara y fecha y hora de la captura. Al tocar una fila se abre el frame ampliado.
+ *
+ * <p>La cabecera dice primero lo simple («Conectado · N detecciones» o «Sin conexión») y debajo, en mono, el detalle
+ * técnico (instancia, dirección, algoritmo, corrida e índice).
  *
  * <p>La lista no se redibuja con cada evento sino a lo sumo 4 veces por segundo, y no mientras se desplaza: una ráfaga
  * de detecciones no congela la interfaz. Si el usuario bajó a mirar filas viejas, se mantiene en ellas.
@@ -33,34 +38,33 @@ import vigia.nucleo.SesionVigilante;
 @SuppressLint("ViewConstructor")
 final class PantallaVigilante extends LinearLayout implements Pantalla {
     private final AplicacionVigia app;
-    private final TextView estado;
-    private final TextView detalle;
+    private final Tema.Cabecera cabecera;
     private final ListView lista;
     private final Adaptador adaptador = new Adaptador();
     private final SimpleDateFormat fecha = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault());
     private long visto = -1;
     private boolean desplazando;
+    /** Fondo que tiene ahora la cabecera, para no repintarlo cuatro veces por segundo. */
+    private int fondoCabecera = Tema.AZUL;
 
     PantallaVigilante(Context c, AplicacionVigia app, Consumer<Fila> alTocar) {
         super(c);
         this.app = app;
         setOrientation(VERTICAL);
 
-        LinearLayout cabecera = Tema.columna(c);
-        cabecera.setBackgroundColor(Tema.AZUL);
-        int m = Tema.dp(c, 12);
-        cabecera.setPadding(m, m, m, m);
-        estado = Tema.texto(c, "", 16, 0xFFFFFFFF, true);
-        detalle = Tema.texto(c, "", 12, 0xFFD6E4F7, false);
-        cabecera.addView(estado);
-        cabecera.addView(detalle);
+        cabecera = Tema.cabeceraEstado(c);
         addView(cabecera, Tema.ancho(c, 0));
 
         FrameLayout marco = new FrameLayout(c);
         lista = new ListView(c);
         lista.setAdapter(adaptador);
-        lista.setDivider(new ColorDrawable(Tema.GRIS_CLARO));
+        lista.setBackgroundColor(Tema.BLANCO);
+        lista.setDivider(new ColorDrawable(Tema.DIVISOR));
         lista.setDividerHeight(Tema.dp(c, 1));
+        StateListDrawable tocada = new StateListDrawable();
+        tocada.addState(new int[] {android.R.attr.state_pressed}, new ColorDrawable(Tema.GRIS_CLARO));
+        tocada.addState(new int[] {}, new ColorDrawable(0));
+        lista.setSelector(tocada);
         lista.setOnItemClickListener((l, v, posicion, id) -> alTocar.accept(adaptador.getItem(posicion)));
         lista.setOnScrollListener(new AbsListView.OnScrollListener() {
             @Override
@@ -73,8 +77,11 @@ final class PantallaVigilante extends LinearLayout implements Pantalla {
                 // no hace falta
             }
         });
-        TextView vacio = Tema.texto(c, "Aún no hay detecciones.", 16, Tema.GRIS, false);
+        TextView vacio = Tema.texto(c, "Aún no hay detecciones.", Tema.Estilo.CUERPO_MD, Tema.GRIS);
         vacio.setGravity(Gravity.CENTER);
+        int r = Tema.dp(c, Tema.ESP_L);
+        vacio.setPadding(r, r, r, r);
+        marco.setBackgroundColor(Tema.BLANCO);
         marco.addView(lista);
         marco.addView(vacio);
         lista.setEmptyView(vacio);
@@ -85,13 +92,20 @@ final class PantallaVigilante extends LinearLayout implements Pantalla {
     public void refrescar() {
         SesionVigilante s = app.sesion();
         SesionVigilante.Estado e = s == null ? null : s.estado();
-        if (e != null && e.conectado) {
-            poner(estado, "● Conectado a la instancia " + e.idNodo);
-            poner(detalle, e.instancia + " · " + e.algoritmo + " · corrida " + e.corrida + " · índice "
-                    + app.modelo.ultimoIndice() + " · " + adaptador.getCount() + " filas");
+        boolean conectado = e != null && e.conectado;
+        if (conectado) {
+            int n = adaptador.getCount();
+            poner(cabecera.titulo, "Conectado · " + n + (n == 1 ? " detección" : " detecciones"));
+            poner(cabecera.detalle, "instancia " + e.idNodo + " · " + e.instancia + " · " + e.algoritmo + " · corrida "
+                    + e.corrida + " · índice " + app.modelo.ultimoIndice());
         } else {
-            poner(estado, "○ Sin conexión");
-            poner(detalle, e == null ? "" : e.detalle);
+            poner(cabecera.titulo, "Sin conexión");
+            poner(cabecera.detalle, e == null ? "" : e.detalle);
+        }
+        int fondo = conectado ? Tema.AZUL : Tema.AZUL_OSCURO;
+        if (fondo != fondoCabecera) {
+            fondoCabecera = fondo;
+            cabecera.setBackgroundColor(fondo);
         }
         long cambios = app.modelo.cambios();
         if (cambios != visto && !desplazando) {
@@ -125,6 +139,13 @@ final class PantallaVigilante extends LinearLayout implements Pantalla {
                 if (c.fila != null && c.imagen.getDrawable() == null) poner(c.imagen, app.miniaturas.obtener(c.fila));
             }
         }
+    }
+
+    /** El nombre tal como se muestra: «Desconocido» con mayúscula; {@link Fila#nombre()} no se toca. */
+    static String nombreVisible(Fila f) {
+        String n = f.nombre();
+        if (f.persona != null || n.isEmpty()) return n;
+        return Character.toUpperCase(n.charAt(0)) + n.substring(1);
     }
 
     private static void poner(ImageView v, Bitmap b) {
@@ -188,38 +209,47 @@ final class PantallaVigilante extends LinearLayout implements Pantalla {
             }
             Fila f = filas.get(i);
             c.fila = f;
-            c.nombre.setText(f.nombre());
+            c.nombre.setText(nombreVisible(f));
             c.nombre.setTextColor(f.persona == null ? Tema.NARANJA : Tema.TEXTO);
             c.lugar.setText(f.camara);
             c.hora.setText(fecha.format(new Date(f.deteccion.horaMs)));
             c.extra.setText(String.format(Locale.getDefault(), "similitud %.2f · índice %d", f.caja().similitud,
                     f.indice));
             poner(c.imagen, app.miniaturas.obtener(f));
-            c.imagen.setContentDescription("Rostro de " + f.nombre());
+            c.imagen.setContentDescription(f.persona == null ? "Rostro desconocido" : "Rostro de " + f.persona);
             return reciclada;
         }
 
         private View crear(Celda c) {
             Context ctx = getContext();
             LinearLayout fila = Tema.fila(ctx);
-            int m = Tema.dp(ctx, 10);
-            fila.setPadding(m, m, m, m);
-            fila.setGravity(Gravity.CENTER_VERTICAL);
+            fila.setPadding(Tema.dp(ctx, Tema.ESP_L), Tema.dp(ctx, Tema.ESP_M), Tema.dp(ctx, Tema.ESP_L),
+                    Tema.dp(ctx, Tema.ESP_M));
+            fila.setGravity(Gravity.TOP);
             c.imagen = new ImageView(ctx);
-            c.imagen.setBackgroundColor(Tema.GRIS_CLARO);
+            c.imagen.setBackground(Tema.fondo(ctx, Tema.GRIS_CLARO, Tema.RADIO));
+            c.imagen.setClipToOutline(true); // recorta la foto a las esquinas redondeadas del fondo
+            GradientDrawable borde = new GradientDrawable();
+            borde.setCornerRadius(Tema.dp(ctx, Tema.RADIO));
+            borde.setStroke(Tema.dp(ctx, 1), Tema.DIVISOR);
+            c.imagen.setForeground(borde);
             c.imagen.setScaleType(ImageView.ScaleType.CENTER_CROP);
             int lado = Tema.dp(ctx, 72);
             fila.addView(c.imagen, new LayoutParams(lado, lado));
             LinearLayout texto = Tema.columna(ctx);
-            texto.setPadding(m, 0, 0, 0);
-            c.nombre = Tema.texto(ctx, "", 17, Tema.TEXTO, true);
-            c.lugar = Tema.texto(ctx, "", 14, Tema.TEXTO, false);
-            c.hora = Tema.texto(ctx, "", 14, Tema.GRIS, false);
-            c.extra = Tema.texto(ctx, "", 11, Tema.GRIS, false);
+            texto.setPadding(Tema.dp(ctx, Tema.ESP_M), 0, 0, 0);
+            c.nombre = Tema.texto(ctx, "", Tema.Estilo.TITULO_MD, Tema.TEXTO);
+            c.lugar = Tema.texto(ctx, "", Tema.Estilo.CUERPO_SM, Tema.TEXTO);
+            c.hora = Tema.texto(ctx, "", Tema.Estilo.CUERPO_SM, Tema.GRIS);
+            c.extra = Tema.texto(ctx, "", Tema.Estilo.MONO_SM, Tema.GRIS);
+            for (TextView t : new TextView[] {c.nombre, c.lugar, c.hora, c.extra}) {
+                t.setSingleLine(true);
+                t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            }
             texto.addView(c.nombre);
-            texto.addView(c.lugar);
-            texto.addView(c.hora);
-            texto.addView(c.extra);
+            texto.addView(c.lugar, Tema.ancho(ctx, Tema.ESP_XS));
+            texto.addView(c.hora, Tema.ancho(ctx, Tema.ESP_XS));
+            texto.addView(c.extra, Tema.ancho(ctx, Tema.ESP_XS));
             fila.addView(texto, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             fila.setTag(c);
             return fila;
