@@ -2,7 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Sin permiso CAMERA: las fotos las toma la app de cámara del sistema. -->
+    <!-- CAMERA: para servir la cámara del celular como cámara IP (pestaña «Cámara», Camera2). Las fotos del alta las
+         sigue tomando la app de cámara del sistema, pero al declarar el permiso hay que tenerlo concedido para
+         lanzarla; se pide al usarla. Sin cámara la app funciona igual: por eso no es requisito de hardware. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application
         android:name="vigia.app.AplicacionVigia"
