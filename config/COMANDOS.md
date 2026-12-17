@@ -3,6 +3,9 @@
 Todo desde la raíz del repo, después de `git pull`. Estalin: todo en **Git Bash**, salvo el paso del firewall
 (PowerShell como administrador). Cada comando que se queda corriendo va en **su propia terminal**.
 
+Un solo AIController (A, en la PC de Aaron); los tres workers se conectan a él. Con el Makefile:
+`config/COMANDOS-make.md`.
+
 Orden entre integrantes: las fases **A → F** son comunes. Nadie empieza una fase hasta que los cuatro terminaron la
 anterior.
 
@@ -11,7 +14,7 @@ anterior.
 | A | compilar y abrir el firewall |
 | B | prueba de red (los cuatro a la vez) |
 | C | MainServer (los cuatro, en menos de un minuto) |
-| D | AIController A (Aaron), luego B (Amir) |
+| D | AIController A (Aaron) |
 | E | AIWorker (Aaron, Amir, Estalin) y cámara y pasarela (Jarem) |
 | F | modelos, cámara y altas (Jarem) |
 
@@ -24,7 +27,7 @@ anterior.
 1. `(cd mainserver-java && ./build.sh)`
 2. `(cd detector-rust && ./compilar.sh)`
 3. `(cd camara-web-cpp && ./compilar.sh)`
-4. `sudo firewall-cmd --add-port=7001-7208/tcp --add-port=7601-7603/tcp --add-port=8080-8081/tcp`
+4. `sudo firewall-cmd --add-port=7001-7208/tcp --add-port=8080-8081/tcp`
 
 **B. Prueba de red**
 
@@ -36,7 +39,7 @@ anterior.
 
 8. `./despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties`
 
-**E. Cámara y pasarela** (cuando Aaron y Amir tengan sus controllers corriendo)
+**E. Cámara y pasarela** (cuando el controller de Aaron esté corriendo)
 
 9. `./despliegue/arrancar.sh camara`
 10. `./despliegue/arrancar.sh pasarela --config config/cluster.properties`
@@ -64,7 +67,7 @@ anterior.
 2. `(cd detector-rust && ./compilar.sh)`
 3. `(cd aicontroller-go && ./compilar.sh)`
 4. `(cd aiworker-cpp && ./compilar.sh)`
-5. `sudo firewall-cmd --add-port=7001-7208/tcp --add-port=7601-7603/tcp --add-port=8080-8081/tcp`
+5. `sudo firewall-cmd --add-port=7001-7208/tcp --add-port=7601-7602/tcp`
 
 **B. Prueba de red**
 
@@ -76,13 +79,13 @@ anterior.
 
 9. `./despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties`
 
-**D. AIController A** (primero que Amir)
+**D. AIController A**
 
 10. Importar los modelos (una sola vez, en una sola línea):
     `aicontroller-go/build/aicontroller importar --datos data/aicontroller-A aicontroller-go/modelos/0e020603229bcd636e39174f3ffb5255a1ef2e15716727502e70ea811fe05f37.cubw mainserver-java/modelos/44c80e6af1f08ad9481707dda601fd891e7115a64dda5083e7a2366070799cca.cubw`
 11. `./despliegue/arrancar.sh aicontroller A --config config/cluster.properties`
 
-**E. AIWorker** (cuando Amir tenga el controller B corriendo)
+**E. AIWorker**
 
 12. `./despliegue/arrancar.sh aiworker --config config/cluster.properties`
 
@@ -94,27 +97,22 @@ anterior.
 
 1. `(cd mainserver-java && ./build.sh)`
 2. `(cd detector-rust && ./compilar.sh)`
-3. `(cd aicontroller-go && ./compilar.sh)`
-4. `(cd aiworker-cpp && ./compilar.sh)`
-5. `sudo ufw status`; si dice activo: `sudo ufw allow 7001:7208/tcp && sudo ufw allow 7601:7603/tcp`
+3. `(cd aiworker-cpp && ./compilar.sh)`
+4. `sudo ufw status`; si dice activo: `sudo ufw allow 7001:7208/tcp`
 
 **B. Prueba de red**
 
-6. Terminal 1: `java despliegue/PruebaRed.java escuchar --config config/cluster.properties`
-7. Terminal 2: `java despliegue/PruebaRed.java probar --config config/cluster.properties` (todo OK)
-8. Cerrar la terminal 1 (Ctrl+C) cuando los cuatro tengan todo OK.
+5. Terminal 1: `java despliegue/PruebaRed.java escuchar --config config/cluster.properties`
+6. Terminal 2: `java despliegue/PruebaRed.java probar --config config/cluster.properties` (todo OK)
+7. Cerrar la terminal 1 (Ctrl+C) cuando los cuatro tengan todo OK.
 
 **C. MainServer**
 
-9. `./despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties`
+8. `./despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties`
 
-**D. AIController B** (cuando el A de Aaron esté corriendo)
+**E. AIWorker** (cuando el controller de Aaron esté corriendo)
 
-10. `./despliegue/arrancar.sh aicontroller B --config config/cluster.properties`
-
-**E. AIWorker**
-
-11. `./despliegue/arrancar.sh aiworker --config config/cluster.properties`
+9. `./despliegue/arrancar.sh aiworker --config config/cluster.properties`
 
 ---
 
@@ -138,7 +136,7 @@ anterior.
 
 8. `./despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties`
 
-**E. AIWorker** (cuando Aaron y Amir tengan sus controllers corriendo)
+**E. AIWorker** (cuando el controller de Aaron esté corriendo)
 
 9. `./despliegue/arrancar.sh aiworker --config config/cluster.properties`
 
@@ -153,4 +151,6 @@ anterior.
   `./despliegue/arrancar.sh mainserver tendermint demo-tm --config config/cluster.properties`,
   `narwhal demo-nw` o `hotstuff demo-hs`.
   Después, Jarem repite la fase F; las altas con las fotos ya tomadas: `$A alta Jarem alta-Jarem/*.jpg`.
-- **Detener todo:** Ctrl+C en cada terminal, en orden inverso: pasarela, cámara, workers, controllers, MainServers.
+- **El controller es único:** si se cae, no hay reconocimiento ni altas hasta que Aaron repite el paso 11 (sus
+  modelos ya importados se conservan).
+- **Detener todo:** Ctrl+C en cada terminal, en orden inverso: pasarela, cámara, workers, controller, MainServers.

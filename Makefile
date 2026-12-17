@@ -59,10 +59,9 @@ PC := $(strip $(PC))
 ORDEN   := mainserver aicontroller aiworker camara pasarela
 ROLES_1 := mainserver camara pasarela
 ROLES_2 := mainserver aicontroller aiworker
-ROLES_3 := mainserver aicontroller aiworker
+ROLES_3 := mainserver aiworker
 ROLES_4 := mainserver aiworker
 CID_2   := A
-CID_3   := B
 ROLES   ?= $(ROLES_$(PC))
 CID     ?= $(CID_$(PC))
 
@@ -338,7 +337,7 @@ alta: _cfg ## alta de una persona: PERSONA=Amir CAMARA=http://IP:8081  (o FOTOS=
 # Despliegue de una PC de cero, en pasos: cada paso es un objetivo que también se corre solo
 # ---------------------------------------------------------------------------------------------------------------------
 # La PC3 de Amir en la demo del 17 dic: sus tres procesos más la cámara web de su laptop.
-AMIRE_ROLES ?= mainserver aicontroller aiworker camara
+AMIRE_ROLES ?= mainserver aiworker camara
 PASO = printf '\n== %s ==\n' "$$1"; shift; "$$@"
 SUB  = $(MAKE) --no-print-directory -j1
 .PHONY: deploy amire-deploy
@@ -349,5 +348,5 @@ deploy: _pc ## esta PC de cero: compilar, firewall, arriba, [camara-propia], est
 	paso "3/5 arriba" $(SUB) arriba
 	if [ "$(REGISTRAR)" = 1 ]; then paso "4/5 camara-propia" $(SUB) camara-propia; else echo "(4/5 camara-propia omitido; REGISTRAR=1 CAM=n lo registra)"; fi
 	paso "5/5 estado" $(SUB) estado
-amire-deploy: ## deploy de la PC3 de Amir (AMIRE_ROLES: mainserver aicontroller aiworker camara)
+amire-deploy: ## deploy de la PC3 de Amir (AMIRE_ROLES: mainserver aiworker camara)
 	$(SUB) deploy PC=3 ROLES="$(AMIRE_ROLES)"

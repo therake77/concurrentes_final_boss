@@ -18,7 +18,7 @@ Mismas fases que `COMANDOS.md`; nadie empieza una fase hasta que los cuatro term
 | A | compilar y abrir el firewall |
 | B | prueba de red (los cuatro a la vez) |
 | C | MainServer (los cuatro, en menos de un minuto) |
-| D | AIController A (Aaron), luego B (Amir) |
+| D | AIController A (Aaron); es el único |
 | E | AIWorker (Aaron, Amir, Estalin) y cámara y pasarela (Jarem) |
 | F | modelos, cámara y altas (Jarem) |
 
@@ -34,7 +34,7 @@ Variables útiles: `ALG=vr|tendermint|narwhal|hotstuff` (por omisión `vr`), `CO
 
 **C.** `make mainserver`
 
-**E.** (cuando Aaron y Amir tengan sus controllers) terminal nueva: `make camara`; otra: `make pasarela`
+**E.** (cuando el controller de Aaron corra) terminal nueva: `make camara`; otra: `make pasarela`
 
 **F.** (cuando los workers corran)
 
@@ -58,9 +58,9 @@ Todo de una vez en segundo plano (en vez de C y E): `make arriba` (MainServer, c
 
 **C.** `make mainserver`
 
-**D.** (primero que Amir) terminal nueva: `make aicontroller` (es el A; importa antes los modelos)
+**D.** terminal nueva: `make aicontroller` (es el A, el único; importa antes los modelos)
 
-**E.** (cuando Amir tenga el B) terminal nueva: `make aiworker`
+**E.** terminal nueva: `make aiworker`
 
 Todo de una vez en segundo plano (C, D y E): `make arriba`.
 
@@ -74,11 +74,9 @@ Todo de una vez en segundo plano (C, D y E): `make arriba`.
 
 **C.** `make mainserver`
 
-**D.** (cuando el A de Aaron corra) terminal nueva: `make aicontroller` (es el B)
+**E.** (cuando el controller de Aaron corra) terminal nueva: `make aiworker`
 
-**E.** terminal nueva: `make aiworker`
-
-Todo de una vez, con su cámara web y desde cero (compilar, firewall, arriba, estado): `make amire-deploy`.
+Todo de una vez, con su cámara web y desde cero (compilar, firewall, MainServer, worker y cámara): `make amire-deploy`.
 
 ---
 
@@ -91,7 +89,7 @@ Todo de una vez, con su cámara web y desde cero (compilar, firewall, arriba, es
 
 **C.** `make mainserver`
 
-**E.** (cuando Aaron y Amir tengan sus controllers) terminal nueva: `make aiworker`
+**E.** (cuando el controller de Aaron corra) terminal nueva: `make aiworker`
 
 ---
 
