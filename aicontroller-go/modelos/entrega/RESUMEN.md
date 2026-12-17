@@ -6,8 +6,8 @@ CNN de D-10: gris 64×64 → embedding de 128 normalizado. Pesos en CUBW v2. No 
 
 | Archivo | Qué es | SHA-256 |
 | --- | --- | --- |
-| emb-v1-d33-1000.cubw | **Oficial según D-33**: 1 000 identidades × 20 fotos. GPU | 5edd481b67249d7212f89e2c395674544b48d8d66dfde8f94a2f9b4737c40287 |
-| emb-v1-ampliado-5000.cubw | Igual, con 5 000 identidades. **Más exacto, pero se aparta de D-33: lo decide el equipo** | 0e020603229bcd636e39174f3ffb5255a1ef2e15716727502e70ea811fe05f37 |
+| emb-v1-d33-1000.cubw | 1 000 identidades × 20 fotos (dataset de D-33). GPU. Referencia | 5edd481b67249d7212f89e2c395674544b48d8d66dfde8f94a2f9b4737c40287 |
+| emb-v1-ampliado-5000.cubw | **Oficial (D-38)**: igual, con 5 000 identidades. GPU | 0e020603229bcd636e39174f3ffb5255a1ef2e15716727502e70ea811fe05f37 |
 | emb-v1-distribuido-cpu.cubw | Entrenado desde cero por AIController + 4 AIWorker. Prueba del flujo, no para producción | c28e558b084510a676214d82b5e8b8d40b351f3ea0a3bfe919d2352a0afbda56 |
 | detalles.zip | Código de entrenamiento, métricas CSV y registros | |
 
@@ -62,7 +62,12 @@ núcleos; la ganancia entre PCs hay que medirla en la LAN.
 Con lote 128 y tasa 0,01 (los valores por omisión de `bancoia`) la pérdida casi no bajó en 2 épocas. La corrida completa
 usó lote 32. En GPU, una receta equivalente a la del sistema se estancó con lote 32 y tasa 0,02 o mayor.
 
-## Para ratificar en el equipo
+## Decidido (D-38, 17 dic)
+
+Ratificados: pesos de PyTorch como oficiales, margen coseno, 5 000 identidades y umbral 0,40. Los integrantes no
+entran al entrenamiento: se dan de alta en el momento. Abajo, los puntos tal como se plantearon.
+
+### Puntos planteados
 
 1. Los pesos oficiales salen de PyTorch, no del sistema; D-23 prevé PyTorch solo como validación.
 2. Margen coseno en vez de softmax simple (D-10).
@@ -77,6 +82,6 @@ emb-validacion.cubs 472bd63e09a6fc2e1d6d58b0a6c1c18dd9511fb6bde3b83925c3d0fee4c0
 
 ## Uso
 
-    aicontroller importar --datos data/ai-A emb-v1-d33-1000.cubw
+    aicontroller importar --datos data/ai-A emb-v1-ampliado-5000.cubw
 
 Después, activarlo con `MODEL_ACTIVATE` (tipo 2 y su SHA-256).

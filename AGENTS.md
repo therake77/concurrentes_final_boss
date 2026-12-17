@@ -79,7 +79,8 @@ curso, `open-ai-cubes` (parcial) y `pc4-cocurrentes` (Dog Messenger) (D-25).
 
 El zip lleva el código, la configuración y los dos PDF finales, `entrega/informe.pdf` y
 `entrega/presentacion.pdf`. Se excluyen: `AGENTS.md`, `CLAUDE.md`, todo `*.md`, las carpetas `docs/`, `temp/`,
-`probador/`, cualquier otro PDF, `*.docx`, `*.pptx`, `*.txt`, `.git/`, y los temporales (`.idea/`, `.vscode/`,
+`probador/`, cualquier otro PDF, `*.docx`, `*.pptx`, `*.txt`, `*.zip` (p. ej. los detalles del entrenamiento en
+PyTorch, D-38), `.git/`, y los temporales (`.idea/`, `.vscode/`,
 `build/`, `.gradle/`, `target/`, `node_modules/`, `__pycache__/`, `data/`, `*.class`, `*.exe`, `*.o`, `*.so`,
 `*.dll`, `*.log`, `*.wal`, `local.properties`) y la carpeta `consola/` (el hipervisor de despliegue no es parte
 del sistema, D-17). El comando `bsdtar` y la verificación son los mismos de Dog Messenger, con estas

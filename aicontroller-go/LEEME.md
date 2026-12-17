@@ -32,7 +32,7 @@ aicontroller listar --datos data/ai-A
 2. **Clave de un trabajo:** corrida (de `AI_HELLO`) y `jobId`, porque cada corrida empieza su log en 1. En §8 solo
    viaja el `jobId`: la corrida sale del checkpoint.
 3. **`emb-v1`** (`cubw/arquitecturas.go`) es una arquitectura de partida de 488 424 parámetros con 1 000 identidades.
-   Falta validarla con CelebA (D-23, D-35). Probada solo con datos sintéticos: tasa 0,01, momento 0,9, lote 32.
+   Validada con CelebA: el modelo oficial (D-38) es `emb-v1` con 5 000 identidades (`modelos/LEEME.md`). Probada solo con datos sintéticos: tasa 0,01, momento 0,9, lote 32.
 4. **Validación durante el entrenamiento:** 10 % de las muestras de cada clase, hasta 2 000. Es exactitud de
    clasificación; la de verificación se mide con `bench/exactitud-n`.
 5. **Aumentos de D-33** solo en embeddings. El detector se entrena sin aumentos.

@@ -246,6 +246,10 @@ no es parte del sistema, no está en el repo ni en el zip. Como el sistema entre
 umbral de PyTorch es solo una referencia; el umbral final se mide con los pesos del modelo real y unos pares de
 verificación.
 
+**Cambio (17 dic, D-38):** los pesos oficiales de embeddings salen de PyTorch, no del entrenamiento del sistema.
+El resumen y los detalles (`aicontroller-go/modelos/entrega/`) están en el repo; el `.zip` con el código de PyTorch
+no entra al zip de entrega.
+
 ## D-24. Dataset e identidades
 
 - La red de embeddings se entrena con un dataset público de caras (muchas identidades, para aprender a
@@ -349,6 +353,8 @@ Responde a "secuencial y también en paralelo distribuido… para optimizar el p
 **Red de embeddings: CelebA (versión alineada, con identidades).**
 - Entrenamiento: 1 000 identidades con al menos 20 fotos, 20 fotos de cada una (20 000 muestras), más los
   integrantes del equipo con 20 fotos cada uno tomadas con la cámara web y pasadas por el detector (D-10).
+  **Cambio (17 dic, D-38):** el modelo que se usa se entrenó con 5 000 identidades, y los integrantes no entran
+  al entrenamiento: se dan de alta en la galería en el momento.
 - Validación y umbral: 200 identidades distintas, 10 fotos cada una; 3 000 pares de la misma persona y 3 000 de
   personas distintas.
 - Recorte: el que entrega el detector (13 dic). Cada foto alineada pasa por el detector de producción y se usa su
@@ -423,3 +429,24 @@ detector, pesos CUBW v2, muestras CUBS, `AIController` ↔ `AIController`, agent
 - El entrenamiento es síncrono: el controller promedia los gradientes y aplica SGD; los workers reciben los pesos
   completos en cada paso.
 - El entrenamiento lo hace el controller `A`; `B` lo adopta desde el último checkpoint si `A` calla 20 s.
+
+**v1.1 (17 dic):** `MODEL_ACTIVATE` comprueba que el modelo se consiga (`ERROR 10`, o `23` sin controllers) y su
+origen pasa a `modelo-<sha16>-v<versión que tendrá>`, para poder volver a un modelo anterior
+(`interfaces.md` §2.6, `maquina-estados.md` §1). Las tramas y el kit no cambian.
+
+## D-38. Modelo de embeddings oficial (17 dic)
+
+- **Modelo:** `emb-v1-ampliado-5000` (SHA-256 `0e020603229bcd636e39174f3ffb5255a1ef2e15716727502e70ea811fe05f37`):
+  arquitectura `emb-v1`, 5 000 identidades de CelebA (réplica `flwrlabs/celeba`). Exactitud en pares de 200
+  identidades no vistas: 87,5 % (EER 12,6 %, AUC 0,942), frente a 84,4 % del de 1 000 identidades de D-33
+  (`emb-v1-d33-1000`, se conserva como referencia). Reemplaza el dataset de entrenamiento de D-33.
+- **Pesos de PyTorch como oficiales** (cambia D-23): entrenado en GPU y exportado a CUBW v2; el `AIWorker` da los
+  mismos vectores (diferencia máxima 5e-7). El entrenamiento distribuido del sistema queda como demostración del
+  flujo (76,3 % con 25 épocas en CPU), no como fuente de los pesos.
+- **Pérdida:** softmax con margen coseno (margen 0,3, escala 15) en vez de la softmax simple de D-10. BatchNorm
+  solo al entrenar, fundido en los pesos al exportar. No cambia la arquitectura que corre en el sistema.
+- **Umbral de similitud:** 0,40 (`reconocimiento.umbral`) para una galería de unas 10 personas: identifica bien al
+  79,5 % y acepta al 9,1 % de los desconocidos. El de pares (0,159) no sirve contra una galería. Primera prueba con
+  cámara web: con fotos de alta variadas reconoce entre 0,64 y 0,68. Falta medirlo con más personas.
+- **Integrantes:** no se agregan al entrenamiento; se dan de alta (`ENROLL`) con fotos variadas en el momento.
+- Detalles: `aicontroller-go/modelos/LEEME.md` y `aicontroller-go/modelos/entrega/RESUMEN.md`.

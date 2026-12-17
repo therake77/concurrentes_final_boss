@@ -192,7 +192,7 @@ cámaras → clientes. El agente de despliegue lo automatiza (D-17).
 | Confirmación | 2 de los últimos 3 frames | Evita falsos positivos de un solo frame |
 | Desconocidos | Mismo filtro, agrupando por superposición de cajas en frames seguidos | No tienen id |
 | Detector | Puntuación 0,85–0,9; NMS con superposición 0,3 | Modelo del 13 dic en WIDER FACE (validación, 640×480): 0,877 → 69 % de caras y 0,20 falsos positivos por imagen; 0,9 → 68 % y 0,16 (D-35). Falta corroborarlo con video real |
-| Umbral de similitud | El de la calibración (D-23) | — |
+| Umbral de similitud | 0,40 (D-38) | Galería de unas 10 personas con `emb-v1-ampliado-5000`: 79,5 % bien identificados, 9,1 % de desconocidos aceptados |
 | Créditos por worker | 2 | Uno calculando y otro en tránsito |
 | Timeout de `EMBED` | 1 s; luego se reintenta en el otro controller | Perder algún frame antes que acumular retraso |
 | Timeout para `INSTANCE_DOWN` | 3–5 s, mayor que el plazo de elección | Si es menor, las cámaras saltan de instancia sin motivo |

@@ -12,9 +12,10 @@ importan en los `AIController`, que los reparten a los `AIWorker`.
 - **Cómo se entrenó:** en GPU con PyTorch (172 s) y exportado a CUBW. Softmax con margen, no el simple de D-10.
 - **Resultado:** 87,5 % de exactitud en pares de fotos de 200 personas que ninguna red vio, con los embeddings
   calculados por el `AIWorker` en C++ (coseno ≥ 0,9999997 frente a PyTorch).
-- **Decidido el 17/12/2026** (falta pasarlo a `docs/decisiones.md`): se usa este modelo en lugar del de 1 000
-  identidades de D-33, y se aceptan pesos entrenados en PyTorch como pesos oficiales (D-23 los preveía solo como
-  validación).
+- **Oficial (D-38, 17/12/2026):** se usa este modelo en lugar del de 1 000 identidades de D-33, y se aceptan pesos
+  entrenados en PyTorch como pesos oficiales (D-23 los preveía solo como validación).
+- Resumen del entrenamiento y detalles (código de PyTorch, registros, CSV): `entrega/RESUMEN.md` y
+  `entrega/detalles.zip` (el `.zip` no entra al zip de entrega).
 
 ## `5edd481b67249d7212f89e2c395674544b48d8d66dfde8f94a2f9b4737c40287.cubw`
 
