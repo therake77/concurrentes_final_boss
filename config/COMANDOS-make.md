@@ -50,7 +50,7 @@ Todo de una vez en segundo plano (en vez de C y E): `make arriba` (MainServer, c
 
 ---
 
-## Aaron (PC2, 10.16.197.136, Fedora)
+## Aaron (PC2, 10.16.197.126, Fedora)
 
 **A.** `make compilar firewall APLICAR=1`
 
@@ -66,7 +66,7 @@ Todo de una vez en segundo plano (C, D y E): `make arriba`.
 
 ---
 
-## Amir (PC3, 10.16.197.126, CachyOS)
+## Amir (PC3, 10.16.197.136, CachyOS)
 
 **A.** `make compilar firewall APLICAR=1`
 
