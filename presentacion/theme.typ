@@ -180,6 +180,11 @@
     text(weight: "bold", fill: rgb("#c0541a"), title); v(-0.2em); body
   })
 
+// A value that has not been measured yet. Yellow and dashed on purpose: it must never go unnoticed.
+// `./compilar.sh final` refuses to produce the delivery PDF while any of these is left (see RELLENAR.md).
+#let todo = box(fill: rgb("#fff3bf"), stroke: (paint: rgb("#c58a00"), dash: "dashed", thickness: 0.8pt),
+  inset: (x: 3pt, y: 0pt), outset: (y: 2pt), radius: 2pt, text(size: 0.78em, weight: "bold", fill: rgb("#7a5600"))[FILL])
+
 // Headline figure: large value and a short description.
 #let stat(value, desc) = context block(width: 100%, inset: (x: 8pt, y: 7pt), radius: 4pt,
   fill: accent().lighten(92%), {

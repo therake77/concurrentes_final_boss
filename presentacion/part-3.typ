@@ -283,14 +283,14 @@
     [*Own tests*], [wire and WAL vectors (2)], [wire and WAL vectors (3)], [14, incl. in-memory cluster], [7, incl. safety and view change],
   )
   #v(0.1em)
-  #note[Frame counts are the specified counts, not measurements; the unit differs (a VR batch, a block, a Narwhal round). Timeouts are the engine defaults.]
+  #note[Frame counts are the specified counts, not measurements (the measured frames per commit are on slide 8); the unit differs (a VR batch, a block, a Narwhal round). Timeouts are the engine defaults.]
 ]
 
 // ---- 7. Verification ------------------------------------------------------------------------------
 #slide[Four layers of verification, from bytes to processes][
   // src: mainserver-java/src/test/java/mainserver/nodo/{NucleoTests,VrTests,TendermintTests,NarwhalTests,HotStuffTests,ClusterSmoke}.java;
-  //      docs/maquina-estados.md §7; run 14 Dec: AllTests 9/9, NodoTests 38/38, ClusterSmoke vr|tendermint|narwhal|hotstuff
-  //      all "OK"; Dog deck part III (113-scenario tester)
+  //      docs/maquina-estados.md §7; run 17 Dec (commit 64001a1, same counts as 14 Dec): AllTests 9/9, NodoTests 38/38,
+  //      ClusterSmoke vr|tendermint|narwhal|hotstuff all "OK"; Dog deck part III (113-scenario tester)
   #grid(columns: (2.1fr, 1fr), column-gutter: 14pt,
     [
       #set text(size: 13.5pt)
@@ -311,37 +311,47 @@
     ],
   )
   #v(0.2em)
-  #note[VR and Tendermint are Dog Messenger's engines (tested here with wire and WAL vectors, plus layer 4); Dog's 113-scenario tester covered them there. Not verified: Windows; independent recomputation of the kit's `hashEstado` (pending, `maquina-estados.md` §7). Runs: 14 Dec, one PC, 127.0.0.1.]
+  #note[VR and Tendermint are Dog Messenger's engines (tested here with wire and WAL vectors, plus layer 4); Dog's 113-scenario tester covered them there. Not verified: Windows; an independent recomputation of the kit's `hashEstado` (not done yet, `maquina-estados.md` §7 asks for it). Runs: 17 Dec, one PC, 127.0.0.1.]
 ]
 
 // ---- 8. Benchmark ---------------------------------------------------------------------------------
-#slide[Consensus benchmark (D-20): method ready, numbers pending][
-  // src: docs/decisiones.md D-20; bench/consenso/LEEME.md (method, CSV columns, 41 tests: run 14 Dec 41/41);
-  //      lines of code: `java -cp build consenso.LineasCodigo` on mainserver-java/src/main/java/mainserver (run 14 Dec)
-  #grid(columns: (1fr, 1.1fr), column-gutter: 16pt,
+#slide[Consensus benchmark (D-20): VR fastest, HotStuff slowest][
+  // src: docs/decisiones.md D-20; bench/consenso/LEEME.md (method, CSV columns, how each column is measured);
+  //      all numbers: bench/resultados/2026-12-17-wifi/consenso/resultados.csv (23 rows, WiFi, 17 Dec; the table uses the second VR run,
+  //      12:32-12:34) and LEEME.md section 1 of that folder; lines of code: lineas-codigo.csv, recomputed 17 Dec with
+  //      `java -cp bench/consenso/build consenso.LineasCodigo --fuente mainserver-java/src/main/java/mainserver`.
+  //      Derived (not in the CSV): 14 501 / 5 007 = 2.9x, / 3 009 = 4.8x; p50 = 0.92-0.93 x (512 / throughput).
+  #grid(columns: (1fr, 1.25fr), column-gutter: 14pt,
     [
-      - One *synthetic `DETECTION`* (108 B) per transaction, committed and applied: consensus without AI.
-      - Closed loop: 8 connections × 64 requests in flight; retries reuse the same entry (idempotent).
-      - Loads 1 000 to 1 000 000. A run is cut at *10 min* and reports the *partial throughput* and an *estimated projection* (load ÷ partial throughput).
-      - Also p50/p99, frames per commit, CPU, RAM, recovery after killing the leader. Bytes per commit: not measurable yet.
-      - Checker: the four instances must end with the same `hashHistorial`.
+      #set text(size: 15pt)
+      - One *synthetic `DETECTION`* (108 B) per transaction, committed and applied: consensus without AI. 8 connections × 64 requests in flight.
+      - *WiFi only*, 17 Dec, one run per cell. 4 PCs; node 4 ran on `acecom`, a slower stand-in; the load generator shared PC1 with node 1.
+      - No run reached the 10 min cut (longest: 332 s): *no projections*, every number is measured.
+      - VR leads at every load: at 1 000 000 it is *2.9×* Tendermint and *4.8×* HotStuff.
+      - p50 is mostly queueing: 512 requests are always in flight.
+      - Checker: the 19 normal runs end with the same `hashHistorial` on the 4 nodes.
     ],
     [
-      #set text(size: 11pt)
+      #set text(size: 10.5pt)
       #table(columns: (auto, 1fr, 1fr, 1fr, 1fr),
-        th([Load], h(0, [VR]), h(1, [Tendermint]), h(2, [Narwhal]), h(3, [HotStuff])),
-        [1 000], pend, pend, pend, pend,
-        [10 000], pend, pend, pend, pend,
-        [100 000], pend, pend, pend, pend,
-        [1 000 000], pend, pend, pend, pend,
+        th([commits/s], h(0, [VR]), h(1, [Tendermint]), h(2, [Narwhal]), h(3, [HotStuff])),
+        [1 000], [5 879], [3 853], [3 376], [2 327],
+        [10 000], [8 374], [5 660], [3 761], [3 109],
+        [100 000], [13 905], [5 498], [3 992], [3 026],
+        [1 000 000], [*14 501*], [5 007], [3 836], [3 009],
+        [p50 / p99 ms, 1M], [33 / 72], [94 / 239], [122 / 298], [158 / 350],
+        [frames per commit, 1M], [0.26], [3.12], [0.10], [3.09],
+        [leader killed: max silence ms], [1 613], [1 755], [1 150], [3 757],
       )
       #v(0.1em)
-      #warn([Pending measurement])[Throughput, p50/p99 and recovery come from the final runs on the wired LAN and on WiFi (networks are never mixed, D-18).]
-      #v(0.2em)
-      === Measured now: lines of code per engine
+      #text(size: 9.5pt, fill: muted)[Kill: load 200 000, `kill -9` after 5 s; the checker says `sin-converger` because the dead node cannot answer. Frames include heartbeats; VR and Narwhal batch many entries per message. VR at 1 000 and 10 000: an earlier test run was faster, unexplained.]
+      #v(0.1em)
+      #warn([Not measured])[The wired LAN run (D-20 asks for one), bytes per commit and CPU/RAM of the remote instances (`n/d` in the tool). Networks are never mixed (D-18).]
+      #v(0.1em)
+      #text(size: 12pt, weight: "bold")[Lines of code per engine (measured)]
       #hbars(
         (([VR], 613, [613 · 1.00×]), ([Tendermint], 649, [649 · 1.06×]), ([Narwhal], 767, [767 · 1.25×]), ([HotStuff], 888, [888 · 1.45×])),
-        width: 5.6, bar-height: 0.38)
+        width: 5.0, bar-height: 0.3)
     ],
   )
 ]
@@ -349,7 +359,8 @@
 // ---- 9. Web client --------------------------------------------------------------------------------
 #slide[Web watcher (D-30): a browser client over our own gateway][
   // src: cliente-web/LEEME.md; mainserver-java/.../pasarela/; docs/decisiones.md D-30; report 03 (parity with Android);
-  //      run 14 Dec: `node --test` 80/80, PasarelaTests 19/19, pruebas/integracion.mjs with vr, tendermint, narwhal, hotstuff
+  //      run 17 Dec (re-run, commit 64001a1): `node --test` 91/91 (80 on 14 Dec + 11 in administracion.test.mjs, added 17 Dec),
+  //      PasarelaTests 19/19, pruebas/integracion.mjs with vr, tendermint, narwhal, hotstuff: "TODO CORRECTO", indices 1..17 each once
   #grid(columns: (1fr, 1.1fr), column-gutter: 16pt,
     [
       #align(center, context {
@@ -375,8 +386,8 @@
     [
       #set text(size: 13pt)
       #table(columns: (auto, 1fr),
-        th([Check], [Result, 14 Dec]),
-        [`node --test`], [80 / 80: hex examples, kit entries, thumbnail crop, row model, tunnel client, session against a fake cluster (failover, gap, `ERROR 13`, frozen and lagging instance, repeated `EVENT`).],
+        th([Check], [Result, 17 Dec]),
+        [`node --test`], [91 / 91: hex examples, kit entries, thumbnail crop, row model, tunnel client, session against a fake cluster (failover, gap, `ERROR 13`, frozen and lagging instance, repeated `EVENT`), admin client (cameras, models).],
         [Gateway tests], [19 / 19: path traversal 404, body limit 413, foreign `Origin` 403, tunnel limit 503, heartbeats.],
         [`integracion.mjs`], [4 nodes + gateway, kill the connected instance: indices 1 … 17, each once, with VR, Tendermint, Narwhal and HotStuff.],
       )

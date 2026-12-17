@@ -2,6 +2,9 @@
 // Sources: docs/arquitectura.md, docs/decisiones.md, mainserver-java/ (origin/main 57eeac1), bench/, analisis-14dic reports.
 #import "theme.typ": *
 
+// ---- local helpers (not in theme.typ) ------------------------------------------------------------
+#let pend = text(fill: rgb("#c0541a"), style: "italic")[pending]
+
 #part-cover(1, presenter: presenters.at(0), topics: (
   [What the system is: two subsystems, one interface],
   [Design principles and the anatomy of a MainServer],
@@ -187,7 +190,7 @@
       card(2, [Detect])[Rust CNN over the whole frame: boxes with score at least 0.86 and a 64#sym.times 64 crop per face, at most 32 per frame.],
       card(3, [`EMBED`])[Crops go to an AIController: a 128-d vector each. 1 s per attempt, one retry on the other controller, 1.5 s in total; `BUSY` drops the frame.],
       arr,
-      card(4, [Compare])[Cosine similarity against one prototype per person; the best above the threshold wins, else unknown. Threshold 0.5 is a placeholder.],
+      card(4, [Compare])[Cosine similarity against one prototype per person; the best above the threshold wins, else unknown. Threshold 0.40 for the official model (D-38).],
       arr,
       card(5, [Temporal filter])[2 of the last 3 frames; one event per camera and person; silent while visible, again after 15 s away. Test mode (D-15) skips it.],
       card(6, [Store the frame])[JPEG goes to the quorum blob store (in the background; the camera thread moves on to the next frame).],
@@ -262,61 +265,64 @@
 ]
 
 // ---------------------------------------------------------------------------------------------
-// Slide 6. Camera-count sweep (D-31). METHOD ONLY: no result files exist.
-// src: docs/decisiones.md D-31, D-15; docs/plan.md Fase 3.3; bench/barrido/src/barrido/{Barrido,Resumen}.java;
-//      bench/camara-sim/src/camarasim/*.java; mainserver-java/node/CamarasNodo.java (metricas-<id>.csv, latencias-<id>.csv);
-//      report 01 finding 2 (detector cost)
-#slide[Scalability in c cameras: the method is ready, the numbers are not][
-  #set text(size: 13.5pt)
-  #grid(columns: (1.25fr, 1fr), column-gutter: 16pt,
+// Slide 6. Camera-count sweep (D-31), measured on 17 Dec over WiFi with 4 PCs.
+// src: bench/resultados/2026-12-17-wifi/camaras/{resumen.csv, puntos.csv, con-filtro/, sin-filtro/} (metricas-N.csv and
+//      latencias-N.csv of each instance) and LEEME.md §3; every figure recomputed from those CSV with the formula of
+//      bench/barrido/src/barrido/Resumen.java; docs/decisiones.md D-31, D-15; what cpuProceso and heapMB are:
+//      mainserver-java/node/CamarasNodo.java. The filtro-2w rows of resumen.csv are wrong (0 cameras with data), the
+//      recomputed values come from con-filtro/metricas-N.csv.
+#slide[Scalability in c cameras: 3 fps held up to c = 12, saturated at c = 24][
+  #set text(size: 13pt)
+  #grid(columns: (1.1fr, 1fr), column-gutter: 16pt,
     [
-      #enum(numbering: "1.", spacing: 0.5em,
-        [*Emulate.* `bench/camara-sim` serves k MJPEG cameras from looping JPEG sequences; several PCs add up to c.],
-        [*Ramp.* `barrido correr` adds cameras with `CAMERA_ADD` up to each c (3, 6, 12, 24, 48, then doubling): 20 s warm-up, 60 s window, counting `DETECTION` events.],
+      #enum(numbering: "1.", spacing: 0.45em,
+        [*Emulate.* `bench/camara-sim` on PC1 serves looping 60 s sequences, recorded with three teammates' webcams (with consent), at 10 fps per camera.],
+        [*Ramp.* `barrido correr` adds cameras with `CAMERA_ADD`: 15 s warm-up and a 40 s window per point. Four MainServers (VR), 2 `AIWorker`, 3 fps sampled per camera.],
         [*Record.* Each instance appends `metricas-<id>.csv` every 5 s and `latencias-<id>.csv` (frame #sym.arrow.r commit).],
-        [*Summarise.* `barrido resumir`: frames per second per camera, drops, p50, p99, detections per second, CPU, heap.],
+        [*Summarise.* `barrido resumir`; we recomputed every figure from the CSV files.],
       )
       #v(0.1em)
-      #callout(title: [Saturation point])[
-        First c where frames per camera fall below 90 % of the 3 fps target, or p99 exceeds 2 s. Each point runs with the filter on and off (D-15) and with 2 and 4 `AIWorker`. Then one instance is killed at the highest c that held.
+      #callout(title: [Saturation point: c = 24, filter off])[
+        Rule: frames per camera under 90 % of the 3 fps target, or p99 over 2 s. At c = 24 the p99 is 2 359 ms and the queue dropped 90 frames, 89 of them on instance 1, the PC that also runs the simulator; frames per camera stayed at 2.93 (97.5 %). Up to c = 12: no drops, 3.00 frames per second, p99 under 0.8 s.
       ]
     ],
     [
-      #warn([Pending measurement], [No sweep has been run, so there are no result files. The table is the shape of the result, not data.])
-      #v(0.25em)
-      #table(columns: (auto, 1fr, 1fr, 1fr), align: center,
-        th([c], [frames/s per camera], [p99 frame #sym.arrow.r commit], [saturated]),
-        [3], [pending], [pending], [pending],
-        [6], [pending], [pending], [pending],
-        [12], [pending], [pending], [pending],
-        [24], [pending], [pending], [pending],
-        [48], [pending], [pending], [pending],
+      #warn([Conditions and gaps], [WiFi only. Node 4 ran on a slower stand-in PC (`acecom`). The simulator shares PC1's CPU with MainServer 1. Still to run: c = 48, c = 24 with the filter, 4 `AIWorker`, killing an instance at scale: #pend])
+      #v(0.2em)
+      #table(columns: (auto, 1.1fr, 1.1fr, 0.9fr), align: center, inset: (x: 5pt, y: 4pt),
+        th([c], [frames/s per camera (slowest)], [p50 / p99 frame #sym.arrow.r commit], [saturated]),
+        [3], [3.00 (3.00)], [236 / 726 ms], [no],
+        [6], [3.00 (3.00)], [226 / 369 ms], [no],
+        [12], [3.00 (3.00)], [244 / 397 ms], [no],
+        [24], [2.93 (2.63)], [587 / *2 359 ms*], [*yes*],
+        [48], [not run], [not run], [not run],
       )
-      #v(0.25em)
-      #note[Known bound: the detector shipped in `mainserver-java/modelos` (13 Dec model) took about 437 ms per 640#sym.times 480 frame on one thread (indicative, laptop under load): about 2.3 fps per thread against the 3 fps target (report 01).]
+      #v(0.2em)
+      #note[Filter off (D-15 test mode), 17 Dec, WiFi. With the filter on: 3.00 frames per second at c = 3, 6 and 12 (slowest 2.98), but only 0, 0 and 2 `DETECTION` in the window, so no latencies: by design. CPU of the MainServer process at c = 24: 34, 11, 21 and 39 % of each PC's cores (instances 1 to 4).]
     ],
   )
 ]
 
 // ---------------------------------------------------------------------------------------------
 // Slide 7. Status.
-// src: own runs on a git export of origin/main 57eeac1 (CamarasTests 17/17; PipelineSmoke vr OK);
-//      report 01 (detector/JNI), report 04 (no embeddings model), report 05 (deliverables),
-//      report 07 #1 (nothing sends MODEL_ACTIVATE / CAMERA_ADD in a real deployment)
+// src: own runs on a git export of origin/main 57eeac1 (CamarasTests 17/17; MainServer suites; report 01);
+//      bench/resultados/2026-12-17-wifi/LEEME.md §3 and §4 (sweep and the functional run demo1; the leader-kill figures are
+//      the team's note in LEEME §4, the CSV of demo1 only bound them); despliegue/arrancar.sh (java.library.path),
+//      despliegue/Admin.java and cliente-web admin panel (MODEL_ACTIVATE, CAMERA_ADD); docs/decisiones.md D-38 (threshold 0.40)
 #slide[Where we stand: what ran and what is still open][
+  #set text(size: 13.5pt)
   #grid(columns: (1fr, 1fr), column-gutter: 16pt,
     callout(title: [Ran and passed])[
-      - Camera module: 17 of 17 tests (HTTP reader, resampling, reconnect, frozen camera, watchdog).
-      - All 7 MainServer test suites pass against the real Rust library (report 01).
-      - End-to-end smoke with VR: real detector library with a toy model, a fake `AIController` and a fake camera. Enrol a person, get one `DETECTION`, kill instance 1: its camera moves to instance 2.
-      - The sweep summary tool passes its 4 tests; the camera simulator is written.
+      - Camera module: 17 of 17 tests (HTTP reader, resampling, reconnect, frozen camera, watchdog). All 7 MainServer test suites pass against the real Rust library.
+      - 17 Dec, WiFi, 4 PCs: the camera sweep (previous slide), and the functional run `demo1` with real webcams, the Rust detector and the AI subsystem.
+      - Manual leader kill in `demo1` (VR): node 2 is leader in under 1.8 s; camera 1 is back on node 2 about 3.5 s after the crash; the restarted node 1 rebuilds from its WAL and takes its camera back in 2 s, with the same hash on all four nodes (run notes).
+      - The detector library is loaded by `arrancar.sh`; `Admin.java` and the web admin panel send `MODEL_ACTIVATE` and `CAMERA_ADD`.
     ],
     warn([Not done yet], [
-      - No trained embeddings model exists in the repo, so frame #sym.arrow.r name has only run with a fake `AIController` (report 04).
-      - `libdetector` and the model are not wired into the config or `arrancar.sh` (report 01).
-      - No deployed tool sends `MODEL_ACTIVATE`, and only the sweep tool sends `CAMERA_ADD`: a cluster cannot activate a model or register cameras without a helper (report 07).
-      - No recorded run with the professor's cameras or a webcam server. Windows builds are untested.
-      - Camera sweep (D-31) not run.
+      - Sweep: c = 48, c = 24 with the filter, 4 `AIWorker` and killing an instance at scale were not run. The simulator shared PC1 with MainServer 1.
+      - WiFi only: no run over a wired LAN. Node 4 ran on an Ubuntu stand-in PC, so no Windows PC took part in any measured run.
+      - No run with the professor's cameras.
+      - Threshold 0.40 (D-38) was tuned for a gallery of about 10 people; it still needs more people.
     ]),
   )
   #end-part(1)

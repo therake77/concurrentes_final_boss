@@ -1,13 +1,13 @@
 // Part II — Detector, Android and accuracy (presenter: Amir Abants Canto Gamboa).
 // Every figure carries its source in a comment: `// src: <file>` or `// src: report NN` (final-externo/analisis-14dic/NN-*.md).
-// Pending measurements are marked with `warn[Pending measurement]` or a `pending` cell; nothing here is synthetic.
+// Anything not measured yet is said in plain words on the slide; nothing here is synthetic.
 #import "theme.typ": *
 
 #part-cover(2, presenter: presenters.at(1), topics: (
   [A fully convolutional detector in std-only Rust (C API and JNI)],
   [Data, training and validation of the detector (D-33, D-35)],
   [The Android client (D-30): failover, enrolment and what is verified],
-  [Accuracy versus gallery size n: method ready, result pending],
+  [Accuracy versus gallery size n: the AI team's run and its threshold],
 ))
 
 // ---- Local helpers -----------------------------------------------------------------------
@@ -40,8 +40,6 @@
     })
   })
 }
-
-#let pending = text(fill: rgb("#c0541a"), style: "italic", size: 0.9em)[pending]
 
 // ---- 1. Detector design ------------------------------------------------------------------
 #slide[One convolutional pass per scale, then NMS across all scales][
@@ -206,7 +204,7 @@
     }),
   )
   #v(0.4em)
-  #warn[Read with care][Different models, image sets (100, 300, 500), mining and seeds: the blocks are not comparable row by row. The team still has to fix which model and score are official; the code default is `detector.umbral` = 0.86 (D-35 range 0.85–0.9). None of the three was run through the Rust library on real images: A used PyTorch, B and C the Java reference (`medir_rust.py` was never run).]
+  #warn[Read with care][Different models, image sets (100, 300, 500), mining and seeds: the blocks are not comparable row by row. Operating model, per D-35: block C (shipped in the repo), minimum score 0.85–0.9; the code default is 0.86, which no table measures. None of the three was run through the Rust library on real images: A used PyTorch, B and C the Java reference (`medir_rust.py` was never run).]
 ]
 
 // ---- 5. Android client ----------------------------------------------------------------------
@@ -234,27 +232,25 @@
       )
       #v(0.3em)
       #callout(title: [Unit tests])[
-        *46/46* pass, including every hex example of `interfaces.md` §2.7. They run against an in-memory stand-in server, not the real one. // src: report 03 finding 2
+        *50/50* pass (`./build.sh test`, 17 Dec), including every hex example of `interfaces.md` §2.7. They run against an in-memory stand-in server, not the real one. // src: `./build.sh test` run on 17 Dec 2026 on commit 6d4cf12; it was 48 on 14 Dec (report 03 finding 2), and the alta commit of 17 Dec added 2
       ]
     ],
   )
 ]
 
 // ---- 6. Android against the real cluster ----------------------------------------------------
-#slide[Real cluster: 10/12 cases pass with VR, 11/12 with Tendermint][
-  // src: report 03 findings 3, 4, 9 and report 05 finding 7 (`./build.sh integracion vr|tendermint`, 4 JVMs on 127.0.0.1)
+#slide[Real cluster: 15 of 15 cases pass with each of the four algorithms][
+  // src: `./build.sh integracion` run on 17 Dec 2026, no failures: VR, Tendermint, Narwhal and HotStuff, 4 JVMs on 127.0.0.1 each; 61 cases in all (60 against MainServer, 1 against the development server). Indices and times vary a little between runs (an earlier run that day gave 3 026 to 3 058 indices); the figures below are from the run that printed "OK: 61 casos".
   #grid(columns: (1fr, 1fr), column-gutter: 20pt,
     [
       #set text(size: 13pt)
-      === Passing
+      === Passing, with every algorithm
       - Registry, catalogue, history and subscribe; a manual entry arrives as an `EVENT` with identical bytes.
-      - *Kill the connected instance during a burst of 3 000 entries:* VR switched from 1 to 2 and the table had 3 052 contiguous indices, no loss, no repeats.
-      - Connected instance frozen (`SIGSTOP`): switch by silence in 1.6 s (VR) and 1.5 s (Tendermint), with shortened test timeouts (2 s of silence; the app default is 6 s). // src: IntegracionMainServer.java:225-236 (`silencio = 2000`), Plazos.java (`silencio = 6000`)
-      - Camera add and remove, `ERROR 12` and `32`, `FILE_PUT` and `FILE_GET` on the 4 instances.
-      - A gap of 10 500 entries answered with `ERROR 13` and recovered through `HISTORY_REQ`.
-      === Failing, and why (diagnosis from the code and logs)
-      - *`ENROLL` (VR and Tendermint):* the test expects `ERROR 23`, the server answers 99. That cluster has no AIController and no active detector, so the test is out of date.
-      - *"New watcher takes the last 500 indices" (VR only):* first index 2610, expected 2611. The nodes append `INSTANCE_DOWN` and `INSTANCE_UP` on their own, so most likely a test race; it passed under Tendermint.
+      - *Kill the connected instance during a burst of 3 000 entries:* the client moves to another instance and the table has 3 056 to 3 060 contiguous indices (depending on the algorithm), no loss, no repeats.
+      - *Connected instance frozen (`SIGSTOP`):* the client is on another instance after 1.8 to 2.0 s, with shortened test timeouts (2 s of silence; the app default is 6 s, not measured). // src: IntegracionMainServer.java (`silencio = 2000`), Plazos.java (`silencio = 6000`)
+      - *Leader killed:* the client carries on, with no `REDIRECT` in Tendermint, Narwhal or HotStuff; 40 entries confirmed in 0.06 to 0.6 s.
+      - Camera add and remove, `ERROR 12` and `32`, `FILE_PUT` and `FILE_GET` on the 4 instances; a gap of 10 500 entries answered with `ERROR 13` and recovered through `HISTORY_REQ`.
+      - *Enrolment errors:* no active model (`ERROR 99`), 2 photos (`31`) and a photo nobody uploaded (`22`); each one reaches the user with an explanation.
     ],
     [
       #warn[Not yet done][
@@ -262,74 +258,133 @@
         - The UI has never run on a phone or an emulator.
         - No run with real `DETECTION` entries: the cluster tests only emit synthetic ones.
         - Enrolment never exercised end to end from the app: it needs `libdetector`, an active detector model and an embeddings model.
-        - Never run against Narwhal or HotStuff; the harness only covers VR and Tendermint.
+        - Loopback on one PC only: nothing measured on the LAN or the WiFi.
         - Build on Windows not run.
       ]
       #v(0.4em)
-      #note[The enrolment failure message for "no model active yet" reads like a bug; it needs polishing.] // src: report 03 finding 6
+      #note[On 14 Dec the same suite gave 10/12 with VR and 11/12 with Tendermint: an out-of-date `ENROLL` test, now fixed, and one VR case that did not fail again in this run.] // src: report 03 findings 3, 4, 9; the 17 Dec run
     ],
   )
 ]
 
 // ---- 7. Accuracy versus n ---------------------------------------------------------------------
-#slide[Accuracy versus gallery size n: the tool is ready, the result is not][
-  // src: report 04; bench/exactitud-n/LEEME.md, Evaluacion.java; D-10, D-33
-  #grid(columns: (1fr, 1.1fr), column-gutter: 18pt,
+// Data: aicontroller-go/modelos/entrega/detalles.zip, evaluacion/ampliado-5000/ (model emb-v1-ampliado-5000, SHA-256 0e020603…;
+// dataset SHA-256 472bd63e…, 200 unseen CelebA identities × 10 photos, not in the repo because of the CelebA licence).
+// Run by the AI team with bench/exactitud-n against the real AIController (127.0.0.1) on 17 Dec 2026, 02:18 UTC; reported
+// by the AI team, not reproduced by Amir. The table and the solid lines are metricas_por_n.csv (tau = 0.1931, mean and sample
+// std over 30 repetitions; identical to the table in resumen.txt); the dashed lines are the tau = 0.40 rows of barrido_tau.csv.
+// Values were recomputed from repeticiones.csv and barrido_tau.csv (max difference 5e-7) and rounded half-up to 0.1.
+#let acc = (
+  // (n, IC, CONF, FR, FA, rank-1, balanced), each (mean, std) in % of probes
+  (2, (96.0, 7.2), (1.3, 4.3), (2.7, 5.8), (21.3, 4.2), (97.7, 5.7), (87.3, 4.0)),
+  (5, (94.7, 5.2), (3.3, 4.1), (2.0, 2.9), (43.9, 4.9), (95.7, 3.9), (75.4, 4.0)),
+  (10, (91.9, 4.2), (6.3, 4.0), (1.7, 1.6), (68.8, 4.4), (92.7, 3.9), (61.6, 3.1)),
+  (20, (89.1, 3.3), (10.2, 3.2), (0.7, 0.8), (89.4, 2.8), (89.2, 3.3), (49.8, 1.8)),
+  (50, (84.3, 2.3), (15.7, 2.2), (0.0, 0.1), (99.3, 0.6), (84.3, 2.3), (42.5, 1.1)),
+  (100, (79.3, 1.7), (20.7, 1.7), (0.0, 0.0), (100.0, 0.1), (79.3, 1.7), (39.7, 0.8)),
+  (150, (76.5, 1.6), (23.5, 1.6), (0.0, 0.0), (100.0, 0.0), (76.5, 1.6), (38.3, 0.8)),
+)
+// tau = 0.40, the official threshold (D-38), from barrido_tau.csv: (n, IC, FA) in %
+#let oficial = (
+  (2, 78.3, 1.9), (5, 79.2, 4.3), (10, 79.5, 9.1), (20, 78.4, 15.6), (50, 77.1, 33.1), (100, 74.8, 49.5), (150, 73.3, 60.4),
+)
+
+// One decimal always ("2.0", not "2").
+#let d1(x) = { let t = str(calc.round(x, digits: 1)); if t.contains(".") { t } else { t + ".0" } }
+
+// IC and FA against n (categorical axis). Solid: tau = 0.1931 with ±std bars; dashed: tau = 0.40.
+#let acc-chart(w: 10.6, h: 3.7) = {
+  let ic-c = series-colors.at(1)
+  let fa-c = series-colors.at(2)
+  cetz.canvas(length: 1cm, {
+    import cetz.draw: *
+    let x0 = 0.95
+    let X(i) = x0 + 0.3 + i * (w - x0 - 0.6) / 6
+    let Y(v) = v / 100 * h
+    for v in (0, 25, 50, 75, 100) {
+      line((x0, Y(v)), (w, Y(v)), stroke: 0.4pt + light)
+      content((x0 - 0.12, Y(v)), text(size: 8.5pt, fill: muted)[#v %], anchor: "east")
+    }
+    for (i, r) in acc.enumerate() {
+      content((X(i), -0.12), text(size: 9pt, fill: muted)[#r.at(0)], anchor: "north")
+    }
+    content((x0 + (w - x0) / 2, -0.68), text(size: 9pt, fill: muted)[n, people in the gallery], anchor: "north")
+    // tau = 0.40 (official): dashed, hollow markers
+    line(..oficial.enumerate().map(((i, r)) => (X(i), Y(r.at(1)))), stroke: (paint: ic-c, thickness: 1.1pt, dash: "dashed"))
+    line(..oficial.enumerate().map(((i, r)) => (X(i), Y(r.at(2)))), stroke: (paint: fa-c, thickness: 1.1pt, dash: "dashed"))
+    for (i, r) in oficial.enumerate() {
+      circle((X(i), Y(r.at(1))), radius: 0.075, fill: white, stroke: 0.9pt + ic-c)
+      circle((X(i), Y(r.at(2))), radius: 0.075, fill: white, stroke: 0.9pt + fa-c)
+    }
+    // tau = 0.1931 (from pairs): solid, with ±std
+    for (k, c) in ((1, ic-c), (4, fa-c)) {
+      line(..acc.enumerate().map(((i, r)) => (X(i), Y(r.at(k).at(0)))), stroke: 1.5pt + c)
+      for (i, r) in acc.enumerate() {
+        let (m, s) = r.at(k)
+        let lo = calc.max(m - s, 0)
+        let hi = calc.min(m + s, 100)
+        line((X(i), Y(lo)), (X(i), Y(hi)), stroke: 0.8pt + c)
+        line((X(i) - 0.07, Y(lo)), (X(i) + 0.07, Y(lo)), stroke: 0.8pt + c)
+        line((X(i) - 0.07, Y(hi)), (X(i) + 0.07, Y(hi)), stroke: 0.8pt + c)
+        circle((X(i), Y(m)), radius: 0.075, fill: c, stroke: none)
+      }
+    }
+  })
+}
+
+#slide[Accuracy versus n: a threshold taken from pairs lets strangers in][
+  #grid(columns: (1fr, 1.2fr), column-gutter: 16pt,
     [
-      #set text(size: 13pt)
-      - *Question (D-10):* n is the number of people in the gallery. Gallery of n people, one prototype each (normalised mean of 5 enrolment embeddings), cosine similarity, accepted if the best one is ≥ τ, otherwise "unknown".
-      - *Rates:* IC correct identification, CONF confusion, FR false rejection (IC + CONF + FR = 1), FA false acceptance, rank-1, balanced = (IC + (1 − FA)) / 2.
-      - *Method:* 30 repetitions, mean ± std, nested galleries, n from 2 to 150; a quarter of the identities act as unknown. τ comes from 3 000 + 3 000 verification pairs.
-      - *Data (D-33):* 200 CelebA identities × 10 photos through the detector's 64×64 crop.
-      - *Tool:* `bench/exactitud-n`, JDK only, talks to the real AIController and AIWorker; 40/40 tests. A smoke run on the real controller embedded 2 000 synthetic crops with 0 failures (numbers meaningless, not reported).
-      - *Caveat:* τ is calibrated on the photos it is measured on, so the figures will be slightly optimistic.
+      #set text(size: 11.5pt)
+      - *n* is the number of people in the gallery (D-10): one prototype each (mean of 5 enrolment embeddings), cosine similarity, accepted if the best one is ≥ τ, otherwise "unknown".
+      - *Run:* 30 repetitions, nested galleries; 50 of the 200 identities act as strangers (500 probes). τ = 0.1931 comes from 3 000 + 3 000 verification pairs.
+      - *Who and what:* run by the AI team with `bench/exactitud-n` on the real AIController (loopback), 17 Dec: *reported by the AI team, not reproduced by me.* Model `emb-v1-ampliado-5000`, the official one (D-38); data: 200 unseen CelebA identities × 10 photos (not in the repo: licence).
+      #v(0.1em)
+      #acc-chart()
+      #v(-0.1em)
+      #context {
+        let ic-c = series-colors.at(1)
+        let fa-c = series-colors.at(2)
+        let key(c, dash) = box(baseline: 15%, line(length: 0.75cm, stroke: (paint: c, thickness: 1.4pt, dash: dash)))
+        set text(size: 9pt, fill: muted)
+        [#key(ic-c, none) IC, τ = 0.1931 (mean ± std) #h(0.6em) #key(fa-c, none) FA, same \
+         #key(ic-c, "dashed") IC, τ = 0.40 (official, mean) #h(0.6em) #key(fa-c, "dashed") FA, same]
+      }
     ],
     [
-      #warn[Pending measurement][
-        #set text(size: 12.5pt)
-        Missing inputs: CelebA on disk, the `emb-*.cubs` datasets, a trained embeddings model. Once they exist the run takes about 30 minutes.
-      ]
-      #v(0.3em)
-      #set text(size: 11pt)
-      #table(columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
+      #set text(size: 10.5pt)
+      #table(columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr), inset: (x: 3pt, y: 3.4pt),
         align: (right, center, center, center, center, center, center),
         th([n], [IC], [CONF], [FR], [FA], [rank-1], [balanced]),
-        ..for n in (2, 5, 10, 20, 50, 100, 150) { ([#n], pending, pending, pending, pending, pending, pending) },
+        ..for r in acc { ([#r.at(0)], ..r.slice(1).map(c => [#d1(c.at(0)) ± #d1(c.at(1))])) },
       )
-      #v(0.3em)
-      #context {
-        let c = accent()
-        cetz.canvas(length: 1cm, {
-          import cetz.draw: *
-          // Empty axes: the planned figure (IC and FA against n, with ±std bars). No data is drawn.
-          rect((0, 0), (9.6, 2.9), stroke: (paint: muted, dash: "dashed", thickness: 0.7pt))
-          line((0.5, 0.35), (9.3, 0.35), stroke: 0.8pt + muted)
-          line((0.5, 0.35), (0.5, 2.7), stroke: 0.8pt + muted)
-          content((9.3, 0.12), text(size: 9pt, fill: muted)[n (2 … 150)], anchor: "east")
-          content((0.62, 2.62), text(size: 9pt, fill: muted)[rate 0 … 1], anchor: "west")
-          content((5, 1.55), text(size: 11pt, fill: rgb("#c0541a"), weight: "bold")[planned figure: IC and FA against n, ± std])
-        })
-      }
+      #v(-0.15em)
+      #text(size: 8.5pt, fill: muted)[% of probes, mean ± std, τ = 0.1931 (pairs). IC + CONF + FR = 100 %. Source: `aicontroller-go/modelos/entrega/detalles.zip`, `evaluacion/ampliado-5000/metricas_por_n.csv`.]
+      #v(0.1em)
+      #warn[τ from pairs is not usable on a gallery][
+        #set text(size: 11.5pt)
+        It compares photo with photo; a gallery gives each probe n chances. FA is *68.8 %* at n = 10 and *99.3 %* at n = 50. The official *τ = 0.40* gives IC 79.5 % and FA 9.1 % at n = 10, but FA still grows with n: 15.6 % at n = 20, 60.4 % at n = 150. Both thresholds were chosen on the data they are measured on, so the figures are somewhat optimistic. Nothing is measured on our cameras.
+      ]
     ],
   )
 ]
 
 // ---- 8. Status ------------------------------------------------------------------------------------
 #slide[What is verified and what remains][
-  // src: reports 01, 03, 04, 05 (14 Dec)
+  // src: `./compilar.sh test` (detector-rust), `./build.sh test` and `./build.sh integracion` (cliente-android), `./compilar.sh pruebas` (bench/exactitud-n), all run on 17 Dec 2026; MainServer tests 6/6 and 10/10 and the CUBW example: reports 01 and 05 (14 Dec)
   #grid(columns: (1fr, 1fr), column-gutter: 18pt,
-    callout(title: [Verified (run on 14 Dec)])[
+    callout(title: [Verified (14 and 17 Dec)])[
       #set text(size: 14.5pt)
-      - *Detector:* 7 golden cases at 0 px, C API, JNI under `-Xcheck:jni`; real MainServer tests 6/6 and 10/10 with the real library.
+      - *Detector:* 29 Rust tests, 7 golden cases at 0 px, C API, JNI under `-Xcheck:jni` (17 Dec); real MainServer tests 6/6 and 10/10 with the real library (14 Dec).
       - *Formats:* the CUBW v2 example is byte-identical in four test suites.
-      - *Android:* 46/46 unit tests; 10/12 (VR) and 11/12 (Tendermint) on a real 4-instance cluster, failover without loss; APK builds offline.
-      - *`exactitud-n`:* 40/40 tests and a smoke run on the real AIController.
+      - *Android:* 50/50 unit tests; 15/15 cases with each of the four algorithms on a real 4-instance cluster, failover without loss.
+      - *`exactitud-n`:* 59/59 tests; the AI team's curve: at n = 10 with τ = 0.40, 79.5 % identified and 9.1 % of strangers accepted.
     ],
     warn[Remains][
       #set text(size: 14.5pt)
-      - *Detector:* config does not yet give `libdetector` and the model to a cluster started by `arrancar.sh`; Windows `detector.dll` never built; score checked on our own camera video; 437 ms per frame against 3 fps per camera; which model is official.
+      - *Detector:* Windows `detector.dll` never built; score checked on our own camera video; 437 ms per frame against 3 fps per camera (one laptop, indicative); the default score 0.86 has no figure.
       - *Android:* a real phone with real `DETECTION` entries; enrolment end to end; Windows build; the APK in the zip.
-      - *Accuracy versus n:* CelebA, `emb-*.cubs` and the trained embeddings model, then the run and the plot.
+      - *Accuracy versus n:* the curve is the AI team's run, not reproduced here; both thresholds were chosen on the data they are measured on, and nothing is measured on our cameras.
     ],
   )
   #end-part(2)
