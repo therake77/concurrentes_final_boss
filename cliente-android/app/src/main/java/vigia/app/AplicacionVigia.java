@@ -14,13 +14,16 @@ import vigia.nucleo.SesionVigilante;
 
 /**
  * Lo que vive tanto como el proceso: direcciones guardadas, claves de idempotencia, la sesión del vigilante, las
- * descargas de frames y las tareas de registros y alta. Así nada se pierde al cambiar de pestaña o si Android recrea la
- * actividad.
+ * descargas de frames, las tareas de registros y alta, y la cámara IP. Así nada se pierde al cambiar de pestaña o si
+ * Android recrea la actividad.
  *
  * <p><b>Hilos de la app.</b> El de la interfaz solo dibuja y lee copias del estado 4 veces por segundo; nunca toca la
  * red. Los demás: {@code vigia-sesion} y {@code vigia-reloj} (sesión del vigilante), {@code frames-0/1} (descargas),
- * {@code miniaturas} y {@code ampliado} (decodificar y recortar), {@code registros} ({@code SUBMIT}) y {@code alta}
- * (preparar fotos y {@code ENROLL}). Cada clase documenta qué protege su candado.
+ * {@code miniaturas} y {@code ampliado} (decodificar y recortar), {@code registros} ({@code SUBMIT}), {@code alta}
+ * (preparar fotos y {@code ENROLL}) y, mientras el celular sirve su cámara ({@link TareaCamara}),
+ * {@code camara-captura} (Camera2: abrir, recibir, girar y comprimir cada frame), {@code camara-http} (acepta
+ * conexiones) y un {@code camara-cliente-<n>} por cada conexión a {@code /video} o {@code /shot.jpg}. Cada clase
+ * documenta qué protege su candado.
  *
  * <p>Los campos de esta clase solo se tocan desde el hilo de la interfaz.
  */
@@ -33,6 +36,7 @@ public final class AplicacionVigia extends Application {
     Miniaturas miniaturas;
     TareaRegistros registros;
     TareaAlta alta;
+    TareaCamara camara;
 
     private SharedPreferences preferencias;
     private SesionVigilante sesion;
@@ -57,6 +61,7 @@ public final class AplicacionVigia extends Application {
         miniaturas = new Miniaturas(new Handler(Looper.getMainLooper()));
         registros = new TareaRegistros(this);
         alta = new TareaAlta(this);
+        camara = new TareaCamara(this, preferencias);
         abrirCargador();
     }
 

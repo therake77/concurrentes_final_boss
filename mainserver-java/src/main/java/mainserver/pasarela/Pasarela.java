@@ -29,6 +29,13 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Pasarela web (docs/pasarela-web.md): sirve la aplicación web y hace de túnel de tramas entre el navegador (SSE
  * de bajada, POST de subida) y los puertos de clientes y archivos de los nodos. HTTP/1.1 escrito a mano sobre
  * {@link ServerSocket}, un hilo por conexión, una petición por conexión.
+ *
+ * <p>Además sirve el video en vivo de las cámaras del catálogo ({@code GET /api/camara/<id>} y
+ * {@code GET /api/camara/<id>/foto}, ver {@link VideoCamaras}): una sola conexión por cámara repartida a todos los
+ * navegadores. Claves opcionales {@code web.video.fps} (5) y {@code web.video.maxEspectadores} (16, por cámara).
+ *
+ * <p><b>Hilos:</b> {@code pasarela-aceptar}, {@code http-<puerto>} por conexión, {@code pasarela-reloj} (plazos de
+ * escritura de los túneles), los de cada {@link Tunel} y los de {@link VideoCamaras}.
  */
 public final class Pasarela implements AutoCloseable {
     private static final int PLAZO_LECTURA_MS = 30_000;
@@ -41,6 +48,7 @@ public final class Pasarela implements AutoCloseable {
     private final int heartbeatMs;
     private final int maxBody;
     private final int maxTuneles;
+    private final VideoCamaras video;
     private final ConcurrentHashMap<String, Tunel> tuneles = new ConcurrentHashMap<>();
     private final AtomicInteger abiertos = new AtomicInteger();
     private final SecureRandom azar = new SecureRandom();
@@ -53,6 +61,15 @@ public final class Pasarela implements AutoCloseable {
 
     /** Enlaza el puerto (0 = uno libre) pero no acepta conexiones hasta {@link #iniciar()}. */
     public Pasarela(ClusterConfig config, int puerto, Path carpetaEstatica, String bind) throws IOException {
+        this(config, puerto, carpetaEstatica, bind, null, null);
+    }
+
+    /**
+     * Con un catálogo y plazos de video propios (las pruebas usan uno falso y plazos cortos); {@code null} toma el
+     * catálogo de los nodos ({@link CatalogoNodos}) y {@link VideoCamaras.Plazos#porOmision()}.
+     */
+    Pasarela(ClusterConfig config, int puerto, Path carpetaEstatica, String bind, FuenteCatalogo catalogo,
+             VideoCamaras.Plazos plazosVideo) throws IOException {
         this.config = config;
         this.heartbeatMs = config.getInt("web.heartbeat", 15000);
         this.maxBody = config.getInt("web.maxBody", 2097152);
@@ -60,12 +77,18 @@ public final class Pasarela implements AutoCloseable {
         if (heartbeatMs < 1) throw new IOException("web.heartbeat debe ser positivo");
         if (maxBody < 0) throw new IOException("web.maxBody no puede ser negativo");
         if (maxTuneles < 1) throw new IOException("web.maxTunnels debe ser positivo");
+        int fps = config.getInt("web.video.fps", 5);
+        int maxEspectadores = config.getInt("web.video.maxEspectadores", 16);
+        if (fps < 1 || fps > 60) throw new IOException("web.video.fps debe estar entre 1 y 60");
+        if (maxEspectadores < 1) throw new IOException("web.video.maxEspectadores debe ser positivo");
         this.raiz = carpetaEstatica.toAbsolutePath().normalize();
         if (!Files.isDirectory(raiz)) throw new IOException("--static no es una carpeta: " + carpetaEstatica);
         reloj.setRemoveOnCancelPolicy(true);
         this.servidor = new ServerSocket();
         servidor.setReuseAddress(true);
         servidor.bind(new InetSocketAddress(InetAddress.getByName(bind), puerto), 128);
+        this.video = new VideoCamaras(catalogo != null ? catalogo : new CatalogoNodos(config),
+                plazosVideo != null ? plazosVideo : VideoCamaras.Plazos.porOmision(), fps, maxEspectadores);
     }
 
     public int puerto() {
@@ -73,6 +96,7 @@ public final class Pasarela implements AutoCloseable {
     }
 
     public void iniciar() {
+        video.iniciar();
         Thread t = new Thread(this::aceptar, "pasarela-aceptar");
         t.setDaemon(false);
         t.start();
@@ -87,6 +111,7 @@ public final class Pasarela implements AutoCloseable {
             // ya cerrado
         }
         for (Tunel t : new ArrayList<>(tuneles.values())) t.cerrar(null);
+        video.close();
         reloj.shutdownNow();
     }
 
@@ -190,6 +215,8 @@ public final class Pasarela implements AutoCloseable {
             if (m.equals("POST")) enviar(req, id, in, out);
             else if (m.equals("DELETE")) cerrarTunel(id, out);
             else throw new HttpError(405, "método no permitido");
+        } else if (ruta.startsWith(VideoCamaras.PREFIJO)) {
+            video.atender(req, s, out);
         } else {
             soloMetodo(req, "GET");
             estatico(ruta, out);

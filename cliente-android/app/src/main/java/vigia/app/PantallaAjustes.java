@@ -42,7 +42,7 @@ final class PantallaAjustes extends ScrollView implements Pantalla {
 
         Button guardar = Tema.botonVerde(c, "Guardar y reconectar");
         col.addView(guardar, Tema.ancho(c, 12));
-        Button recargar = Tema.botonClaro(c, "Recargar la tabla del vigilante");
+        Button recargar = Tema.botonClaro(c, "Recargar la tabla de detecciones");
         col.addView(recargar, Tema.ancho(c, 8));
 
         TextView identidad = Tema.texto(c, "Id de este cliente: " + app.claves.idCliente + "\nOrigen de sus entradas: "

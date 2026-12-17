@@ -50,7 +50,7 @@ final class PantallaAlta extends ScrollView implements Pantalla {
         int m = Tema.dp(c, 16);
         col.setPadding(m, m, m, m);
 
-        col.addView(Tema.titulo(c, "Alta de persona"));
+        col.addView(Tema.titulo(c, "Nueva persona"));
         nombre = Tema.campo(c, "Nombre de la persona",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         col.addView(nombre, Tema.ancho(c, 4));
@@ -73,7 +73,7 @@ final class PantallaAlta extends ScrollView implements Pantalla {
         rafaga = Tema.botonClaro(c, "10 fotos de una cámara del sistema");
         col.addView(rafaga, Tema.ancho(c, 8));
 
-        alta = Tema.botonVerde(c, "Dar de alta");
+        alta = Tema.botonVerde(c, "Agregar persona");
         col.addView(alta, Tema.ancho(c, 12));
         estado = Tema.texto(c, "", 14, Tema.TEXTO, false);
         col.addView(estado, Tema.ancho(c, 12));
@@ -125,7 +125,7 @@ final class PantallaAlta extends ScrollView implements Pantalla {
         botones();
         String error = t.tomarError();
         if (error != null) {
-            new AlertDialog.Builder(getContext()).setTitle("No se registró la persona").setMessage(error)
+            new AlertDialog.Builder(getContext()).setTitle("No se agregó la persona").setMessage(error)
                     .setPositiveButton("Entendido", null).show();
         }
     }
@@ -150,8 +150,8 @@ final class PantallaAlta extends ScrollView implements Pantalla {
         java.util.Map<Integer, String> urls = app.modelo.urlsCamaras();
         java.util.Map<Integer, String> nombres = app.modelo.camaras();
         if (urls.isEmpty()) {
-            new AlertDialog.Builder(c).setMessage("No hay cámaras registradas. Ábrelo después de conectar el "
-                    + "vigilante, o registra una cámara.").setPositiveButton("Entendido", null).show();
+            new AlertDialog.Builder(c).setMessage("Todavía no hay cámaras. Ábrelo después de conectarte en "
+                    + "Detecciones, o agrega una cámara.").setPositiveButton("Entendido", null).show();
             return;
         }
         Integer[] ids = urls.keySet().toArray(new Integer[0]);

@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vigilante</title>
+  <title>Vigía · Detecciones</title>
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
   <header class="barra">
-    <h1>Vigilante</h1>
+    <h1>Detecciones</h1>
     <div class="estado" role="status" aria-live="polite">
       <span id="punto" class="punto espera" aria-hidden="true"></span>
       <span id="estado-texto">Conectando…</span>
     </div>
-    <button id="abrir-admin" type="button" title="Registrar cámaras y activar modelos">Administración</button>
+    <button id="abrir-admin" type="button" title="Agregar cámaras y activar modelos">Administración</button>
     <button id="recargar" type="button" title="Vuelve a cargar el catálogo y el historial reciente">Recargar</button>
   </header>
 
@@ -55,7 +55,7 @@
         <ul id="personas" class="lista"></ul>
       </section>
       <section>
-        <h2>Registros manuales</h2>
+        <h2>Ocurrencias</h2>
         <ul id="manuales" class="lista manuales"></ul>
       </section>
     </aside>
@@ -84,7 +84,7 @@
           <label>Nombre <input id="nombre-camara" type="text" maxlength="60" placeholder="Puerta" required></label>
           <label class="ancho">URL <input id="url-camara" type="text" maxlength="200"
               placeholder="http://192.168.50.21:8081/video" required></label>
-          <button type="submit" class="primario">Registrar cámara</button>
+          <button type="submit" class="primario">Agregar cámara</button>
         </form>
         <p class="tenue">La URL es la que imprime el programa de la cámara al arrancar (MJPEG en /video o JPEG en
           /shot.jpg). La instancia a la que le toca la cámara se conecta a ella.</p>

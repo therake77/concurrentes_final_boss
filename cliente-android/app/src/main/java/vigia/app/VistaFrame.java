@@ -6,11 +6,16 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.util.TypedValue;
 import android.view.View;
 import vigia.nucleo.Entradas;
 import vigia.nucleo.Fila;
 
-/** El frame completo con la caja del rostro marcada. Un toque alterna entre verlo entero y acercarse a la cara. */
+/**
+ * El frame completo con la caja del rostro marcada en {@link Tema#NEON} (y su nombre encima) y las otras caras en blanco
+ * translúcido. Un toque alterna entre verlo entero y acercarse a la cara.
+ */
 @SuppressLint("ViewConstructor")
 final class VistaFrame extends View {
     private static final float ACERCAMIENTO = 2.5f;
@@ -28,16 +33,20 @@ final class VistaFrame extends View {
         super(c);
         this.fila = fila;
         marca.setStyle(Paint.Style.STROKE);
-        marca.setStrokeWidth(Tema.dp(c, 3));
-        marca.setColor(0xFF39FF14);
+        marca.setStrokeWidth(Tema.dp(c, 2));
+        marca.setColor(Tema.NEON);
         otras.setStyle(Paint.Style.STROKE);
         otras.setStrokeWidth(Tema.dp(c, 1));
-        otras.setColor(0x99FFFFFF);
-        letra.setTextSize(Tema.dp(c, 16));
-        letra.setColor(0xFF000000);
-        fondoLetra.setColor(0xFF39FF14);
-        setBackgroundColor(0xFF000000);
-        setContentDescription("Frame con el rostro de " + fila.nombre() + " marcado");
+        otras.setColor(0xB3FFFFFF);
+        // Etiqueta-sm en negrita, como la etiqueta del nombre en el diseño.
+        letra.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Tema.Estilo.ETIQUETA_SM.sp,
+                c.getResources().getDisplayMetrics()));
+        letra.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        letra.setColor(Tema.NEGRO_CAMARA);
+        fondoLetra.setColor(Tema.NEON);
+        setBackgroundColor(Tema.NEGRO_CAMARA);
+        setContentDescription(fila.persona == null ? "Frame con el rostro desconocido marcado"
+                : "Frame con el rostro de " + fila.persona + " marcado");
         setOnClickListener(v -> {
             cerca = !cerca;
             invalidate();
@@ -66,11 +75,13 @@ final class VistaFrame extends View {
         }
         RectF r = rect(c, x, y, escala);
         lienzo.drawRect(r, marca);
-        String nombre = fila.nombre();
-        float alto = letra.getTextSize() * 1.3f;
+        String nombre = PantallaVigilante.nombreVisible(fila);
+        float alto = letra.getTextSize() * 1.4f;
         float arriba = r.top - alto >= 0 ? r.top - alto : r.bottom;
-        lienzo.drawRect(r.left, arriba, r.left + letra.measureText(nombre) + alto / 2, arriba + alto, fondoLetra);
-        lienzo.drawText(nombre, r.left + alto / 4, arriba + letra.getTextSize(), letra);
+        float lado = Tema.dp(getContext(), Tema.ESP_XS);
+        lienzo.drawRect(r.left, arriba, r.left + letra.measureText(nombre) + 2 * lado, arriba + alto, fondoLetra);
+        Paint.FontMetrics m = letra.getFontMetrics();
+        lienzo.drawText(nombre, r.left + lado, arriba + (alto - m.ascent - m.descent) / 2, letra);
     }
 
     private float centrar(float vista, float dibujo, float foco) {

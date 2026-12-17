@@ -146,7 +146,7 @@ final class TareaRegistros {
     synchronized String resumen() {
         if (total == 0) return "";
         double s = ((ocupada ? System.nanoTime() : fin) - inicio) / 1e9;
-        String r = String.format(Locale.getDefault(), "%d de %d confirmados · %d rechazados · %.1f s", confirmados, total,
+        String r = String.format(Locale.getDefault(), "%d de %d confirmadas · %d rechazadas · %.1f s", confirmados, total,
                 rechazados, s);
         if (confirmados > 1 && s > 0) r += String.format(Locale.getDefault(), " · %.0f por segundo", confirmados / s);
         if (!ocupada && pendientes() > 0) r += "\nQuedaron " + pendientes() + " sin confirmar.";

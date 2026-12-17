@@ -16,6 +16,10 @@ public final class TodasLasPruebas {
         PruebasSesion.correr();
         System.out.println("== registros y alta");
         PruebasEscritura.correr();
+        System.out.println("== cámara del celular");
+        PruebasCamara.correr();
+        System.out.println("== imagen de la cámara (NV21)");
+        PruebasNv21.correr();
         System.out.println(T.fallos == 0 ? "OK: " + T.casos + " casos" : "FALLAN " + T.fallos + " de " + T.casos);
         System.exit(T.fallos == 0 ? 0 : 1);
     }

@@ -88,7 +88,7 @@ export class PanelAdmin {
       li.append(texto, quitar);
       lista.appendChild(li);
     }
-    if (camaras.length === 0) lista.appendChild(el('li', 'tenue', m.iniciado ? 'Ninguna cámara registrada.' : 'Esperando el catálogo…'));
+    if (camaras.length === 0) lista.appendChild(el('li', 'tenue', m.iniciado ? 'Todavía no hay cámaras.' : 'Esperando el catálogo…'));
     this.$('versiones-admin').textContent = m.iniciado
       ? `Vigentes: detector v${m.versionDetector} · embeddings v${m.versionEmbeddings}`
       : 'Esperando el catálogo…';
@@ -134,13 +134,13 @@ export class PanelAdmin {
       this._informar(problema, 'error');
       return;
     }
-    await this._accion(`Registrando la cámara ${id}…`, async () => {
+    await this._accion(`Agregando la cámara ${id}…`, async () => {
       const indice = await this.admin.agregarCamara(id, nombre, url);
       this.$('numero-camara').value = '';
       this.$('nombre-camara').value = '';
       this.$('url-camara').value = '';
       this._sugerirNumero();
-      return `Cámara ${id} (${nombre}) registrada en la entrada #${indice}. La instancia que le toca empieza a leerla.`;
+      return `Cámara ${id} (${nombre}) agregada en la entrada #${indice}. La instancia que le toca empieza a leerla.`;
     });
   }
 
