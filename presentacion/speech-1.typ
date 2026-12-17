@@ -1,4 +1,4 @@
-// Speaker script, part 1 (Ángel Aarón Flores Alberca): System, architecture and cameras. Exports `slides`: array of
+// Speaker script, part 1 (Jarem Alexssander Villalobos Palomino): System, architecture and cameras. Exports `slides`: array of
 // (label, title, speech), label "0" = part cover, "1".. = slides of part-1.typ in order, same titles. Also exports
 // `opening` (read over the title slide and the agenda).
 // Every number spoken here is on a slide of part-1.typ or of presentation.typ (checked with a script, see
@@ -32,6 +32,6 @@
 
 #let opening = [
   *Opening (title slide and agenda), given by the first presenter.* \
-  *Title slide.* "Hello, everyone. We are the CC4P1 team: Aarón, Amir, Jarem and Estalin. We built a distributed face-recognition system. IP cameras watch a place, neural networks that we wrote from scratch recognise the faces, and a replicated log with four consensus algorithms keeps one ordered record of who was seen, by which camera and when, even if a machine fails." \
-  *Agenda.* "We present in four parts. In part one, I explain the system, the architecture and the cameras. In part two, Amir presents the detector, the Android client and accuracy. In part three, Jarem presents consensus. And in part four, Estalin presents the AI subsystem, the benchmarks and our conclusions. In every part, we say plainly what has run and what is still to be measured."
+  *Title slide.* "Hello, everyone. We are the CC4P1 team: Jarem, Amir, Aarón and Estalin. We built a distributed face-recognition system. IP cameras watch a place, neural networks that we wrote from scratch recognise the faces, and a replicated log with four consensus algorithms keeps one ordered record of who was seen, by which camera and when, even if a machine fails." \
+  *Agenda.* "We present in four parts. In part one, I explain the system, the architecture and the cameras. In part two, Amir presents the detector, the Android client and accuracy. In part three, Aarón presents consensus. And in part four, Estalin presents the AI subsystem, the benchmarks and our conclusions. In every part, we say plainly what has run and what is still to be measured."
 ]

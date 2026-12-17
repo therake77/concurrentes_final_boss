@@ -1,17 +1,20 @@
 # Qué falta en la presentación
 
 Estado tras incorporar las mediciones del 17 dic (`bench/resultados/2026-12-17-wifi/` y `aicontroller-go/modelos/entrega/`).
-El mazo tiene 37 páginas y el guion 8. Para entregar: `./compilar.sh final`, que se niega mientras quede una casilla
+El mazo tiene 33 páginas y el guion 7. Para entregar: `./compilar.sh final`, que se niega mientras quede una casilla
 amarilla `FILL` o la palabra `pending`, y si pasa copia el PDF a `../entrega/presentacion.pdf`.
 
 ## Ya incorporado (con su fuente)
+
+El 17 dic la Parte III quedó en sus 5 primeras láminas (el log y los cuatro algoritmos): se quitaron la comparación, la
+verificación, el benchmark de consenso (D-20) y el cliente web. Los datos del benchmark siguen en
+`bench/resultados/2026-12-17-wifi/consenso/`. Expositores: Parte I Jarem, Parte III Aarón.
 
 | Lámina | Qué | Fuente |
 | --- | --- | --- |
 | I-6 | barrido de cámaras c = 3, 6, 12, 24 (con y sin filtro) | `camaras/resumen.csv`, `latencias-*.csv` |
 | II-6 | clúster real, 15 de 15 casos con cada algoritmo | `./build.sh integracion` del 17 dic |
 | II-7 | exactitud contra n (ampliado-5000), tabla y gráfica | `detalles.zip`, `evaluacion/ampliado-5000/metricas_por_n.csv` |
-| III-8 | consenso: 1k, 10k, 100k, 1M, silencio al matar al líder, líneas de código | `consenso/resultados.csv`, `lineas-codigo.csv` |
 | IV-5 | inferencia con 1, 2 y 3 workers; entrenamiento secuencial frente a distribuido en una PC | `inferencia/inferencia.csv`, `RESUMEN.md`, `cpu-tiempos/` |
 
 La exactitud la midió el equipo de IA con `bench/exactitud-n` y **no está reproducida** por quien la presenta: el dataset de
@@ -45,4 +48,4 @@ validación (`emb-validacion.cubs`) no está en el repo por la licencia de Celeb
 
 1. Quitar el último `FILL` y el último `pending` (o dejar escrito que no se midió, sin casilla).
 2. `./compilar.sh final`.
-3. Ensayar con el guion (`pdf/guion.pdf`): 8 páginas, unos 5 minutos por parte.
+3. Ensayar con el guion (`pdf/guion.pdf`): 7 páginas, unos 5 minutos por parte.

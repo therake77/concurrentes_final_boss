@@ -1,14 +1,10 @@
-// Part III — Consensus (presenter: Jarem Alexssander Villalobos Palomino).
+// Part III — Consensus (presenter: Ángel Aarón Flores Alberca).
 // Sources are noted next to each figure: repo paths are relative to the `concurrentes_final_boss` checkout on main
 // (57eeac1); "report NN" = final-externo/analisis-14dic/NN-*.md; "run 14 Dec" = executed while preparing this deck
 // (summarised in notas-3.md). Pending measurements and open points: notas-3.md.
 #import "theme.typ": *
 
 // ---- local helpers (not in theme.typ) ------------------------------------------------------------
-#let pend = text(fill: rgb("#c0541a"), style: "italic")[pending]
-// Table header cell in the colour of an algorithm (VR, Tendermint, Narwhal, HotStuff are always in this order).
-#let h(i, name) = text(fill: series-colors.at(i))[#name]
-
 // Monospace label for diagrams (the theme's inline `raw` rule shrinks text too much inside cetz).
 #let rr(s, size: 11pt) = text(font: "DejaVu Sans Mono", size: size, s)
 
@@ -21,9 +17,7 @@
 
 #part-cover(3, presenter: presenters.at(2), topics: (
   [The replicated log and the `ConsensusEngine` interface],
-  [VR, Tendermint, Narwhal and HotStuff: mechanism and faults covered],
-  [How the four were verified, and the consensus benchmark (D-20)],
-  [The web watcher client (D-30)],
+  [VR, Tendermint, Narwhal and HotStuff: how each one agrees and which faults it covers],
 ))
 
 // ---- 1. The log and the interface ----------------------------------------------------------------
@@ -32,13 +26,12 @@
   //      mainserver-java/.../consensus/ConsensusEngine.java, node/Main.java (--algorithm), node/Applier.java
   #grid(columns: (1.12fr, 1fr), column-gutter: 16pt,
     [
-      - *Only the order of the log is agreed* (D-3). Frames, CNN work, images and weights are not.
-      - Nine entry types: `DETECTION`, `MANUAL_ENTRY`, `PERSON_ADD`, `MODEL_ACTIVE`, `CAMERA_ADD`/`REMOVE`, `INSTANCE_DOWN`/`UP`, `TRAIN_REQUEST`.
-      - Envelope: type, `origin`, `seq`, body. `origin + seq` is the idempotency key: a repeat answers `DUPLICADO` and changes nothing.
-      - The state machine is *deterministic*: same entries, same order, same state. Even camera ownership (`INSTANCE_DOWN`/`UP`, D-12) is read from the log.
-      - `hashHistorial`: $h_i = "SHA-256"(h_(i-1) bar.v.double i bar.v.double e_i)$. Same index and same hash means the same history.
+      - *Only the order of the log is agreed* (D-3): not frames, images or weights.
+      - Each entry carries `origin + seq`: a repeat changes nothing.
+      - *Deterministic* state machine: same entries in the same order give the same state, camera ownership included (D-12).
+      - A hash chain over the log: same index and same hash, same history.
       #v(0.2em)
-      #note[Threads: one event-loop thread per engine (no locks), one WAL writer, one applier. Raft is not implemented: removed at the professor's request (D-5).]
+      #note[One thread per engine, one WAL writer, one applier. Raft was removed at the professor's request (D-5).]
     ],
     align(center + horizon, context {
       let c = accent()
@@ -72,11 +65,10 @@
   //      Dog docs vr.md §0, §1; diff of VrEngine.java against pc4-cocurrentes (run 14 Dec)
   #grid(columns: (1.15fr, 1fr), column-gutter: 16pt,
     [
-      - `primary(v) = ids[v mod n]`; quorum *3 of 4* (majority).
-      - Normal path: `PREPARE` carries a batch; backups answer `PREPARE_OK` ("I have everything up to `op`"); the primary plus 2 acks commit. `COMMIT` every 100 ms keeps backups informed.
-      - Primary silent for *1500 ms* (fixed, no randomness): `START_VIEW_CHANGE` → `DO_VIEW_CHANGE` to the next primary → `START_VIEW`. It fetches the best log with `GET_STATE`.
-      - Covers one crashed node of 4, restart from the WAL, lost frames. *Not* Byzantine.
-      - Reused from Dog Messenger. One change here: `REENVIO` lets a backup hand its own entries (`DETECTION`, `INSTANCE_DOWN`) to the primary.
+      - Fixed primary per view: `primary(v) = ids[v mod n]`; quorum *3 of 4*.
+      - `PREPARE` carries a batch; the primary plus 2 `PREPARE_OK` commit it. `COMMIT` every 100 ms is the heartbeat.
+      - Primary silent for *1500 ms*: view change to the next primary, which takes the most complete log.
+      - Covers one crash of 4 and restart from the WAL. *Not* Byzantine. Reused from Dog Messenger.
     ],
     [
       #align(center, sequence(
@@ -106,14 +98,13 @@
   //      diff against pc4-cocurrentes (run 14 Dec)
   #grid(columns: (1.1fr, 1fr), column-gutter: 16pt,
     [
-      - No fixed leader: `proposer(h, r) = ids[(h + r) mod n]`. Each height decides a *block*: propose → prevote → precommit.
-      - Quorum $q = 3$; weak threshold $d = 2$ (at least 1 honest).
-      - Any node accepts `SUBMIT` and shares it with `TX`; no `REDIRECT`.
-      - Proposer silent for 1000 ms (+500 per round): prevote `nil`, next round, next proposer. A dead node costs one timeout every 4th height.
+      - Rotating proposer: `proposer(h, r) = ids[(h + r) mod n]`. Each height decides one *block*: propose → prevote → precommit.
+      - Quorum of 3; any node accepts `SUBMIT`.
+      - Proposer silent for 1000 ms: prevote `nil`, next round, next proposer.
       - Votes and locks reach the WAL *before* they are sent.
       #v(0.1em)
       #warn([No signatures])[
-        One lying node cannot split the log (quorums of 3 share an honest node); liveness against selective votes is not guaranteed. No Byzantine test here (D-22).
+        We claim safety only, and there is no Byzantine test (D-22).
       ]
     ],
     align(center + horizon, context {
@@ -148,7 +139,7 @@
       v(0.5em)
       block(width: 100%, align(left, callout[
         3 matching precommits: append the block, apply it, next height. \
-        *27 frames per block* (n = 4), plus 3 `TX` per entry.
+        *27 frames per block* (n = 4).
       ]))
     }),
   )
@@ -160,12 +151,10 @@
   //      mainserver-java/.../narwhal/NarwhalEngine.java (defaults)
   #grid(columns: (1.05fr, 1.15fr), column-gutter: 14pt,
     [
-      - *Disseminate*: each round every node publishes a vertex: its entries plus references to at least 3 vertices of the previous round.
-      - *Order*: a local rule over the DAG (Bullshark); no extra messages.
-      - Every 2nd round has a rotating *anchor*. Two of the next round's vertices referencing it ($f + 1$) confirm it, and its history is delivered by (round, author).
-      - No random coin, signatures or certificates: WAL plus `FETCH` keep vertices available.
-      - Dead anchor author: wait 1000 ms, skip it; the next anchor orders its history.
-      - One crash of 4. *Not* Byzantine (D-22).
+      - Each round every node publishes a *vertex*: its entries plus references to at least 3 vertices of the previous round.
+      - Ordering is a local rule over the DAG (Bullshark): no extra messages.
+      - Every 2nd round has a rotating *anchor*: 2 votes in the next round confirm it and deliver its history.
+      - Dead anchor author: skipped after 1000 ms. One crash of 4, *not* Byzantine (D-22).
     ],
     [
       #align(center + horizon, context {
@@ -233,10 +222,10 @@
   //      (q, d, timeouts); docs/diagramas/protocolo-hotstuff.svg
   #grid(columns: (1.15fr, 1fr), column-gutter: 16pt,
     [
-      - *Basic* HotStuff (not pipelined): one block per view, three vote phases. A *quorum certificate* (QC) is the list of $q = 3$ voters.
+      - *Basic* HotStuff (not pipelined): one block per view, three vote phases. A *quorum certificate* (QC) is 3 votes.
       - `leader(v) = ids[v mod n]`: rotates after every decision and every timeout.
-      - `safeNode`: vote only if the block extends the lock or its QC is newer. QCs reach the WAL before the vote.
-      - Leader silent for 1000 ms (+500 per expiry): view #box[$v+1$], everyone sends `NEW_VIEW` with its highest `prepareQC`; the new leader extends it.
+      - Vote only if the block extends the lock; QCs reach the WAL before the vote.
+      - Leader silent for 1000 ms: `NEW_VIEW` to the next leader.
       - *24 frames per block* (n = 4), 4 round trips (Tendermint: 2).
       #v(0.1em)
       #warn([Crash faults only])[
@@ -261,141 +250,4 @@
       spacing: 5.7, step: 0.76,
     )),
   )
-]
-
-// ---- 6. Comparison --------------------------------------------------------------------------------
-#slide[Same log, different costs: the four side by side][
-  // src: docs/narwhal.md §14, docs/hotstuff.md §12, docs/diagramas/protocolo-{vr,tendermint}.svg (frame counts, n = 4);
-  //      engine defaults in mainserver-java/.../{vr,tendermint,narwhal,hotstuff}/*Engine.java; docs/decisiones.md D-5, D-22;
-  //      origin from the diff against pc4-cocurrentes (run 14 Dec)
-  #set text(size: 13.5pt)
-  #table(columns: (auto, 1fr, 1fr, 1fr, 1fr),
-    th([], h(0, [VR]), h(1, [Tendermint]), h(2, [Narwhal]), h(3, [HotStuff])),
-    [*Family* (D-5)], [CFT], [BFT], [DAG, Bullshark order], [extra, basic HotStuff],
-    [*Who orders*], [fixed primary per view: `ids[v mod 4]`], [proposer rotates: `ids[(h + r) mod 4]`],
-      [all publish; anchor rotates every 2 rounds], [leader rotates per view: `ids[v mod 4]`],
-    [*Frames, n = 4*], [6 per batch], [27 per block + 3 `TX`], [12 per round; 3 per ordered vertex], [24 per block + 3 `TX`],
-    [*Message steps*], [1 round trip], [propose + 2 all-to-all votes], [2 to 4 rounds], [4 round trips],
-    [*Leader dies*], [view change after 1500 ms, fixed], [next round after 1000 ms (+500 per round)],
-      [wait 1000 ms for the dead anchor, then next anchor], [next view after 1000 ms (+500 per expiry)],
-    [*Faults covered here*], [1 crash of 4], [built for 1 Byzantine, unsigned; not tested here], [1 crash of 4 (D-22)], [1 crash of 4 (D-22)],
-    [*Origin*], [Dog Messenger + `REENVIO`], [Dog Messenger, unchanged], [new, written for this project], [new, written for this project],
-    [*Own tests*], [wire and WAL vectors (2)], [wire and WAL vectors (3)], [14, incl. in-memory cluster], [7, incl. safety and view change],
-  )
-  #v(0.1em)
-  #note[Frame counts are the specified counts, not measurements (the measured frames per commit are on slide 8); the unit differs (a VR batch, a block, a Narwhal round). Timeouts are the engine defaults.]
-]
-
-// ---- 7. Verification ------------------------------------------------------------------------------
-#slide[Four layers of verification, from bytes to processes][
-  // src: mainserver-java/src/test/java/mainserver/nodo/{NucleoTests,VrTests,TendermintTests,NarwhalTests,HotStuffTests,ClusterSmoke}.java;
-  //      docs/maquina-estados.md §7; run 17 Dec (commit 64001a1, same counts as 14 Dec): AllTests 9/9, NodoTests 38/38,
-  //      ClusterSmoke vr|tendermint|narwhal|hotstuff all "OK"; Dog deck part III (113-scenario tester)
-  #grid(columns: (2.1fr, 1fr), column-gutter: 14pt,
-    [
-      #set text(size: 13.5pt)
-      #table(columns: (auto, 1fr),
-        th([Layer], [What it checks]),
-        [*1 Spec vectors*], [Hex frames, WAL records, blocks, vertices and QCs copied from the docs into the unit tests (`VrTests`, `TendermintTests`, `NarwhalTests`, `HotStuffTests`).],
-        [*2 State-machine kit*], [26 entries from `maquina-estados.md` §7: result codes, final `hashHistorial` `e5dd8bbb…`, `hashEstado` `7f63cecf…`; two machines fed the same entries agree.],
-        [*3 Behaviour*], [Narwhal, 14 tests: 200 random arrival orders give one sequence; 4 in-memory engines agree; WAL restart; killed anchor author rejoins. HotStuff, 7: a locked node rejects a conflicting block; view change extends `highQC`; restart keeps the lock.],
-        [*4 Real processes*], [`ClusterSmoke`: 4 `MainServer` processes, entries, `CAMERA_ADD`, a blob; kill the `rol 2` node, keep proposing, restart; the 4 end with the same `hashHistorial`.],
-      )
-    ],
-    [
-      #stat([38 / 38], [node tests pass (common suite 9 / 9)])
-      #v(0.3em)
-      #stat([4 / 4], [algorithms pass `ClusterSmoke`])
-      #v(0.3em)
-      #stat([26], [entries in the state-machine kit])
-    ],
-  )
-  #v(0.2em)
-  #note[VR and Tendermint are Dog Messenger's engines (tested here with wire and WAL vectors, plus layer 4); Dog's 113-scenario tester covered them there. Not verified: Windows; an independent recomputation of the kit's `hashEstado` (not done yet, `maquina-estados.md` §7 asks for it). Runs: 17 Dec, one PC, 127.0.0.1.]
-]
-
-// ---- 8. Benchmark ---------------------------------------------------------------------------------
-#slide[Consensus benchmark (D-20): VR fastest, HotStuff slowest][
-  // src: docs/decisiones.md D-20; bench/consenso/LEEME.md (method, CSV columns, how each column is measured);
-  //      all numbers: bench/resultados/2026-12-17-wifi/consenso/resultados.csv (23 rows, WiFi, 17 Dec; the table uses the second VR run,
-  //      12:32-12:34) and LEEME.md section 1 of that folder; lines of code: lineas-codigo.csv, recomputed 17 Dec with
-  //      `java -cp bench/consenso/build consenso.LineasCodigo --fuente mainserver-java/src/main/java/mainserver`.
-  //      Derived (not in the CSV): 14 501 / 5 007 = 2.9x, / 3 009 = 4.8x; p50 = 0.92-0.93 x (512 / throughput).
-  #grid(columns: (1fr, 1.25fr), column-gutter: 14pt,
-    [
-      #set text(size: 15pt)
-      - One *synthetic `DETECTION`* (108 B) per transaction, committed and applied: consensus without AI. 8 connections × 64 requests in flight.
-      - *WiFi only*, 17 Dec, one run per cell. 4 PCs; node 4 ran on `acecom`, a slower stand-in; the load generator shared PC1 with node 1.
-      - No run reached the 10 min cut (longest: 332 s): *no projections*, every number is measured.
-      - VR leads at every load: at 1 000 000 it is *2.9×* Tendermint and *4.8×* HotStuff.
-      - p50 is mostly queueing: 512 requests are always in flight.
-      - Checker: the 19 normal runs end with the same `hashHistorial` on the 4 nodes.
-    ],
-    [
-      #set text(size: 10.5pt)
-      #table(columns: (auto, 1fr, 1fr, 1fr, 1fr),
-        th([commits/s], h(0, [VR]), h(1, [Tendermint]), h(2, [Narwhal]), h(3, [HotStuff])),
-        [1 000], [5 879], [3 853], [3 376], [2 327],
-        [10 000], [8 374], [5 660], [3 761], [3 109],
-        [100 000], [13 905], [5 498], [3 992], [3 026],
-        [1 000 000], [*14 501*], [5 007], [3 836], [3 009],
-        [p50 / p99 ms, 1M], [33 / 72], [94 / 239], [122 / 298], [158 / 350],
-        [frames per commit, 1M], [0.26], [3.12], [0.10], [3.09],
-        [leader killed: max silence ms], [1 613], [1 755], [1 150], [3 757],
-      )
-      #v(0.1em)
-      #text(size: 9.5pt, fill: muted)[Kill: load 200 000, `kill -9` after 5 s; the checker says `sin-converger` because the dead node cannot answer. Frames include heartbeats; VR and Narwhal batch many entries per message. VR at 1 000 and 10 000: an earlier test run was faster, unexplained.]
-      #v(0.1em)
-      #warn([Not measured])[The wired LAN run (D-20 asks for one), bytes per commit and CPU/RAM of the remote instances (`n/d` in the tool). Networks are never mixed (D-18).]
-      #v(0.1em)
-      #text(size: 12pt, weight: "bold")[Lines of code per engine (measured)]
-      #hbars(
-        (([VR], 613, [613 · 1.00×]), ([Tendermint], 649, [649 · 1.06×]), ([Narwhal], 767, [767 · 1.25×]), ([HotStuff], 888, [888 · 1.45×])),
-        width: 5.0, bar-height: 0.3)
-    ],
-  )
-]
-
-// ---- 9. Web client --------------------------------------------------------------------------------
-#slide[Web watcher (D-30): a browser client over our own gateway][
-  // src: cliente-web/LEEME.md; mainserver-java/.../pasarela/; docs/decisiones.md D-30; report 03 (parity with Android);
-  //      run 17 Dec (re-run, commit 64001a1): `node --test` 91/91 (80 on 14 Dec + 11 in administracion.test.mjs, added 17 Dec),
-  //      PasarelaTests 19/19, pruebas/integracion.mjs with vr, tendermint, narwhal, hotstuff: "TODO CORRECTO", indices 1..17 each once
-  #grid(columns: (1fr, 1.1fr), column-gutter: 16pt,
-    [
-      #align(center, context {
-        let c = accent()
-        cetz.canvas(length: 0.9cm, {
-          import cetz.draw: *
-          node(c, (0, 0), (3.0, 1.7), [Browser \ JS, no libraries], size: 10.5pt)
-          node(c, (4.6, 0), (7.6, 1.7), [Gateway \ Java #rr(":8080", size: 9pt)], size: 10.5pt)
-          node(c, (9.2, 0), (12.2, 1.7), [MainServer \ 1 … 4], size: 10.5pt)
-          line((3.0, 1.1), (4.6, 1.1), stroke: 1pt + c, mark: (end: "stealth", fill: c, scale: 0.6))
-          line((4.6, 0.55), (3.0, 0.55), stroke: 1pt + c, mark: (end: "stealth", fill: c, scale: 0.6))
-          line((7.6, 0.85), (9.2, 0.85), stroke: 1pt + c, mark: (start: "stealth", end: "stealth", fill: c, scale: 0.6))
-          content((3.8, 2.15), text(size: 10.5pt, fill: muted)[#rr("POST", size: 10pt) up · SSE down])
-          content((8.4, 2.15), text(size: 10.5pt, fill: muted)[TCP frames])
-        })
-      })
-      #v(0.2em)
-      - Binary protocol of `interfaces.md` §2 through a hand-written HTTP gateway: no WebSocket, no npm, no build step. SHA-256 is written by hand to check frames.
-      - One row per detected face: thumbnail cropped in the browser, name or "desconocido", camera, date and time.
-      - A click fetches the frame by hash and draws the box.
-      - Failover: `SUBSCRIBE` again from the last index; rows deduplicated by index; a big gap (`ERROR 13`) is caught up with `HISTORY`.
-    ],
-    [
-      #set text(size: 13pt)
-      #table(columns: (auto, 1fr),
-        th([Check], [Result, 17 Dec]),
-        [`node --test`], [91 / 91: hex examples, kit entries, thumbnail crop, row model, tunnel client, session against a fake cluster (failover, gap, `ERROR 13`, frozen and lagging instance, repeated `EVENT`), admin client (cameras, models).],
-        [Gateway tests], [19 / 19: path traversal 404, body limit 413, foreign `Origin` 403, tunnel limit 503, heartbeats.],
-        [`integracion.mjs`], [4 nodes + gateway, kill the connected instance: indices 1 … 17, each once, with VR, Tendermint, Narwhal and HotStuff.],
-      )
-      #v(0.2em)
-      #warn([Not verified])[
-        The DOM code (`interfaz.js`) has no automated test and no recorded evidence in the repo yet. Rows from real camera detections have not reached the table: runs only send synthetic ones.
-      ]
-    ],
-  )
-  #end-part(3)
 ]

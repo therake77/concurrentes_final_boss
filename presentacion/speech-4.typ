@@ -3,7 +3,7 @@
 // Every number spoken here is on a slide of part-4.typ (checked with a script, see speech-notas-4.md). Numbers are written as
 // digits so they can be compared with the slides; say them as words.
 #let slides = (
-  ("0", [Part cover], "Thank you, Jarem. Consensus gives us one ordered, durable log. Part four is the other half, the AI subsystem that turns face crops into vectors: how it shares out work, how it is checked and trained, what we have measured so far, and the conclusions of the whole project."),
+  ("0", [Part cover], "Thank you, Aarón. Consensus gives us one ordered, durable log. Part four is the other half, the AI subsystem that turns face crops into vectors: how it shares out work, how it is checked and trained, what we have measured so far, and the conclusions of the whole project."),
 
   ("1", [Two controllers and n workers behind one interface], "The AI subsystem is two AIControllers in Go and n AIWorkers in C++. It sees only crops and vectors, never cameras or people. Each MainServer talks to both controllers; if one does not answer within 1 second, it retries on the other. Work is shared by credits: a worker holds at most 2 tasks per controller, one computing and one in transit, and each finished task pulls the next. With 512 crops waiting, the answer is BUSY and the frame is dropped. A worker silent for 5 seconds is dropped and its tasks are retried."),
 

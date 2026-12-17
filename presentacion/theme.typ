@@ -22,8 +22,8 @@
 #let authors = ("Ángel Aarón Flores Alberca", "Jose Estalin Muñoz Diaz",
   "Jarem Alexssander Villalobos Palomino", "Amir Abants Canto Gamboa")
 // Presenter of each part, in order I–IV (none = not shown on the part cover).
-#let presenters = ("Ángel Aarón Flores Alberca", "Amir Abants Canto Gamboa",
-  "Jarem Alexssander Villalobos Palomino", "Jose Estalin Muñoz Diaz")
+#let presenters = ("Jarem Alexssander Villalobos Palomino", "Amir Abants Canto Gamboa",
+  "Ángel Aarón Flores Alberca", "Jose Estalin Muñoz Diaz")
 
 #let current-part = state("current-part", 0)
 #let part-titles = ("System, architecture and cameras", "Detector, Android and accuracy",

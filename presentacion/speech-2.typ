@@ -6,7 +6,7 @@
 
 #let slides = (
   ("0", [Part cover],
-    "Thank you, Aarón. You showed how a camera frame reaches the detector. I now open that box: how it works, how we checked it and trained it. Then the Android client, and last, accuracy against the size of the gallery."),
+    "Thank you, Jarem. You showed how a camera frame reaches the detector. I now open that box: how it works, how we checked it and trained it. Then the Android client, and last, accuracy against the size of the gallery."),
 
   ("1", [One convolutional pass per scale, then NMS across all scales],
     "The detector is a small neural network, written by hand in Rust, standard library only. It is fully convolutional: the dense layers run as convolutions, so one pass scores every 24 by 24 window, at 12 scales for a 640 by 480 frame. NMS merges all the scales, and each box gives a 64 by 64 gray crop. Up to 4 threads share the work, without locks."),
@@ -30,5 +30,5 @@
     "Accuracy against n, the people in the gallery (D-10). This run belongs to the AI team: they ran our tool on the real AIController with the official model and 200 unseen CelebA identities. I report it; I did not reproduce it. With the threshold from pairs, 0.1931, 91.9 % are identified at n = 10, but 68.8 % of strangers get in, and 99.3 % at n = 50. The official threshold, 0.40, gives 79.5 % identified and 9.1 % of strangers accepted at n = 10; with larger galleries strangers still get in more, 60.4 % at n = 150. Both thresholds were tuned on the same data, so the figures are optimistic."),
 
   ("8", [What is verified and what remains],
-    "Verified on 14 and 17 December: the detector against the reference, with 7 golden cases and 29 Rust tests, the CUBW example in four test suites, Android's 50 unit tests and failover, and the accuracy tool's 59 tests. Remaining: Windows, the score on our cameras, a real phone, and reproducing the accuracy curve with our own cameras. Now Jarem explains consensus, the algorithms that keep the log identical on every instance."),
+    "Verified on 14 and 17 December: the detector against the reference, with 7 golden cases and 29 Rust tests, the CUBW example in four test suites, Android's 50 unit tests and failover, and the accuracy tool's 59 tests. Remaining: Windows, the score on our cameras, a real phone, and reproducing the accuracy curve with our own cameras. Now Aarón explains consensus, the algorithms that keep the log identical on every instance."),
 )
