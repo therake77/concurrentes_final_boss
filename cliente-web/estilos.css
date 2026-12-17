@@ -156,6 +156,7 @@ button:hover {
   margin: 0 auto;
 }
 
+.en-vivo,
 .principal,
 .lateral section {
   background: var(--superficie);
@@ -163,6 +164,58 @@ button:hover {
   border-radius: 12px;
   box-shadow: var(--sombra);
   padding: 16px;
+}
+
+.en-vivo {
+  grid-column: 1 / -1;
+}
+
+.cuadricula-video {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.recuadro {
+  position: relative;
+  margin: 0;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+
+.recuadro img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.recuadro figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+}
+
+.recuadro .sin-senal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: #d0d6dc;
+  font-size: 14px;
+}
+
+.recuadro.caida img {
+  visibility: hidden;
 }
 
 .lateral {

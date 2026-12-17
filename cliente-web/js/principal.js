@@ -8,6 +8,7 @@ import { CanalArchivos } from './archivos.js';
 import { Interfaz } from './interfaz.js';
 import { Administrador, PanelAdmin } from './panel-admin.js';
 import { aHex } from './trama.js';
+import { VideoCamaras } from './video.js';
 
 const CLAVE_ID = 'vigia.idCliente';
 
@@ -78,13 +79,23 @@ async function arrancar() {
     idCliente,
   });
   const panel = new PanelAdmin({ modelo, admin });
+  const video = new VideoCamaras({
+    modelo,
+    cuadricula: document.getElementById('cuadricula-video'),
+    vacio: document.getElementById('video-vacio'),
+    base,
+  });
   modelo.oyente = (c) => {
     ref.ui.alCambiar(c);
-    if (c.catalogo) panel.alCambiar();
+    if (c.catalogo) {
+      panel.alCambiar();
+      video.alCambiar();
+    }
   };
   window.addEventListener('pagehide', () => {
     sesion.cerrar();
     canal.cerrar();
+    video.cerrar();
   });
   void sesion.iniciar();
 }
