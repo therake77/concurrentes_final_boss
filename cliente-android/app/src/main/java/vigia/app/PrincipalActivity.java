@@ -8,20 +8,24 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.Typeface;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import java.io.File;
 import vigia.nucleo.Fila;
@@ -46,7 +50,10 @@ public final class PrincipalActivity extends Activity implements PantallaAlta.Fu
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final View[] pantallas = new View[PESTANAS.length];
-    private final Button[] botones = new Button[PESTANAS.length];
+    private static final int[] ICONOS = {R.drawable.ic_visibility, R.drawable.ic_edit_note, R.drawable.ic_person_add,
+        R.drawable.ic_videocam, R.drawable.ic_settings};
+    private final ImageView[] iconos = new ImageView[PESTANAS.length];
+    private final TextView[] etiquetas = new TextView[PESTANAS.length];
     private AplicacionVigia app;
     private FrameLayout contenido;
     private View detalle;
@@ -71,35 +78,59 @@ public final class PrincipalActivity extends Activity implements PantallaAlta.Fu
             activa = guardado.getInt("pestana");
         }
         LinearLayout raiz = Tema.columna(this);
-        raiz.setBackgroundColor(0xFFFFFFFF);
+        raiz.setBackgroundColor(Tema.BLANCO);
         contenido = new FrameLayout(this);
         // Sin esto, el primer campo de texto toma el foco y abre el teclado al cambiar de pestaña.
         contenido.setFocusableInTouchMode(true);
         raiz.addView(contenido, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        raiz.addView(Tema.divisor(this));
         LinearLayout barra = Tema.fila(this);
-        barra.setBackgroundColor(Tema.GRIS_CLARO);
+        barra.setBackgroundColor(Tema.BLANCO);
         for (int i = 0; i < PESTANAS.length; i++) {
-            int n = i;
-            Button b = new Button(this, null, android.R.attr.borderlessButtonStyle);
-            b.setText(PESTANAS[i]);
-            b.setAllCaps(false);
-            b.setTextSize(13);
-            b.setMinHeight(Tema.dp(this, 56));
-            // Cinco en 360 dp tocan a 72 dp cada uno: poco relleno, una línea y la letra se achica si no cabe
-            // (p. ej. con letra grande en la accesibilidad).
-            b.setMinWidth(0);
-            b.setMinimumWidth(0);
-            b.setPadding(Tema.dp(this, 2), b.getPaddingTop(), Tema.dp(this, 2), b.getPaddingBottom());
-            b.setMaxLines(1);
-            b.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP);
-            b.setOnClickListener(v -> mostrar(n));
-            botones[i] = b;
-            barra.addView(b, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            barra.addView(pestana(i), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
         }
-        raiz.addView(barra, Tema.ancho(this, 0));
+        raiz.addView(barra, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                Tema.dp(this, Tema.ALTO_BARRA)));
+        pintarBarraDeEstado();
         setContentView(raiz);
         crearPantallas();
         mostrar(activa);
+    }
+
+    /** La barra del sistema en azul oscuro, sobre la cabecera azul (targetSdk 34: sin pantalla de borde a borde). */
+    @SuppressWarnings("deprecation")
+    private void pintarBarraDeEstado() {
+        getWindow().setStatusBarColor(Tema.AZUL_OSCURO);
+    }
+
+    /** Una pestaña de la barra inferior: ícono de 20 dp y etiqueta-sm debajo. */
+    private View pestana(int n) {
+        LinearLayout p = Tema.columna(this);
+        p.setGravity(Gravity.CENTER);
+        p.setClickable(true);
+        p.setFocusable(true);
+        p.setBackground(new RippleDrawable(ColorStateList.valueOf(Tema.AZUL_CLARO), null,
+                new ColorDrawable(Tema.BLANCO)));
+        p.setOnClickListener(v -> mostrar(n));
+        ImageView icono = Tema.icono(this, ICONOS[n], Tema.GRIS);
+        p.addView(icono);
+        TextView etiqueta = new TextView(this);
+        etiqueta.setText(PESTANAS[n]);
+        etiqueta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        etiqueta.setGravity(Gravity.CENTER);
+        etiqueta.setIncludeFontPadding(false);
+        // Cinco en 360 dp tocan a 72 dp cada una: una línea, y la letra se achica si no cabe (p. ej. con letra grande
+        // en la accesibilidad). El autoajuste necesita un alto fijo.
+        etiqueta.setMaxLines(1);
+        etiqueta.setPadding(Tema.dp(this, 2), 0, Tema.dp(this, 2), 0);
+        etiqueta.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, TypedValue.COMPLEX_UNIT_SP);
+        LinearLayout.LayoutParams pe = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                Tema.dp(this, 16));
+        pe.topMargin = Tema.dp(this, Tema.ESP_XS);
+        p.addView(etiqueta, pe);
+        iconos[n] = icono;
+        etiquetas[n] = etiqueta;
+        return p;
     }
 
     private void crearPantallas() {
@@ -122,9 +153,12 @@ public final class PrincipalActivity extends Activity implements PantallaAlta.Fu
         contenido.requestFocus();
         InputMethodManager teclado = getSystemService(InputMethodManager.class);
         teclado.hideSoftInputFromWindow(contenido.getWindowToken(), 0);
-        for (int i = 0; i < botones.length; i++) {
-            botones[i].setTextColor(i == n ? Tema.AZUL : Tema.GRIS);
-            botones[i].setTypeface(i == n ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        for (int i = 0; i < etiquetas.length; i++) {
+            boolean si = i == n;
+            etiquetas[i].setTextColor(si ? Tema.AZUL : Tema.GRIS);
+            Tema.negrita(etiquetas[i], si);
+            iconos[i].setImageTintList(ColorStateList.valueOf(si ? Tema.AZUL : Tema.GRIS));
+            ((View) iconos[i].getParent()).setSelected(si);
         }
         mantenerEncendida();
         ((Pantalla) pantallas[n]).refrescar();
