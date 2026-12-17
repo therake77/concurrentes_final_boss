@@ -5,8 +5,9 @@ y adaptados: sin chat, cifrado, grupos ni lenguajes por nodo, y con los procesos
 con Git Bash, desde cualquier carpeta del repo; los `.java` solo necesitan el JDK (`java archivo.java`, sin compilar).
 
 Los puertos son los del borrador de `docs/arquitectura.md` §10 y las tramas son las de `docs/interfaces.md` §1. La
-tabla de IPs, el router y las reservas DHCP **siguen pendientes** (`docs/pendientes.md`, "Operación y entrega"): los
-archivos de `config/lan/` y `config/wifi/` traen marcadores `192.168.X.PCn` y los scripts se niegan a arrancar con ellos.
+tabla de IPs, el router y las reservas DHCP **siguen pendientes** (`docs/pendientes.md`, "Operación y entrega"):  la
+configuración es un único archivo, `config/cluster.properties`; los scripts se niegan a arrancar con IPs marcador
+`192.168.X.PCn`.
 
 ## Archivos
 
@@ -43,8 +44,7 @@ despliegue/arrancar.sh camara                                  # en la laptop co
 despliegue/arrancar.sh pasarela --puerto 8080                  # en la PC de la pasarela web
 ```
 
-- `--config f` elige el archivo de configuración (por omisión `config/lan/cluster.properties`; también `config/wifi/` y
-  `config/una-pc.properties`).
+- `--config f` elige el archivo de configuración (por omisión `config/cluster.properties`, el único archivo de red).
 - `mainserver` deduce su id: es el `node.<id>` cuya IP es de esta máquina; si no hay uno solo, usar `--id n`. Los datos
   van a `data/<corrida>/` y la salida de error también a `data/<corrida>/nodo-<id>.log`. Relanzar un nodo caído es repetir
   el mismo comando: reabre su WAL. Con `-- --sin-ventana` el monitor del log se imprime en la terminal (D-36).
@@ -57,16 +57,16 @@ despliegue/arrancar.sh pasarela --puerto 8080                  # en la PC de la 
 
 ## Prueba de red
 
-1. Una persona escribe las IPs reales en `config/lan/cluster.properties` (o `wifi`), lo sube y los demás hacen `git pull`.
+1. Una persona escribe las IPs reales en `config/cluster.properties` (o `wifi`), lo sube y los demás hacen `git pull`.
    `mi-ip.sh` muestra las de cada máquina.
 2. En Windows, una vez por laptop, `abrir-puertos.ps1` en PowerShell como administrador:
    `powershell -ExecutionPolicy Bypass -File despliegue\abrir-puertos.ps1`. En Linux, con `ufw`:
    `sudo ufw allow 7001:7208/tcp && sudo ufw allow 7601:7603/tcp`; con `firewalld`, `sudo firewall-cmd --add-port=7001-7208/tcp`
    y `--add-port=7601-7603/tcp`.
-3. En cada PC: `java despliegue/PruebaRed.java escuchar --config config/lan/cluster.properties` (abre los puertos del
+3. En cada PC: `java despliegue/PruebaRed.java escuchar --config config/cluster.properties` (abre los puertos del
    MainServer de la PC y, si corre un AIController según `ai.controller.<n>`, los suyos).
-4. En cada PC, en otra terminal: `java despliegue/PruebaRed.java probar --config config/lan/cluster.properties`. Debe salir
-   todo en `OK`. Se repite con `config/wifi/` en modo WiFi.
+4. En cada PC, en otra terminal: `java despliegue/PruebaRed.java probar --config config/cluster.properties`. Debe salir
+   todo en `OK`.
 5. Después, con los procesos reales en vez de `escuchar` (para comprobar también el firewall de cada programa).
 
 ## Prueba de humo en una PC

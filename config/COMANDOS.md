@@ -28,22 +28,22 @@ anterior.
 
 **B. Prueba de red**
 
-5. Terminal 1: `java despliegue/PruebaRed.java escuchar --config config/demo/cluster.properties`
-6. Terminal 2: `java despliegue/PruebaRed.java probar --config config/demo/cluster.properties` (todo OK)
+5. Terminal 1: `java despliegue/PruebaRed.java escuchar --config config/cluster.properties`
+6. Terminal 2: `java despliegue/PruebaRed.java probar --config config/cluster.properties` (todo OK)
 7. Cerrar la terminal 1 (Ctrl+C) cuando los cuatro tengan todo OK.
 
 **C. MainServer**
 
-8. `./despliegue/arrancar.sh mainserver vr demo1 --config config/demo/cluster.properties`
+8. `./despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties`
 
 **E. Cámara y pasarela** (cuando Aaron y Amir tengan sus controllers corriendo)
 
 9. `./despliegue/arrancar.sh camara`
-10. `./despliegue/arrancar.sh pasarela --config config/demo/cluster.properties`
+10. `./despliegue/arrancar.sh pasarela --config config/cluster.properties`
 
 **F. Modelos, cámara y altas** (cuando los tres workers estén corriendo)
 
-11. `A="java despliegue/Admin.java --config config/demo/cluster.properties"`
+11. `A="java despliegue/Admin.java --config config/cluster.properties"`
 12. `$A estado` (las 4 activas y con el mismo hash)
 13. `$A modelo detector 44c80e6af1f08ad9481707dda601fd891e7115a64dda5083e7a2366070799cca`
 14. `$A modelo embeddings 0e020603229bcd636e39174f3ffb5255a1ef2e15716727502e70ea811fe05f37`
@@ -68,23 +68,23 @@ anterior.
 
 **B. Prueba de red**
 
-6. Terminal 1: `java despliegue/PruebaRed.java escuchar --config config/demo/cluster.properties`
-7. Terminal 2: `java despliegue/PruebaRed.java probar --config config/demo/cluster.properties` (todo OK)
+6. Terminal 1: `java despliegue/PruebaRed.java escuchar --config config/cluster.properties`
+7. Terminal 2: `java despliegue/PruebaRed.java probar --config config/cluster.properties` (todo OK)
 8. Cerrar la terminal 1 (Ctrl+C) cuando los cuatro tengan todo OK.
 
 **C. MainServer**
 
-9. `./despliegue/arrancar.sh mainserver vr demo1 --config config/demo/cluster.properties`
+9. `./despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties`
 
 **D. AIController A** (primero que Amir)
 
 10. Importar los modelos (una sola vez, en una sola línea):
     `aicontroller-go/build/aicontroller importar --datos data/aicontroller-A aicontroller-go/modelos/0e020603229bcd636e39174f3ffb5255a1ef2e15716727502e70ea811fe05f37.cubw mainserver-java/modelos/44c80e6af1f08ad9481707dda601fd891e7115a64dda5083e7a2366070799cca.cubw`
-11. `./despliegue/arrancar.sh aicontroller A --config config/demo/cluster.properties`
+11. `./despliegue/arrancar.sh aicontroller A --config config/cluster.properties`
 
 **E. AIWorker** (cuando Amir tenga el controller B corriendo)
 
-12. `./despliegue/arrancar.sh aiworker --config config/demo/cluster.properties`
+12. `./despliegue/arrancar.sh aiworker --config config/cluster.properties`
 
 ---
 
@@ -100,21 +100,21 @@ anterior.
 
 **B. Prueba de red**
 
-6. Terminal 1: `java despliegue/PruebaRed.java escuchar --config config/demo/cluster.properties`
-7. Terminal 2: `java despliegue/PruebaRed.java probar --config config/demo/cluster.properties` (todo OK)
+6. Terminal 1: `java despliegue/PruebaRed.java escuchar --config config/cluster.properties`
+7. Terminal 2: `java despliegue/PruebaRed.java probar --config config/cluster.properties` (todo OK)
 8. Cerrar la terminal 1 (Ctrl+C) cuando los cuatro tengan todo OK.
 
 **C. MainServer**
 
-9. `./despliegue/arrancar.sh mainserver vr demo1 --config config/demo/cluster.properties`
+9. `./despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties`
 
 **D. AIController B** (cuando el A de Aaron esté corriendo)
 
-10. `./despliegue/arrancar.sh aicontroller B --config config/demo/cluster.properties`
+10. `./despliegue/arrancar.sh aicontroller B --config config/cluster.properties`
 
 **E. AIWorker**
 
-11. `./despliegue/arrancar.sh aiworker --config config/demo/cluster.properties`
+11. `./despliegue/arrancar.sh aiworker --config config/cluster.properties`
 
 ---
 
@@ -130,17 +130,17 @@ anterior.
 
 **B. Prueba de red**
 
-5. Terminal 1: `java despliegue/PruebaRed.java escuchar --config config/demo/cluster.properties`
-6. Terminal 2: `java despliegue/PruebaRed.java probar --config config/demo/cluster.properties` (todo OK)
+5. Terminal 1: `java despliegue/PruebaRed.java escuchar --config config/cluster.properties`
+6. Terminal 2: `java despliegue/PruebaRed.java probar --config config/cluster.properties` (todo OK)
 7. Cerrar la terminal 1 (Ctrl+C) cuando los cuatro tengan todo OK.
 
 **C. MainServer**
 
-8. `./despliegue/arrancar.sh mainserver vr demo1 --config config/demo/cluster.properties`
+8. `./despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties`
 
 **E. AIWorker** (cuando Aaron y Amir tengan sus controllers corriendo)
 
-9. `./despliegue/arrancar.sh aiworker --config config/demo/cluster.properties`
+9. `./despliegue/arrancar.sh aiworker --config config/cluster.properties`
 
 ---
 
@@ -150,7 +150,7 @@ anterior.
   pulsa Ctrl+C. Para volver: repetir su comando de la fase C, igual.
 - **Cambiar de algoritmo:** los cuatro, Ctrl+C en el MainServer y repetir la fase C con otro algoritmo y otra
   corrida, la misma en las cuatro PCs. Ejemplos:
-  `./despliegue/arrancar.sh mainserver tendermint demo-tm --config config/demo/cluster.properties`,
+  `./despliegue/arrancar.sh mainserver tendermint demo-tm --config config/cluster.properties`,
   `narwhal demo-nw` o `hotstuff demo-hs`.
   Después, Jarem repite la fase F; las altas con las fotos ya tomadas: `$A alta Jarem alta-Jarem/*.jpg`.
 - **Detener todo:** Ctrl+C en cada terminal, en orden inverso: pasarela, cámara, workers, controllers, MainServers.

@@ -33,7 +33,7 @@ import java.util.TreeMap;
  * </pre>
  *
  * <ul>
- *   <li>{@code --config}: el cluster.properties de los nodos (por omisión {@code config/lan/cluster.properties}); se
+ *   <li>{@code --config}: el cluster.properties de los nodos (por omisión {@code config/cluster.properties}); se
  *       leen las claves {@code node.<id>=host:clientes:consenso:archivos}.</li>
  *   <li>{@code camara-agregar}/{@code camara-quitar}: {@code SUBMIT} de {@code CAMERA_ADD}/{@code CAMERA_REMOVE}
  *       (maquina-estados.md §2.6 y §2.7). La URL es la que el MainServer dueño de la cámara pedirá (D-12, D-28):
@@ -75,7 +75,7 @@ public final class Admin {
 
     public static void main(String[] args) throws Exception {
         List<String> a = new ArrayList<>(List.of(args));
-        String config = "config/lan/cluster.properties";
+        String config = "config/cluster.properties";
         int i = a.indexOf("--config");
         if (i >= 0) {
             if (i + 1 >= a.size()) uso();

@@ -7,7 +7,7 @@ fotos de alta **no** están aquí (datos personales, D-21).
 ## Despliegue
 
 Red WiFi de casa, 192.168.1.0/24 (columna `red = wifi`; D-18: no mezclar con LAN). Configuración:
-`config/demo/cluster-acecom.properties` (umbral 0,40, `camaras.fps=3`).
+`config/cluster.properties` con `node.4` en acecom, la línea comentada (umbral 0,40, `camaras.fps=3`).
 
 | PC | IP | SO, núcleos | Corrió |
 | --- | --- | --- | --- |

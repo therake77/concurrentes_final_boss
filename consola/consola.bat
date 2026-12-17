@@ -1,9 +1,8 @@
 @echo off
-rem Consola central (Windows).
-rem   consola.bat gui [--despliegue config\despliegue-local.properties]
-rem   consola.bat cli arrancar config\despliegue-local.properties
-rem   consola.bat cli estado ^| matar-lider ^| detener-todo ...   (ver LEEME.md)
+rem Consola de despliegue (Windows): una sola aplicacion; en su ventana se elige Lider o Suplente.
+rem   consola\consola.bat [archivo-de-red]     (por omision config\cluster.properties)
 cd /d "%~dp0"
 if not exist build\classes call compilar.bat
 if errorlevel 1 exit /b 1
-java -cp build\classes consola.central.ConsolaMain %*
+cd ..
+java -cp consola\build\classes consola.app.App %*

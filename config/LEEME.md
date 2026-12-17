@@ -1,7 +1,7 @@
 # Prueba de extremo a extremo con 4 PCs (17 dic)
 
 Red 192.168.1.0/24 (router de casa). Todos los comandos se corren **desde la raíz del repo**; en Windows, en Git Bash.
-Configuración: `config/demo/cluster.properties` (la misma en las 4 PCs: `git pull`).
+Configuración: `config/cluster.properties` (la misma en las 4 PCs: `git pull`).
 
 | PC | Quién | IP | SO | Corre |
 | --- | --- | --- | --- | --- |
@@ -10,8 +10,9 @@ Configuración: `config/demo/cluster.properties` (la misma en las 4 PCs: `git pu
 | PC3 | Amir | 192.168.1.162 | CachyOS | MainServer 3, AIController B, AIWorker |
 | PC4 | Estalin | 192.168.1.151 | Windows | MainServer 4, AIWorker |
 
-Mientras la PC de Estalin no tenga SSH, las métricas usan `cluster-acecom.properties`: el nodo 4 en acecom
-(192.168.1.116, Ubuntu, PC lenta, solo el MainServer 4).
+`cluster.properties` es el **único** archivo de configuración: lo leen MainServer, la pasarela, `despliegue/` y la
+consola de despliegue. Para usar acecom (192.168.1.116, Ubuntu, solo MainServer 4) como nodo 4, cambiar la línea
+`node.4` por la comentada y descomentar `consola.workers` y `consola.camaras`.
 
 Si una IP cambia, se corrige en `cluster.properties` en las 4 PCs y se vuelve a arrancar todo.
 
@@ -34,8 +35,8 @@ Si una IP cambia, se corrige en `cluster.properties` en las 4 PCs y se vuelve a 
 - CachyOS (PC3): si `sudo ufw status` dice activo, `sudo ufw allow 7001:7208/tcp && sudo ufw allow 7601:7603/tcp`.
 - Windows (PC4): PowerShell como administrador, `powershell -ExecutionPolicy Bypass -File despliegue\abrir-puertos.ps1`.
 
-**Prueba de red** (las 4 a la vez): en cada PC `java despliegue/PruebaRed.java escuchar --config config/demo/cluster.properties`
-y, en otra terminal de cada PC, `java despliegue/PruebaRed.java probar --config config/demo/cluster.properties`.
+**Prueba de red** (las 4 a la vez): en cada PC `java despliegue/PruebaRed.java escuchar --config config/cluster.properties`
+y, en otra terminal de cada PC, `java despliegue/PruebaRed.java probar --config config/cluster.properties`.
 Todas las líneas tienen que decir OK. Después cerrar los `escuchar`.
 
 ## 1. Arranque, en este orden
@@ -44,25 +45,25 @@ Corrida: **`demo1`**, la misma en las 4 (para empezar de cero, otra: `demo2`, �
 
 ```
 # 1) MainServer: las 4 PCs (el id sale de la IP de cada una). Se abre la ventana del monitor.
-bash despliegue/arrancar.sh mainserver vr demo1 --config config/demo/cluster.properties
+bash despliegue/arrancar.sh mainserver vr demo1 --config config/cluster.properties
 
 # 2) AIController A: PC2. La primera vez, importar los modelos en su almacén (B los pide solo):
 aicontroller-go/build/aicontroller importar --datos data/aicontroller-A \
   aicontroller-go/modelos/0e020603229bcd636e39174f3ffb5255a1ef2e15716727502e70ea811fe05f37.cubw \
   mainserver-java/modelos/44c80e6af1f08ad9481707dda601fd891e7115a64dda5083e7a2366070799cca.cubw
-bash despliegue/arrancar.sh aicontroller A --config config/demo/cluster.properties
+bash despliegue/arrancar.sh aicontroller A --config config/cluster.properties
 
 # 3) AIController B: PC3
-bash despliegue/arrancar.sh aicontroller B --config config/demo/cluster.properties
+bash despliegue/arrancar.sh aicontroller B --config config/cluster.properties
 
 # 4) AIWorker: PC2, PC3, PC4 (se conecta a A y B)
-bash despliegue/arrancar.sh aiworker --config config/demo/cluster.properties
+bash despliegue/arrancar.sh aiworker --config config/cluster.properties
 
 # 5) Cámara: PC1. Imprime «url: http://192.168.1.187:8081/video»
 bash despliegue/arrancar.sh camara
 
 # 6) Pasarela web: PC1. Se abre http://192.168.1.187:8080/ desde cualquier equipo de la red (también celulares)
-bash despliegue/arrancar.sh pasarela --config config/demo/cluster.properties
+bash despliegue/arrancar.sh pasarela --config config/cluster.properties
 ```
 
 ## 2. Activar modelos, registrar la cámara y dar de alta (desde cualquier PC)
@@ -70,7 +71,7 @@ bash despliegue/arrancar.sh pasarela --config config/demo/cluster.properties
 Con el panel **Administración** del cliente web, o por línea de comandos:
 
 ```
-A="java despliegue/Admin.java --config config/demo/cluster.properties"
+A="java despliegue/Admin.java --config config/cluster.properties"
 $A estado                                     # las 4 activas, mismo hash
 $A modelo detector   44c80e6af1f08ad9481707dda601fd891e7115a64dda5083e7a2366070799cca
 $A modelo embeddings 0e020603229bcd636e39174f3ffb5255a1ef2e15716727502e70ea811fe05f37
@@ -100,7 +101,7 @@ corrida** (el WAL de una corrida es de un solo algoritmo):
 
 1. Ctrl+C en los 4 MainServer (los controllers, workers, cámara y pasarela pueden seguir).
 2. En las 4 PCs, el paso 1 con otro algoritmo y otra corrida, por ejemplo
-   `./despliegue/arrancar.sh mainserver tendermint demo-tm --config config/demo/cluster.properties`.
+   `./despliegue/arrancar.sh mainserver tendermint demo-tm --config config/cluster.properties`.
 3. La corrida nueva empieza con el log vacío: repetir el paso 2 (modelos, cámara y altas). Las fotos de cada alta
    quedaron en `alta-<nombre>/`, así que no hace falta volver a tomarlas: `$A alta Jarem alta-Jarem/*.jpg`.
 

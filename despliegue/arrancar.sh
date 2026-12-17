@@ -8,7 +8,7 @@
 #   despliegue/arrancar.sh camara     [-- args de camara-web]
 #
 # - Orden de arranque del enunciado: MainServer -> AIController -> AIWorker -> cámaras -> clientes (pasarela).
-# - --config vale config/lan/cluster.properties; también hay config/wifi/ y config/una-pc.properties.
+# - --config vale config/cluster.properties (el único archivo de red).
 # - mainserver: la corrida es la misma en las 4 PCs (despliegue/corrida.sh imprime un nombre nuevo). El id se deduce:
 #   es el node.<id> cuya IP es de esta máquina; si no hay uno solo, se pide --id. La salida de error queda también en
 #   data/<corrida>/nodo-<id>.log. Para relanzar un nodo caído, repetir el mismo comando: reabre su mismo WAL.
@@ -31,7 +31,7 @@ ROL="$1"; shift
 case "$ROL" in mainserver|pasarela|aicontroller|aiworker|camara) ;; -h|--help) uso ;; *) falla "proceso desconocido: $ROL" ;; esac
 
 # --- argumentos ----------------------------------------------------------------------------------------------
-CONFIG="config/lan/cluster.properties"; ID=""; PAR=""; DATOS=""; PUERTO="8080"; BIND="0.0.0.0"
+CONFIG="config/cluster.properties"; ID=""; PAR=""; DATOS=""; PUERTO="8080"; BIND="0.0.0.0"
 CONTROLADORES=(); POS=(); EXTRA=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -84,7 +84,7 @@ case "$ROL" in
       if [ "$N" -eq 0 ]; then
         falla "ningún node.<id> de $CONFIG tiene una IP de esta máquina ($(echo "$LOCALES" | tr '\n' ' ')): usar --id n o corregir las IPs (la tabla de IPs está pendiente)"
       elif [ "$N" -gt 1 ]; then
-        falla "varios nodos ($CANDIDATOS ) tienen una IP de esta máquina (como en una-pc.properties): usar --id n"
+        falla "varios nodos ($CANDIDATOS ) tienen una IP de esta máquina (todos en una sola PC): usar --id n"
       fi
       ID="$(echo $CANDIDATOS)"
     fi

@@ -31,7 +31,7 @@ import java.util.TreeMap;
  * {@code escuchar} abre los 3 puertos del id (clientes, consenso y archivos) y, si esta PC corre un AIController
  * según {@code ai.controller.<n>}, sus 3 puertos (MainServer, workers y otro controller), y responde PONG a cada PING.
  * {@code probar} conecta a esos puertos de las demás PCs, envía un PING y muestra el resultado y el tiempo de ida y
- * vuelta. Sin {@code --config} usa {@code config/lan/cluster.properties}; sin {@code --id} lo deduce como
+ * vuelta. Sin {@code --config} usa {@code config/cluster.properties}; sin {@code --id} lo deduce como
  * {@code arrancar.sh}: el {@code node.<id>} cuya IP es de esta máquina (si no hay uno solo, pide {@code --id}).
  *
  * <p>Habla las tramas del protocolo (docs/interfaces.md §1): {@code u32 largo | u8 tipo | carga}; PING = 0x02,
